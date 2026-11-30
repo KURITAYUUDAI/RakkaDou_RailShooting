@@ -1068,7 +1068,7 @@ void Player::MeleeAttack()
 	ChangeState(std::make_unique<PlayerMeleeAttackState>());
 
 	object3d_->StopAnimation();
-	object3d_->PlayAnimation(1, true);
+	object3d_->PlayAnimation(1, false);
 }
 
 void Player::CounterMeleeAttack()

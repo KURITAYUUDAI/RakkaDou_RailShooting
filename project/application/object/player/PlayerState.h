@@ -66,8 +66,12 @@ private:
 	uint32_t comboIndex_ = 0;
 	Vector3 attackDirection_{ 0.0f, 0.0f, 1.0f };
 
-	static constexpr float kWindupDuration_ = 0.045f;
-	static constexpr float kAttackDuration_ = 0.075f;
+	static constexpr float kWindupDuration_ = 10.0f / 24.0f;
+	static constexpr float kAttackDuration_ = 1.0f / 24.0f;
+
+	static constexpr float kMeleeHitStart_ = 10.0f / 24.0f;
+	static constexpr float kMeleeHitEnd_ = 15.0f / 24.0f;
+
 	// 近接終了直後の0.10秒だけ射撃追撃を受け付ける。
 	static constexpr float kFollowUpInputStart_ = 0.04f;
 	static constexpr float kFollowUpDuration_ = 0.24f;

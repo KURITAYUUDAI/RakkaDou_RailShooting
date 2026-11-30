@@ -135,13 +135,19 @@ void AnimatedObject3d::PlayAnimation(const std::string & animationName, bool isL
 }
 
 void AnimatedObject3d::StopAnimation()
-{}
+{
+    animationPlayer_.Stop();
+}
 
 void AnimatedObject3d::PauseAnimation()
-{}
+{
+    animationPlayer_.Pause();
+}
 
 void AnimatedObject3d::ResumeAnimation()
-{}
+{
+    animationPlayer_.Resume();
+}
 
 //void AnimatedObject3d::UpdateAnimation()
 //{}

@@ -86,6 +86,8 @@ public:	// Command
 	void JustAvoid(const Vector3& avoidDirection);
 	void StopJustAvoid(const float& returnRate);
 
+	void PlayAnimation(const uint32_t& index, const bool isRoop) { object3d_->PlayAnimation(index, isRoop); }
+
 public: // Command対応
 
 	void MoveAvoid(const Vector3 direction, float speed);
@@ -134,6 +136,16 @@ public:	//外部入出力
 	const Vector4& GetEdgeColor() { return dissolveParams_.edgeColor; }
 
 	const bool GetJustAvoidAccept() { return justAvoidAccept_; }
+
+	float GetAnimationTime() const { return object3d_->GetAnimationPlayer().GetCurrentTime(); }
+
+	float GetAnimationDuration() const  
+	{  
+		const Animation* animation = object3d_->GetAnimationPlayer().GetCurrentAnimation();
+		return animation ? animation->duration : 0.0f;
+	}
+
+	bool GetIsAnimationFinished() const { return object3d_->GetAnimationPlayer().GetIsFinished(); }
 
 	void SetScale(const Vector3& scale) { transform_.scale = scale; }
 	void SetRotate(const Vector3& rotate) { transform_.rotate = rotate; }
