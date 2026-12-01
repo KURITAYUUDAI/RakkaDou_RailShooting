@@ -153,7 +153,7 @@ void Player::Initialize(Mode mode)
 	object3d_ = std::make_unique<AnimatedObject3d>();
 	object3d_->Initialize(animatedModelAsset_);
 	object3d_->SetModel("Player.gltf");
-	object3d_->PlayAnimation(0, true);
+	PlayDefaultAnimation();
 	object3d_->SetEnvironmentCoefficient(0.2f);
 	particleParentHandle_ =
 		ParticleManager::GetInstance()->RegisterParticleParent();
@@ -900,6 +900,17 @@ void Player::FireStandardShot(
 	ChangeState(std::make_unique<PlayerShotState>());
 }
 
+void Player::FireStandardShotWithoutStateChange()
+{
+	const Vector3 bulletDirection = CalculateShotDirection();
+	const Vector3 bulletPosition = GetWorldPosition();
+	const Vector3 bulletVelocity =
+		parentWorldVelocity_ + bulletDirection * bulletSpeed_;
+
+	BulletManager::GetInstance()->CreatePlayerBullet(
+		bulletPosition, bulletVelocity);
+}
+
 void Player::FireCounterShot(
 	const Vector3& bulletPosition, const Vector3& bulletVelocity)
 {
@@ -1063,12 +1074,31 @@ void Player::StopChargeEffect()
 	isChargeEffectActive_ = false;
 }
 
+void Player::PlayDefaultAnimation()
+{
+	object3d_->PlayAnimation("00_Fall", true);
+}
+
+void Player::PlayMeleeAnimation()
+{
+	object3d_->PlayAnimation("01_Melee", false);
+}
+
+void Player::PlayShotAnimation()
+{
+	object3d_->PlayAnimation("04_Shot", false);
+}
+
+void Player::PlayAvoidAnimation(bool isLeft)
+{
+	object3d_->PlayAnimation(
+		isLeft ? "02_LeftAvoid" : "03_RightAvoid", false);
+}
+
 void Player::MeleeAttack()
 {
 	ChangeState(std::make_unique<PlayerMeleeAttackState>());
-
-	object3d_->StopAnimation();
-	object3d_->PlayAnimation(1, false);
+	PlayMeleeAnimation();
 }
 
 void Player::CounterMeleeAttack()
@@ -1084,8 +1114,7 @@ void Player::CounterMeleeAttack()
 
 void Player::EndMeleeAttack()
 {
-	object3d_->StopAnimation();
-	object3d_->PlayAnimation(0, true);
+	PlayDefaultAnimation();
 }
 
 bool Player::CanApproachNearestEnemy() const

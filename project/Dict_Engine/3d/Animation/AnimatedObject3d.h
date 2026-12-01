@@ -46,6 +46,7 @@ public:	// 外部入出力
 	void SetRotate(const Vector3& rotate) { object3d_.SetRotate(rotate); }
 	void SetTranslate(const Vector3& translate) { object3d_.SetTranslate(translate); }
 	void SetTransform(const EulerTransform& transform) { object3d_.SetTransform(transform); }
+	void SetAnimationTime(float time) { animationPlayer_.SetCurrentTime(time); }
 
 	void SetPsoName(const std::string& psoName) { object3d_.SetPsoName(psoName); }
 

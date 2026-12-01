@@ -12,6 +12,8 @@ void IPlayerState::FireShot(
 
 void PlayerIdleState::Initialize(Player* player)
 {
+	player->PlayDefaultAnimation();
+
 	moveCommand_ = std::make_unique<MoveHorizontalCommand>(
 		player->GetInputHandler());
 	shotCommand_ = std::make_unique<LongPressShotCommand>(
@@ -72,17 +74,62 @@ void PlayerShotState::Initialize(Player* player)
 {
 	moveCommand_ = std::make_unique<MoveHorizontalCommand>(
 		player->GetInputHandler());
+	shotCommand_ = std::make_unique<LongPressShotCommand>(
+		player->GetInputHandler());
+	rapidShotGraceTimer_ = 0.0f;
+	isRapidShotActive_ = false;
+	player->PlayShotAnimation();
 }
 
 void PlayerShotState::Update(Player* player, const float& deltaTime)
 {
 	moveCommand_->Execute(player);
 
-	timer_ += deltaTime;
-	if (timer_ >= duration_)
+	IInputHandler* handler = player->GetInputHandler();
+	const bool isShotPressed =
+		handler->IsActionPressed(InputAction::Shot);
+
+	const LongPressShotCommand::Result shotResult =
+		shotCommand_->Update(player, deltaTime);
+
+	if (shotResult == LongPressShotCommand::Result::ChargedShot)
 	{
-		/*player->ClearLockOn();*/
+		player->ChargedShot();
+		return;
+	}
+
+	if (shotResult == LongPressShotCommand::Result::NormalShot)
+	{
+		// Shotステートへ入り直さず、アニメーション区間を維持したまま発射する。
+		player->FireStandardShotWithoutStateChange();
+		isRapidShotActive_ = true;
+		rapidShotGraceTimer_ = 0.0f;
+	}
+	else if (isShotPressed)
+	{
+		isRapidShotActive_ = true;
+		rapidShotGraceTimer_ = 0.0f;
+	}
+	else if (isRapidShotActive_)
+	{
+		rapidShotGraceTimer_ += deltaTime;
+		if (rapidShotGraceTimer_ > kRapidShotGraceDuration_)
+		{
+			isRapidShotActive_ = false;
+		}
+	}
+
+	if (isRapidShotActive_ &&
+		player->GetAnimationTime() >= kRapidShotLoopEnd_)
+	{
+		player->SetAnimationTime(kRapidShotLoopStart_);
+	}
+
+	if (player->GetIsAnimationFinished() ||
+		player->GetAnimationDuration() <= 0.0f)
+	{
 		player->ChangeState(std::make_unique<PlayerIdleState>());
+		return;
 	}
 }
 
@@ -93,7 +140,7 @@ void PlayerShotState::Draw(Player* player)
 
 void PlayerShotState::Finalize(Player* player)
 {
-	(void)player;
+	shotCommand_->Cancel(player);
 }
 
 void PlayerAvoidState::Initialize(Player* player)
@@ -125,16 +172,7 @@ void PlayerAvoidState::Initialize(Player* player)
 		avoidDirection_ = Normalize(Vector3{1.0f, 0.0f, 0.0f});
 	}
 
-	//float maxAvoidRoll = 2.0f * pi; // 最大で傾ける角度（ラジアン。0.5f は約30度）
-
-	//if (avoidDirection_.x < 0.0f) 
-	//{
-	//	player->SetTargetRoll({ 0.0f, 0.0f, maxAvoidRoll});  // 左回避時のロール
-	//} 
-	//else // if (avoidDirection_.x > 0.0f) 
-	//{
-	//	player->SetTargetRoll({0.0f, 0.0f, -maxAvoidRoll}); // 右回避時のロール
-	//}
+	player->PlayAvoidAnimation(avoidDirection_.x < 0.0f);
 	
 	player->SetIsHit(false);
 
@@ -146,8 +184,11 @@ void PlayerAvoidState::Update(Player* player, const float& deltaTime)
 {
 	timer_ += deltaTime;
 
-	float progress = timer_ / duration_;
-	if (progress > 1.0f) progress = 1.0f;
+	const float animationDuration =
+		std::max(player->GetAnimationDuration(), 0.001f);
+	const float progress = std::clamp(
+		player->GetAnimationTime() / animationDuration,
+		0.0f, 1.0f);
 
 	float oneRotation = 2.0f * pi;
 	float currentRoll = 0.0f;
@@ -171,26 +212,17 @@ void PlayerAvoidState::Update(Player* player, const float& deltaTime)
 
 	player->MoveAvoid(avoidDirection_, currentSpeed);
 
-	/*if (timer_ / duration_ > 0.8f)
+	if (player->GetJustAvoidAccept() && timer_ >= justDuration_)
 	{
-		player->SetTargetRoll({0.0f, 0.0f, 0.0f});
-	}*/
-	
-	if (player->GetJustAvoidAccept())
-	{
-		if (timer_ >= justDuration_)
-		{
-			player->SetJustAvoidAccept(false);
-		}
+		player->SetJustAvoidAccept(false);
 	}
 
-	if (timer_ >= duration_)
+	if (player->GetIsAnimationFinished() ||
+		player->GetAnimationDuration() <= 0.0f)
 	{
 		player->SetRotate(Vector3(0.0f, 0.0f, 0.0f));
-		
-		/*player->ClearLockOn();*/
 		player->ChangeState(std::make_unique<PlayerIdleState>());
-		
+		return;
 	}
 }
 
@@ -201,9 +233,9 @@ void PlayerAvoidState::Draw(Player* player)
 
 void PlayerAvoidState::Finalize(Player * player)
 {
-	/*player->SetTargetRoll({0.0f, 0.0f, 0.0f});*/
-	
+	player->SetRotate(Vector3(0.0f, 0.0f, 0.0f));
 	player->SetIsHit(true);
+	player->SetJustAvoidAccept(false);
 }
 
 void PlayerJustAvoidState::Initialize(Player* player)
@@ -518,7 +550,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 				++comboIndex_;
 
 				// 次のコンボ段でもMeleeアニメーションを0秒から再生する。
-				player->PlayAnimation(1, false);
+				player->PlayMeleeAnimation();
 				BeginAttack(player);
 				break;
 			}

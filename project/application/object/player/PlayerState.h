@@ -108,10 +108,15 @@ public:
 	void Finalize(Player* player) override;
 
 private:
-	float timer_ = 0.0f;
-	float duration_ = 0.1f;
-
 	std::unique_ptr<IPlayerCommand>      moveCommand_;
+	std::unique_ptr<LongPressShotCommand> shotCommand_;
+	float rapidShotGraceTimer_ = 0.0f;
+	bool isRapidShotActive_ = false;
+
+	static constexpr float kShotAnimationFrameRate_ = 24.0f;
+	static constexpr float kRapidShotLoopStart_ = 2.0f / kShotAnimationFrameRate_;
+	static constexpr float kRapidShotLoopEnd_ = 10.0f / kShotAnimationFrameRate_;
+	static constexpr float kRapidShotGraceDuration_ = 0.35f;
 };
 
 class PlayerAvoidState : public IPlayerState
@@ -127,7 +132,6 @@ public:
 
 private:
 	float timer_ = 0.0f;
-	float duration_ = 0.5f;
 	float justDuration_ = 0.3f;
 
 	Vector3 avoidDirection_ = { 0.0f, 0.0f, 0.0f };

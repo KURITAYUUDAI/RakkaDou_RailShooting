@@ -86,7 +86,10 @@ public:	// Command
 	void JustAvoid(const Vector3& avoidDirection);
 	void StopJustAvoid(const float& returnRate);
 
-	void PlayAnimation(const uint32_t& index, const bool isRoop) { object3d_->PlayAnimation(index, isRoop); }
+	void PlayDefaultAnimation();
+	void PlayMeleeAnimation();
+	void PlayShotAnimation();
+	void PlayAvoidAnimation(bool isLeft);
 
 public: // Command対応
 
@@ -138,6 +141,7 @@ public:	//外部入出力
 	const bool GetJustAvoidAccept() { return justAvoidAccept_; }
 
 	float GetAnimationTime() const { return object3d_->GetAnimationPlayer().GetCurrentTime(); }
+	void SetAnimationTime(float time) { object3d_->SetAnimationTime(time); }
 
 	float GetAnimationDuration() const  
 	{  
@@ -182,6 +186,7 @@ public:	//外部入出力
 
 private:
 	friend class IPlayerState;
+	friend class PlayerShotState;
 	friend class PlayerJustAvoidState;
 	friend class IPlayerModeStrategy;
 	friend class GameplayPlayerModeStrategy;
@@ -198,6 +203,7 @@ private:
 	void PrepareStageClearTransition();
 	void FireStandardShot(
 		const Vector3& bulletPosition, const Vector3& bulletVelocity);
+	void FireStandardShotWithoutStateChange();
 	void FireCounterShot(
 		const Vector3& bulletPosition, const Vector3& bulletVelocity);
 	void SyncParticleParent();
