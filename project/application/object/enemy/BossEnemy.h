@@ -60,6 +60,9 @@ protected:
 	Vector3 GetVisualRotationOffset() const override;
 
 private:
+	static constexpr float kDirectionEpsilon_ = 0.0001f;
+	static constexpr float kDurationEpsilon_ = 0.001f;
+
 	enum class DefeatedPhase
 	{
 		Recoil,

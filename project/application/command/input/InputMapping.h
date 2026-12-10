@@ -14,6 +14,15 @@ class InputManager;
 class InputMapping
 {
 public:
+	class ConstructorKey
+	{
+	private:
+		ConstructorKey() = default;
+		friend class InputMapping;
+	};
+
+	InputMapping(ConstructorKey, InputManager* inputManager);
+
 	static InputMapping* GetInstance();
 	static void Finalize();
 
@@ -56,10 +65,15 @@ private:
 
 	const DigitalBinding* FindDigitalBinding(InputAction action) const;
 	const Axis2DBinding* FindAxisBinding(InputAction action) const;
-	explicit InputMapping(InputManager* inputManager);
 
 private:
 	static std::unique_ptr<InputMapping> instance_;
+	~InputMapping() = default;
+	InputMapping(const InputMapping&) = delete;
+	InputMapping& operator=(const InputMapping&) = delete;
+
+	friend struct std::default_delete<InputMapping>;
+
 	InputManager* inputManager_ = nullptr;
 	InputContext currentContext_ = InputContext::Title;
 	std::unordered_map<InputContext, DigitalActionMap> digitalBindings_;

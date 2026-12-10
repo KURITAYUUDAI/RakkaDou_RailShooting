@@ -61,8 +61,10 @@ struct ParticleSimulationConstants
 class ComputeParticle
 {
 public:
-	
-	void Initialize(uint32_t maxParticleCount = 1024);
+	static constexpr uint32_t kDefaultParticleCount = 1024;
+	static constexpr uint32_t kComputeThreadGroupSize = 1024;
+
+	void Initialize(uint32_t maxParticleCount = kDefaultParticleCount);
 
 	void DispatchInitialize();
 	
@@ -90,7 +92,7 @@ private:
 	void TransitionParticleResource(D3D12_RESOURCE_STATES nextState);
 private:
 
-	uint32_t maxParticleCount_ = 1024;
+	uint32_t maxParticleCount_ = kDefaultParticleCount;
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> particleCSResource_ = nullptr;
 	uint32_t particleCSSrvIndex_ = 0;

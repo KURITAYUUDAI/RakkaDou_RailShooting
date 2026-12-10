@@ -111,7 +111,7 @@ public:
 		SmallEnemy& enemy, float deltaTime) override
 	{
 		enemy.stateElapsedTime_ += deltaTime;
-		const float progress = enemy.config_.chargeDuration > 0.0001f
+		const float progress = enemy.config_.chargeDuration > SmallEnemy::kMovementEpsilon_
 			? std::min(
 				enemy.stateElapsedTime_ / enemy.config_.chargeDuration, 1.0f)
 			: 1.0f;
@@ -128,7 +128,7 @@ public:
 
 		const Vector3 toPlayer =
 			enemy.GetPlayerLocalPosition() - enemy.GetTranslate();
-		if (Length(toPlayer) > 0.0001f)
+		if (Length(toPlayer) > SmallEnemy::kMovementEpsilon_)
 		{
 			enemy.rushDirection_ = Normalize(toPlayer);
 		}
@@ -210,7 +210,7 @@ public:
 		enemy.stateElapsedTime_ += deltaTime;
 		const float progress = std::min(
 			enemy.stateElapsedTime_ /
-				std::max(enemy.config_.approachDuration, 0.0001f),
+				std::max(enemy.config_.approachDuration, SmallEnemy::kMovementEpsilon_),
 			1.0f);
 		const float smoothProgress =
 			progress * progress * (3.0f - 2.0f * progress);
@@ -260,7 +260,7 @@ public:
 		SmallEnemy& enemy, float deltaTime) override
 	{
 		enemy.stateElapsedTime_ += deltaTime;
-		const float progress = enemy.config_.chargeDuration > 0.0001f
+		const float progress = enemy.config_.chargeDuration > SmallEnemy::kMovementEpsilon_
 			? std::min(
 				enemy.stateElapsedTime_ / enemy.config_.chargeDuration, 1.0f)
 			: 1.0f;
@@ -287,7 +287,7 @@ public:
 		enemy.stateElapsedTime_ += deltaTime;
 		const float progress = std::min(
 			enemy.stateElapsedTime_ /
-				std::max(enemy.config_.rushDuration, 0.0001f),
+				std::max(enemy.config_.rushDuration, SmallEnemy::kMovementEpsilon_),
 			1.0f);
 		const float smoothProgress =
 			progress * progress * (3.0f - 2.0f * progress);
@@ -324,8 +324,9 @@ public:
 		const float distance = Length(toTarget);
 		const float movementDistance =
 			enemy.config_.spawnApproachSpeed * deltaTime;
-		if (distance <= movementDistance || distance <= 0.0001f ||
-			enemy.config_.spawnApproachSpeed <= 0.0001f)
+		if (distance <= movementDistance ||
+			distance <= SmallEnemy::kMovementEpsilon_ ||
+			enemy.config_.spawnApproachSpeed <= SmallEnemy::kMovementEpsilon_)
 		{
 			enemy.SetTranslate(enemy.spawnTargetPosition_);
 			return SmallEnemyState::SpawnWait;
@@ -340,7 +341,7 @@ public:
 	{
 		const float totalDistance =
 			Length(enemy.spawnTargetPosition_ - enemy.stateStartPosition_);
-		if (totalDistance <= 0.0001f)
+		if (totalDistance <= SmallEnemy::kMovementEpsilon_)
 		{
 			return 0.0f;
 		}
@@ -702,7 +703,7 @@ void SmallEnemy::FireProjectile()
 	const Vector3 worldPosition = GetWorldPosition();
 	Vector3 worldDirection = { 0.0f, 0.0f, -1.0f };
 	const Vector3 toPlayer = GetPlayerWorldPosition() - worldPosition;
-	if (Length(toPlayer) > 0.0001f)
+	if (Length(toPlayer) > kMovementEpsilon_)
 	{
 		worldDirection = Normalize(toPlayer);
 	}
@@ -715,7 +716,7 @@ void SmallEnemy::FireProjectile()
 		const Matrix4x4 inverseParent = Inverse(parent->GetWorldMatrix());
 		localPosition = TransformPosition(worldPosition, inverseParent);
 		localDirection = TransformNormal(worldDirection, inverseParent);
-		if (Length(localDirection) > 0.0001f)
+		if (Length(localDirection) > kMovementEpsilon_)
 		{
 			localDirection = Normalize(localDirection);
 		}

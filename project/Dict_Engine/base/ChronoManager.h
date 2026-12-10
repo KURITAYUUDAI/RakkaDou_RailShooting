@@ -62,6 +62,8 @@ public:
 	const LONGLONG& GetTime(){ return duratetionMiliSec_; }
 
 private:
+	// Time unit specification
+	static constexpr float kMicrosecondsPerSecond = 1'000'000.0f;
 
 	// 1秒間に表示するフレームの枚数
 	float frameNum_ = 60.0f;

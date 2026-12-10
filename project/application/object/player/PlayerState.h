@@ -9,6 +9,9 @@ class Player;
 class IPlayerState
 {
 public:
+	static constexpr float kAnimationDurationEpsilon = 0.001f;
+	static constexpr float kDirectionEpsilon = 0.0001f;
+
 	virtual ~IPlayerState() = default;
 
 	virtual void Initialize(Player* player) = 0;

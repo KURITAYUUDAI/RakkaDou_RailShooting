@@ -111,6 +111,7 @@ public: // 外部入出力
 		Vector3& playerLocalPos, const Matrix4x4* playerParentWorldMatrix = nullptr);
 
 private:
+	static constexpr float kOffsetEpsilon = 0.0001f;
 
 	// カメラ用リソースを作成
 	void CreateCameraResource();

@@ -195,7 +195,9 @@ void ParticleManager::Update(const float& deltaTime)
 			if (particleGroup.second.isScaleOverLife)
 			{
 				const float progress = std::clamp(
-					particle.currentTime / std::max(particle.lifeTime, 0.001f), 0.0f, 1.0f);
+					particle.currentTime /
+						std::max(particle.lifeTime, kMinimumParticleLifeTime),
+					0.0f, 1.0f);
 				const float inverseProgress = 1.0f - progress;
 				const float easedProgress = 1.0f - inverseProgress * inverseProgress * inverseProgress;
 				const Vector3& startScale = particleGroup.second.startScale;
@@ -482,7 +484,7 @@ void ParticleManager::EmitSlash(const std::string& name, const Vector3& position
 		particle.color = color;
 		particle.initialAlpha = std::clamp(color.w, 0.0f, 1.0f);
 		particle.color.w = particle.initialAlpha;
-		particle.lifeTime = std::max(lifeTime, 0.001f);
+		particle.lifeTime = std::max(lifeTime, kMinimumParticleLifeTime);
 		particle.currentTime = 0.0f;
 		particle.parentHandle = parentHandle;
 
@@ -543,7 +545,7 @@ void ParticleManager::EmitParticle(
 	particle.color = color;
 	particle.initialAlpha = std::clamp(color.w, 0.0f, 1.0f);
 	particle.color.w = particle.initialAlpha;
-	particle.lifeTime = std::max(lifeTime, 0.001f);
+	particle.lifeTime = std::max(lifeTime, kMinimumParticleLifeTime);
 	particle.currentTime = 0.0f;
 	particle.parentHandle = parentHandle;
 	particleGroup.particles.push_back(particle);
@@ -635,7 +637,8 @@ void ParticleManager::SetParticleLifeTime(const std::string& name, float lifeTim
 
 	ParticleGroup& particleGroup = particleGroups_[name];
 	particleGroup.useFixedLifeTime = true;
-	particleGroup.fixedLifeTime = std::max(lifeTime, 0.001f);
+	particleGroup.fixedLifeTime =
+		std::max(lifeTime, kMinimumParticleLifeTime);
 }
 
 void ParticleManager::SetBlendMode(

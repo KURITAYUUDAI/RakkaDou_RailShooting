@@ -24,25 +24,27 @@ struct CaveGameplayEnvironmentDependencies
 
 struct CaveGameplayEnvironmentConfig
 {
-	Vector3 entranceScale = { 1.0f, 1.0f, 1.0f };
-	Vector3 entrancePosition = { 0.0f, 0.0f, 0.0f };
-	Vector3 groundScale = { 1.0f, 1.0f, 1.0f };
-	Vector3 groundPosition = { 0.0f, 0.0f, 0.0f };
+	CaveGameplayEnvironmentConfig();
 
-	float normalRailSpeed = 300.0f;
-	float fogBaseStart = 20.0f;
-	float fogBaseEnd = 500.0f;
-	float fogEndPlaneScale = 50.0f;
+	Vector3 entranceScale{};
+	Vector3 entrancePosition{};
+	Vector3 groundScale{};
+	Vector3 groundPosition{};
+
+	float normalRailSpeed = 0.0f;
+	float fogBaseStart = 0.0f;
+	float fogBaseEnd = 0.0f;
+	float fogEndPlaneScale = 0.0f;
 	float fogEndPlaneOffset = 0.0f;
 
-	float windMinRadius = 6.0f;
-	float windMaxRadius = 32.0f;
-	float windMinDepth = 30.0f;
-	float windMaxDepth = 150.0f;
-	float windMinLength = 3.0f;
-	float windMaxLength = 22.0f;
-	float windMaxEmitRate = 48.0f;
-	float windAlpha = 0.28f;
+	float windMinRadius = 0.0f;
+	float windMaxRadius = 0.0f;
+	float windMinDepth = 0.0f;
+	float windMaxDepth = 0.0f;
+	float windMinLength = 0.0f;
+	float windMaxLength = 0.0f;
+	float windMaxEmitRate = 0.0f;
+	float windAlpha = 0.0f;
 };
 
 class CaveGameplayEnvironment

@@ -185,6 +185,10 @@ public:	//外部入出力
 	void StartStageClearSequence();
 
 private:
+	static constexpr float kDurationEpsilon_ = 0.001f;
+	static constexpr float kDirectionEpsilon_ = 0.0001f;
+	static constexpr float kTimeEpsilon_ = 0.000001f;
+
 	friend class IPlayerState;
 	friend class PlayerShotState;
 	friend class PlayerJustAvoidState;

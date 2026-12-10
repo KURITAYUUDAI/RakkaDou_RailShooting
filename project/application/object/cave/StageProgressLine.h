@@ -6,11 +6,13 @@ class RailCameraController;
 
 struct StageProgressLineConfig
 {
-	float skydivingStartHeight = 500.0f;
-	float initialSpeed = 20.0f;
-	float acceleration = 80.0f;
-	float caveEnteringDuration = 0.35f;
-	float normalRailSpeed = 300.0f;
+	StageProgressLineConfig();
+
+	float skydivingStartHeight = 0.0f;
+	float initialSpeed = 0.0f;
+	float acceleration = 0.0f;
+	float caveEnteringDuration = 0.0f;
+	float normalRailSpeed = 0.0f;
 };
 
 struct StageProgressLineDependencies

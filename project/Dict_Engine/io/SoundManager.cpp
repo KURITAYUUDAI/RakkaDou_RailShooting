@@ -2,7 +2,7 @@
 #include "StringUtility.h"
 #include "ResourcePath.h"
 
-std::unique_ptr<SoundManager, SoundManager::Deleter> SoundManager::instance_ = nullptr;
+std::unique_ptr<SoundManager> SoundManager::instance_ = nullptr;
 
 const uint32_t SoundManager::kMaSoundCount = 32;
 
@@ -10,7 +10,7 @@ SoundManager* SoundManager::GetInstance()
 {
 	if (instance_ == nullptr)
 	{
-		instance_.reset(new SoundManager());
+		instance_ = std::make_unique<SoundManager>(ConstructorKey{});
 	}
 	return instance_.get();
 }
@@ -25,7 +25,11 @@ void SoundManager::Finalize()
 		SoundUnload(cur->first.c_str());
 	}
 
-	masterVoice_->DestroyVoice();
+	if (masterVoice_)
+	{
+		masterVoice_->DestroyVoice();
+		masterVoice_ = nullptr;
+	}
 
 	// XAudio2解放
 	xAudio2_.Reset();

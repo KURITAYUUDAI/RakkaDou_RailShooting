@@ -5,6 +5,43 @@
 #include "CameraManager.h"
 #include "time/DeltaTimeManager.h"
 
+namespace
+{
+	// Control guide layout
+	const char* const kControlGuideFontPath =
+		"fonts/x8y12pxTheStrongGamer.ttf";
+	const uint32_t kControlGuideFontSize = 30;
+	const Vector2 kControlGuidePosition = { 10.0f, 500.0f };
+	const Vector4 kControlGuideColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	// Player HP gauge layout
+	const HPGageUIConfig kPlayerHPGageConfig{
+		{ 32.0f, 32.0f }, { 36.0f, 36.0f },
+		{ 308.0f, 40.0f }, { 300.0f, 32.0f },
+		{ 0.8f, 0.8f, 0.8f, 1.0f },
+		{ 0.0f, 1.0f, 1.0f, 1.0f },
+		"white1x1.png", "white1x1.png",
+		HPGageDirection::LeftToRight, UILayer::Screen };
+
+	// Boss HP gauge layout
+	const HPGageUIConfig kBossHPGageConfig{
+		{ 1248.0f, 32.0f }, { 1244.0f, 36.0f },
+		{ 308.0f, 40.0f }, { 300.0f, 32.0f },
+		{ 0.8f, 0.8f, 0.8f, 1.0f },
+		{ 1.0f, 0.0f, 0.0f, 1.0f },
+		"white1x1.png", "white1x1.png",
+		HPGageDirection::RightToLeft, UILayer::Screen };
+
+	// Overhead enemy HP gauge layout
+	const Vector3 kOverheadHPWorldOffset = { 1.0f, 1.0f, 0.0f };
+	const Vector2 kOverheadHPGageSize = { 100.0f, 8.0f };
+	const Vector4 kOverheadHPGageBackColor = { 0.2f, 0.2f, 0.2f, 1.0f };
+	const Vector4 kOverheadHPGageFillColor = { 0.8f, 0.0f, 0.0f, 1.0f };
+
+	// Projection fallback
+	const Vector2 kOffscreenPosition = { -10000.0f, -10000.0f };
+}
+
 void GamePlaySceneUI::Initialize()
 {
     uiManager_ = std::make_unique<UIManager<GameUIViewModel>>();
@@ -20,16 +57,16 @@ void GamePlaySceneUI::Initialize()
 			InputContext::Gameplay, action, InputDevice::Keyboard);
 	};
 	keyboardControlText_->Initialize(
-		"fonts/x8y12pxTheStrongGamer.ttf",
-		30,
+		kControlGuideFontPath,
+		kControlGuideFontSize,
 		keyboardLabel(InputAction::Move) + U" : MOVE\n" +
 		keyboardLabel(InputAction::Shot) + U" : SHOT\n" +
 		keyboardLabel(InputAction::Avoid) + U" : AVOID\n" +
 		keyboardLabel(InputAction::LockOn) + U" : LOCKON\n" +
 		keyboardLabel(InputAction::Melee) + U" : MELEE\n" +
 		keyboardLabel(InputAction::Pause) + U" : PAUSE");
-	keyboardControlText_->SetPosition({ 10.0f, 500.0f });
-	keyboardControlText_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	keyboardControlText_->SetPosition(kControlGuidePosition);
+	keyboardControlText_->SetColor(kControlGuideColor);
 
 	controllerControlText_ = std::make_unique<Text>();
 	const auto controllerLabel = [this](InputAction action)
@@ -38,29 +75,19 @@ void GamePlaySceneUI::Initialize()
 			InputContext::Gameplay, action, InputDevice::Gamepad);
 	};
 	controllerControlText_->Initialize(
-		"fonts/x8y12pxTheStrongGamer.ttf",
-		30,
+		kControlGuideFontPath,
+		kControlGuideFontSize,
 		controllerLabel(InputAction::Move) + U" : MOVE\n" +
 		controllerLabel(InputAction::Shot) + U" : SHOT\n" +
 		controllerLabel(InputAction::Avoid) + U" : AVOID\n" +
 		controllerLabel(InputAction::LockOn) + U" : LOCKON\n" +
 		controllerLabel(InputAction::Melee) + U" : MELEE\n" +
 		controllerLabel(InputAction::Pause) + U" : PAUSE");
-	controllerControlText_->SetPosition({ 10.0f, 500.0f });
-	controllerControlText_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	controllerControlText_->SetPosition(kControlGuidePosition);
+	controllerControlText_->SetColor(kControlGuideColor);
 
     auto playerHPGage = std::make_unique<HPGageUI>();
-    HPGageUIConfig playerConfig{};
-    playerConfig.backPos = { 32.0f, 32.0f };
-    playerConfig.fillPos = { 36.0f, 36.0f };
-    playerConfig.backSize = { 308.0f, 40.0f };
-    playerConfig.fillSize = { 300.0f, 32.0f };
-    playerConfig.backColor = { 0.8f, 0.8f, 0.8f, 1.0f };
-    playerConfig.fillColor = { 0.0f, 1.0f, 1.0f, 1.0f };
-    playerConfig.direction = HPGageDirection::LeftToRight;
-    playerConfig.layer = UILayer::Screen;
-
-    playerHPGage->SetConfig(playerConfig);
+    playerHPGage->SetConfig(kPlayerHPGageConfig);
 
     playerHPGage->SetHPGetter(
         [](const GameUIViewModel& viewModel) -> const HPViewModel&
@@ -159,9 +186,9 @@ Vector2 GamePlaySceneUI::ProjectWorldToScreen(
 	const float w = worldPosition.x * screenMatrix.m[0][3] +
 		worldPosition.y * screenMatrix.m[1][3] +
 		worldPosition.z * screenMatrix.m[2][3] + screenMatrix.m[3][3];
-	if (w <= 0.000001f)
+	if (w <= kProjectionEpsilon)
 	{
-		return { -10000.0f, -10000.0f };
+		return kOffscreenPosition;
 	}
 	return { screenX / w, screenY / w };
 }
@@ -214,17 +241,7 @@ void GamePlaySceneUI::SyncScreenBossHPGage()
 
     auto hpGage = std::make_unique<HPGageUI>();
 
-    HPGageUIConfig config{};
-    config.backPos = { 1248.0f, 32.0f };
-    config.fillPos = { 1244.0f, 36.0f };
-    config.backSize = { 308.0f, 40.0f };
-    config.fillSize = { 300.0f, 32.0f };
-    config.backColor = { 0.8f, 0.8f, 0.8f, 1.0f };
-    config.fillColor = { 1.0f, 0.0f, 0.0f, 1.0f };
-    config.direction = HPGageDirection::RightToLeft;
-    config.layer = UILayer::Screen;
-
-    hpGage->SetConfig(config);
+    hpGage->SetConfig(kBossHPGageConfig);
 
     EnemyID enemyID = target->enemyID;
 
@@ -282,13 +299,13 @@ void GamePlaySceneUI::SyncOverHeadEnemyHPGages()
 
         HPGageUIConfig config{};
         const Vector2 screenPosition =
-			ProjectWorldToScreen(enemyHP.worldPosition + Vector3{ 1.0f, 1.0f, 0.0f });
+			ProjectWorldToScreen(enemyHP.worldPosition + kOverheadHPWorldOffset);
         config.backPos = screenPosition;
         config.fillPos = screenPosition;
-        config.backSize = { 100.0f, 8.0f };
-        config.fillSize = { 100.0f, 8.0f };
-        config.backColor = { 0.2f, 0.2f, 0.2f, 1.0f };
-        config.fillColor = { 0.8f, 0.0f, 0.0f, 1.0f };
+        config.backSize = kOverheadHPGageSize;
+        config.fillSize = kOverheadHPGageSize;
+        config.backColor = kOverheadHPGageBackColor;
+        config.fillColor = kOverheadHPGageFillColor;
         config.direction = HPGageDirection::RightToLeft;
         config.layer = UILayer::Screen;
 
@@ -316,7 +333,7 @@ void GamePlaySceneUI::SyncOverHeadEnemyHPGages()
                     if (enemyHP.enemyID == enemyID)
                     {
                         return ProjectWorldToScreen(
-							enemyHP.worldPosition + Vector3{ 1.0f, 1.0f, 0.0f });
+							enemyHP.worldPosition + kOverheadHPWorldOffset);
                     }
                 }
 

@@ -24,7 +24,10 @@ void ComputeParticle::DispatchInitialize()
 	commandList->SetComputeRootSignature(psoSet.rootSignature.Get());
 	commandList->SetPipelineState(psoSet.pipelineState.Get());
 	commandList->SetComputeRootDescriptorTable(0, SrvManager::GetInstance()->GetGPUDescriptorHandle(particleCSUavIndex_));
-	commandList->Dispatch(UINT(maxParticleCount_ + 1023) / 1024, 1, 1);
+	commandList->Dispatch(
+		UINT(maxParticleCount_ + kComputeThreadGroupSize - 1) /
+		kComputeThreadGroupSize,
+		1, 1);
 
 	// Compute書き込み後、ピクセルシェーダーとして読める状態へ
 	TransitionParticleResource(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);

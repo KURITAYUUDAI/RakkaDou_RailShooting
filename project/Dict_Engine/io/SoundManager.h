@@ -18,6 +18,15 @@ class SoundManager
 public:
 	// namespace省略
 	template <class T> using ComPtr = Microsoft::WRL::ComPtr<T>;
+
+	class ConstructorKey
+	{
+	private:
+		ConstructorKey() = default;
+		friend class SoundManager;
+	};
+
+	explicit SoundManager(ConstructorKey) {}
 public:
 
 	// チャンクヘッダ
@@ -83,23 +92,13 @@ public:
 
 private:	// シングルトンインスタンス
 
-	// unique_ptr が delete するために使用する構造体
-	struct Deleter
-	{
-		void operator()(SoundManager* p) const
-		{
-			// クラス内部のスコープなので private なデストラクタを呼べる
-			delete p;
-		}
-	};
+	static std::unique_ptr<SoundManager> instance_;
 
-	// unique_ptr の型定義に Deleter を入れることでdeleteが可能になる
-	static std::unique_ptr<SoundManager, Deleter> instance_;
-
-	SoundManager() = default;
 	~SoundManager() = default;
-	SoundManager(SoundManager&) = delete;
-	SoundManager& operator=(SoundManager&) = delete;
+	SoundManager(const SoundManager&) = delete;
+	SoundManager& operator=(const SoundManager&) = delete;
+
+	friend struct std::default_delete<SoundManager>;
 
 private:
 
@@ -107,7 +106,7 @@ private:
 	Microsoft::WRL::ComPtr<IXAudio2> xAudio2_;
 
 	// 全てのボイスが再生時に必ず通る「マスターボイス」を宣言
-	IXAudio2MasteringVoice* masterVoice_;
+	IXAudio2MasteringVoice* masterVoice_ = nullptr;
 
 	// サウンドデータのコンテナ
 	std::unordered_map<std::string, SoundData> soundDatas_;

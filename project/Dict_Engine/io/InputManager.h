@@ -77,6 +77,10 @@ public:
 	float GetRightTrigger();
 
 private:
+	// DirectInput / XInput specifications
+	static constexpr size_t kKeyboardKeyCount = 256;
+	static constexpr float kGamepadAxisMaximum = 32767.0f;
+	static constexpr float kGamepadTriggerMaximum = 255.0f;
 
 	// WindowsAPI
 	WindowsAPI* winAPI_ = nullptr;
@@ -85,8 +89,8 @@ private:
 	ComPtr<IDirectInput8> directInput_ = nullptr;
 
 	ComPtr<IDirectInputDevice8> keyboard_ = nullptr;
-	BYTE key_[256] = { 0 };	// キーの状態。256キー分の状態を保持する
-	BYTE keyPre_[256] = { 0 };
+	BYTE key_[kKeyboardKeyCount] = { 0 };
+	BYTE keyPre_[kKeyboardKeyCount] = { 0 };
 
 	ComPtr<IDirectInputDevice8> mouse_ = nullptr;
 	DIMOUSESTATE mouseState_ = { 0 };

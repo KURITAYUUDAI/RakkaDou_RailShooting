@@ -9,6 +9,9 @@
 class Text
 {
 public:
+	static constexpr size_t kRgbHexLength = 7;
+	static constexpr size_t kRgbaHexLength = 9;
+	static constexpr float kColorChannelMaximum = 255.0f;
 
     struct FontStylePaths
     {

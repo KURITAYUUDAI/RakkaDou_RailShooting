@@ -8,6 +8,27 @@
 #include <algorithm>
 #include <utility>
 
+namespace
+{
+	// Skydiving movement
+	const float kDefaultSkydivingStartHeight = 500.0f;
+	const float kDefaultInitialSpeed = 20.0f;
+	const float kDefaultAcceleration = 80.0f;
+	const float kDefaultNormalRailSpeed = 300.0f;
+
+	// Cave transition timing
+	const float kDefaultCaveEnteringDuration = 0.35f;
+}
+
+StageProgressLineConfig::StageProgressLineConfig()
+	: skydivingStartHeight(kDefaultSkydivingStartHeight),
+	  initialSpeed(kDefaultInitialSpeed),
+	  acceleration(kDefaultAcceleration),
+	  caveEnteringDuration(kDefaultCaveEnteringDuration),
+	  normalRailSpeed(kDefaultNormalRailSpeed)
+{
+}
+
 StageProgressLine::StageProgressLine(
 	StageProgressLineDependencies dependencies,
 	StageProgressLineConfig config)

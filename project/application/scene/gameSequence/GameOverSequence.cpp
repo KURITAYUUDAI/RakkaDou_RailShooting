@@ -10,6 +10,49 @@
 #include <algorithm>
 #include <cmath>
 
+namespace
+{
+	// Camera release tuning
+	const float kDefaultCameraZoomDistance = 6.0f;
+	const float kDefaultCameraCoastDuration = 3.0f;
+	const float kDefaultCameraCoastEndSpeedRate = 0.15f;
+
+	// Vignette tuning
+	const float kDefaultVignetteThreshold = 0.32f;
+	const float kDefaultVignetteSoftness = 0.32f;
+	const float kDefaultVignetteIntensity = 0.85f;
+	const float kDefaultVignetteFadeDuration = 0.5f;
+
+	// HSV tuning
+	const float kDefaultHueShift = 0.0f;
+	const float kDefaultSaturation = 0.15f;
+	const float kDefaultValue = 0.9f;
+	const float kDefaultHSVFadeDuration = 3.0f;
+
+	// Game-over text layout
+	const float kDefaultTextDuration = 2.0f;
+	const char* const kGameOverFontPath = "fonts/x8y12pxTheStrongGamer.ttf";
+	const uint32_t kGameOverFontSize = 64;
+	const Vector2 kGameOverTextAnchor = { 0.5f, 0.5f };
+	const Vector2 kGameOverTextPosition = { 640.0f, 240.0f };
+}
+
+GameOverConfig::GameOverConfig()
+	: cameraZoomDistance(kDefaultCameraZoomDistance),
+	  cameraCoastDuration(kDefaultCameraCoastDuration),
+	  cameraCoastEndSpeedRate(kDefaultCameraCoastEndSpeedRate),
+	  vignetteThreshold(kDefaultVignetteThreshold),
+	  vignetteSoftness(kDefaultVignetteSoftness),
+	  vignetteIntensity(kDefaultVignetteIntensity),
+	  vignetteFadeDuration(kDefaultVignetteFadeDuration),
+	  hueShift(kDefaultHueShift),
+	  saturation(kDefaultSaturation),
+	  value(kDefaultValue),
+	  hsvFadeDuration(kDefaultHSVFadeDuration),
+	  textDuration(kDefaultTextDuration)
+{
+}
+
 GameOverSequence::GameOverSequence(
 	const GameOverDependencies& dependencies,
 	const GameOverConfig& config)
@@ -37,9 +80,9 @@ void GameOverSequence::Start()
 
 	gameOverText_ = std::make_unique<Text>();
 	gameOverText_->Initialize(
-		"fonts/x8y12pxTheStrongGamer.ttf", 64, U"GAME OVER");
-	gameOverText_->SetAnchorPoint({ 0.5f, 0.5f });
-	gameOverText_->SetPosition({ 640.0f, 240.0f });
+		kGameOverFontPath, kGameOverFontSize, U"GAME OVER");
+	gameOverText_->SetAnchorPoint(kGameOverTextAnchor);
+	gameOverText_->SetPosition(kGameOverTextPosition);
 	gameOverText_->SetColor({ 1.0f, 0.0f, 0.0f, 1.0f });
 	gameOverText_->Update();
 
@@ -60,7 +103,7 @@ SequenceStatus GameOverSequence::Update(float deltaTime)
 		const float impactAngle = dependencies_.player.GetGameOverImpactAngle();
 		float zoomRate = 1.0f;
 		if (!HasReachedAngle(recoilAngle, impactAngle) &&
-			std::abs(impactAngle) > 0.0001f)
+			std::abs(impactAngle) > kAngleEpsilon)
 		{
 			zoomRate = SmoothStep01(std::clamp(
 				recoilAngle / impactAngle, 0.0f, 1.0f));
@@ -150,7 +193,7 @@ void GameOverSequence::StartVignette()
 		[this](Vignette& vignette, float, float elapsedTime)
 		{
 			const float duration =
-				std::max(config_.vignetteFadeDuration, 0.0001f);
+				std::max(config_.vignetteFadeDuration, kMinimumDuration);
 			const float fadeIn = std::clamp(elapsedTime / duration, 0.0f, 1.0f);
 			vignette.SetThreshold(config_.vignetteThreshold);
 			vignette.SetSoftness(config_.vignetteSoftness);
@@ -165,7 +208,8 @@ void GameOverSequence::StartHSVAdjust()
 		"HSVAdjust", std::nullopt,
 		[this](HSVAdjust& hsv, float, float elapsedTime)
 		{
-			const float duration = std::max(config_.hsvFadeDuration, 0.0001f);
+			const float duration =
+				std::max(config_.hsvFadeDuration, kMinimumDuration);
 			const float fade = std::clamp(elapsedTime / duration, 0.0f, 1.0f);
 			hsv.SetHueShift(config_.hueShift * fade);
 			hsv.SetSaturation(std::lerp(1.0f, config_.saturation, fade));

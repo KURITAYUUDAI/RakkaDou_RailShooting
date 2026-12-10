@@ -5,6 +5,37 @@
 #include "Logger.h"
 #include "time/DeltaTimeManager.h"
 
+namespace
+{
+	struct BulletPreset
+	{
+		Vector3 size;
+		float colliderRadius;
+		int damage;
+	};
+
+	// Player bullet tuning
+	const BulletPreset kPlayerBulletPreset{
+		{ 0.4f, 0.4f, 0.4f }, 0.4f, 1 };
+	const BulletPreset kChargedPlayerBulletPreset{
+		{ 1.5f, 1.5f, 1.5f }, 1.5f, 3 };
+	const BulletPreset kCounterBulletPreset{
+		{ 2.0f, 2.0f, 2.0f }, 2.0f, 2 };
+
+	// Enemy bullet tuning
+	const BulletPreset kEnemyBulletPreset{
+		{ 2.0f, 2.0f, 2.0f }, 2.0f, 1 };
+	const BulletPreset kSmallEnemyBulletPreset{
+		{ 0.4f, 0.4f, 0.4f }, 0.4f, 1 };
+
+	void ApplyBulletPreset(Bullet& bullet, const BulletPreset& preset)
+	{
+		bullet.SetSize(preset.size);
+		bullet.GetCollider()->SetRadius(preset.colliderRadius);
+		bullet.GetCollider()->SetDamage(preset.damage);
+	}
+}
+
 std::unique_ptr<BulletManager> BulletManager::instance_ = nullptr;
 
 BulletManager* BulletManager::GetInstance()
@@ -201,9 +232,7 @@ void BulletManager::CreatePlayerBullet(
 	std::unique_ptr<Bullet> newBullet = std::make_unique<Bullet>();
 	newBullet->Initialize(
 		position, velocity, Bullet::ID::kPlayer, "playerBullet.obj", parent);
-	newBullet->SetSize({ 0.4f, 0.4f, 0.4f });
-	newBullet->GetCollider()->SetRadius(0.4f);
-	newBullet->GetCollider()->SetDamage(1);
+	ApplyBulletPreset(*newBullet, kPlayerBulletPreset);
 	bullets_.push_back(std::move(newBullet));
 
 	/*PlaySEShot();
@@ -221,9 +250,7 @@ void BulletManager::CreateChargedPlayerBullet(
 	std::unique_ptr<Bullet> newBullet = std::make_unique<Bullet>();
 	newBullet->Initialize(
 		position, velocity, Bullet::ID::kPlayer, "playerBullet.obj", parent);
-	newBullet->SetSize({ 1.5f, 1.5f, 1.5f });
-	newBullet->GetCollider()->SetRadius(1.5f);
-	newBullet->GetCollider()->SetDamage(3);
+	ApplyBulletPreset(*newBullet, kChargedPlayerBulletPreset);
 	bullets_.push_back(std::move(newBullet));
 }
 
@@ -237,9 +264,7 @@ void BulletManager::CreateCounterBullet(
 	std::unique_ptr<Bullet> newBullet = std::make_unique<Bullet>();
 	newBullet->Initialize(
 		position, velocity, Bullet::ID::kPlayer, "playerBullet.obj", parent);
-	newBullet->SetSize({ 2.0f, 2.0f, 2.0f });
-	newBullet->GetCollider()->SetRadius(2.0f);
-	newBullet->GetCollider()->SetDamage(2);
+	ApplyBulletPreset(*newBullet, kCounterBulletPreset);
 	bullets_.push_back(std::move(newBullet));
 }
 
@@ -254,9 +279,7 @@ void BulletManager::CreateEnemyBullet(
 	std::unique_ptr<Bullet> newBullet = std::make_unique<Bullet>();
 	newBullet->Initialize(
 		localPosition, localVelocity, Bullet::ID::kEnemy, "enemyBullet.obj", parent);
-	newBullet->SetSize({2.0f, 2.0f, 2.0f});
-	newBullet->GetCollider()->SetRadius(2.0f);
-	newBullet->GetCollider()->SetDamage(1);
+	ApplyBulletPreset(*newBullet, kEnemyBulletPreset);
 	bullets_.push_back(std::move(newBullet));
 
 	/*PlaySEShot();
@@ -276,9 +299,7 @@ void BulletManager::CreateSmallEnemyBullet(
 	std::unique_ptr<Bullet> newBullet = std::make_unique<Bullet>();
 	newBullet->Initialize(
 		localPosition, localVelocity, Bullet::ID::kEnemy, "enemyBullet.obj", parent);
-	newBullet->SetSize({ 0.4f, 0.4f, 0.4f });
-	newBullet->GetCollider()->SetRadius(0.4f);
-	newBullet->GetCollider()->SetDamage(1);
+	ApplyBulletPreset(*newBullet, kSmallEnemyBulletPreset);
 	bullets_.push_back(std::move(newBullet));
 }
 

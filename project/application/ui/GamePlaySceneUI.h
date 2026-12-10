@@ -24,6 +24,8 @@ public:
     }
 
 private:
+	static constexpr float kProjectionEpsilon = 0.000001f;
+
     void SyncScreenBossHPGage();
     void SyncOverHeadEnemyHPGages();
     void SyncLockOnUI();

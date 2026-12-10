@@ -1,11 +1,19 @@
 #include "Camera.h"
 #include "WindowsAPI.h"
 
+namespace
+{
+	// Projection defaults
+	const float kDefaultVerticalFieldOfView = 0.45f;
+	const float kDefaultNearClip = 0.1f;
+	const float kDefaultFarClip = 300.0f;
+}
+
 Camera::Camera()
-	: fovY_(0.45f)
+	: fovY_(kDefaultVerticalFieldOfView)
 	, aspectRatio_(static_cast<float>(WindowsAPI::kClientWidth) / static_cast<float>(WindowsAPI::kClientHeight))
-	, nearClip_(0.1f)
-	, farClip_(300.0f)
+	, nearClip_(kDefaultNearClip)
+	, farClip_(kDefaultFarClip)
 	, viewMatrix_(MakeIdentity4x4())
 	, projectionMatrix_(MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearClip_, farClip_))
 	, viewProjectionMatrix_(MakeIdentity4x4())

@@ -7,6 +7,13 @@
 #include <algorithm>
 #include <cmath>
 
+namespace
+{
+	// Camera shake tuning
+	const float kShakeFrequency = 95.0f;
+	const float kVerticalShakeFrequencyRatio = 1.37f;
+}
+
 std::unique_ptr<CameraManager> CameraManager::instance_ = nullptr;
 
 CameraManager* CameraManager::GetInstance()
@@ -38,11 +45,6 @@ void CameraManager::Initialize()
 	debugCamera_->Initialize();
 
 #endif
-
-	/*DefaultCameraController* defaultController = new DefaultCameraController();
-	defaultController->Initialize();
-	AddCameraController("Default", defaultController);
-	SetActiveCameraController("Default");*/
 
 	CreateCameraResource();
 	CreateProjectionInverseResource();
@@ -77,7 +79,7 @@ void CameraManager::Update(const float& deltaTime)
 	#endif
 
 		activeCameraController_->Update(mainCamera_.get(), deltaTime_);
-		if (std::abs(cameraDistanceOffset_) > 0.0001f)
+		if (std::abs(cameraDistanceOffset_) > kOffsetEpsilon)
 		{
 			const Vector3 forward = mainCamera_->GetForward();
 			mainCamera_->SetTranslate(
@@ -89,10 +91,11 @@ void CameraManager::Update(const float& deltaTime)
 			const float progress = std::clamp(
 				shakeTimer_ / shakeDuration_, 0.0f, 1.0f);
 			const float strength = shakeMagnitude_ * (1.0f - progress);
-			const float phase = shakeTimer_ * 95.0f;
+			const float phase = shakeTimer_ * kShakeFrequency;
 			Vector3 shakenPosition = mainCamera_->GetTranslate();
 			shakenPosition.x += std::sin(phase) * strength;
-			shakenPosition.y += std::sin(phase * 1.37f) * strength;
+			shakenPosition.y +=
+				std::sin(phase * kVerticalShakeFrequencyRatio) * strength;
 			mainCamera_->SetTranslate(shakenPosition);
 		}
 		// DebugCamera の表示中も、ゲーム用カメラはプレイヤーの移動範囲の

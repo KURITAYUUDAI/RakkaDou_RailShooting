@@ -149,8 +149,6 @@ void Dict_Framework::Finalize()
 	// InputManager終了処理
 	inputManager_->Finalize();
 
-	delete sceneFactory_;
-
 	// OffscreenRender終了処理
 	offscreenRender_->Finalize();
 

@@ -22,6 +22,78 @@
 #include "PrimitiveManager.h"
 #include "ParticleManager.h"
 
+namespace
+{
+	// Title presentation transform
+	const Vector3 kTitlePlayerRotation = { pi / 2.0f, 0.0f, 0.0f };
+	const Vector3 kTitlePlayerPosition = { 0.0f, 0.0f, -2.0f };
+	const Vector3 kTitleRightHandScale = { 0.35f, 0.35f, 0.35f };
+	const Vector3 kTitleRightHandRotation = { 0.0f, -1.84f, 0.05f };
+	const Vector3 kTitleRightHandPosition = { 1.2f, 0.0f, 0.0f };
+	const Vector3 kTitleLeftHandScale = { 0.35f, 0.35f, 0.35f };
+	const Vector3 kTitleLeftHandRotation = { 0.0f, 1.84f, -0.05f };
+	const Vector3 kTitleLeftHandPosition = { -1.2f, 0.0f, 0.0f };
+
+	// Player material tuning
+	const float kPlayerEnvironmentCoefficient = 0.2f;
+	const float kPlayerShininess = 32.0f;
+	const float kPlayerSpecularStrength = 0.25f;
+
+	// Gameplay hand transforms
+	const Vector3 kMeleeHandScale = { 0.35f, 0.35f, 0.35f };
+	const Vector3 kMeleeHandPosition = { 0.8f, 0.0f, 0.5f };
+	const Vector3 kLeftHandScale = { 0.35f, 0.35f, 0.35f };
+	const Vector3 kLeftHandPosition = { -1.4f, 0.0f, 0.0f };
+
+	// Player collision tuning
+	const Vector3 kPlayerColliderSize = { 2.0f, 2.0f, 2.0f };
+	const float kMeleeColliderRadius = 2.0f;
+
+	// Melee follow-up presentation
+	const Vector3 kMeleeFollowUpEffectScale = { 0.75f, 0.75f, 0.75f };
+	const Vector4 kMeleeFollowUpEffectColor = { 2.0f, 2.0f, 2.0f, 0.0f };
+
+	// Avoid effect tuning
+	const PrimitiveManager::RingConfig kAvoidRingConfig = []
+	{
+		PrimitiveManager::RingConfig config;
+		config.segments = 32;
+		config.innerRadius = 1.5f;
+		config.outerRadius = 2.0f;
+		config.innerColor = { 0.0f, 1.0f, 1.0f, 0.2f };
+		config.outerColor = { 0.0f, 5.0f, 5.0f, 1.0f };
+		config.uvScaleU = 2.0f;
+		config.uvScaleV = 0.1f;
+		config.endAngle = 2.0f * pi;
+		config.alphaFade.startFadeRange = 0.1f;
+		config.alphaFade.endFadeRange = 0.1f;
+		return config;
+	}();
+	const Vector3 kAvoidParticleStartScale = { 0.35f, 0.35f, 0.35f };
+	const Vector3 kAvoidParticleEndScale = { 2.5f, 2.5f, 2.5f };
+	const float kAvoidParticleLifeTime = 0.35f;
+
+	// Charge effect tuning
+	const PrimitiveManager::RingConfig kChargeRingConfig = []
+	{
+		PrimitiveManager::RingConfig config;
+		config.segments = 48;
+		config.doubleSided = true;
+		config.innerRadius = 1.7f;
+		config.outerRadius = 2.2f;
+		config.innerColor = { 0.0f, 0.2f, 1.0f, 1.0f };
+		config.outerColor = { 0.0f, 0.8f, 5.0f, 1.0f };
+		return config;
+	}();
+	const Vector4 kChargeRingColor = { 0.0f, 0.4f, 3.0f, 1.0f };
+
+	// Damage feedback tuning
+	const float kDefeatShakeDuration = 0.45f;
+	const float kDefeatShakeMagnitude = 0.8f;
+	const float kDamageShakeDuration = 0.25f;
+	const float kDamageShakeMagnitude = 0.35f;
+}
+
 class IPlayerModeStrategy
 {
 public:
@@ -53,16 +125,16 @@ class TitleFallingPlayerModeStrategy final : public IPlayerModeStrategy
 public:
 	void Initialize(Player& player) override
 	{
-		player.transform_.rotate = { pi / 2.0f, 0.0f, 0.0f };
-		player.transform_.translate = { 0.0f, 0.0f, -2.00f };
+		player.transform_.rotate = kTitlePlayerRotation;
+		player.transform_.translate = kTitlePlayerPosition;
 
-		player.meleeHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
-		player.meleeHandTransform_.rotate = { 0.0f, -1.84f, 0.05f };
-		player.meleeHandTransform_.translate = { 1.2f, 0.0f, 0.0f };
+		player.meleeHandTransform_.scale = kTitleRightHandScale;
+		player.meleeHandTransform_.rotate = kTitleRightHandRotation;
+		player.meleeHandTransform_.translate = kTitleRightHandPosition;
 
-		player.leftHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
-		player.leftHandTransform_.rotate = { 0.0f, 1.84f, -0.05f };
-		player.leftHandTransform_.translate = { -1.2f, 0.0f, 0.0f };
+		player.leftHandTransform_.scale = kTitleLeftHandScale;
+		player.leftHandTransform_.rotate = kTitleLeftHandRotation;
+		player.leftHandTransform_.translate = kTitleLeftHandPosition;
 	}
 
 	void SetOpacity(Player& player, float opacity) override
@@ -156,9 +228,9 @@ void Player::Initialize(Mode mode)
 	object3d_->Initialize(animatedModelAsset_);
 	object3d_->SetModel("Player.gltf");
 	PlayDefaultAnimation();
-	object3d_->SetEnvironmentCoefficient(0.2f);
-	object3d_->SetShininess(32.0f);
-	object3d_->SetSpecularStrength(0.25f);
+	object3d_->SetEnvironmentCoefficient(kPlayerEnvironmentCoefficient);
+	object3d_->SetShininess(kPlayerShininess);
+	object3d_->SetSpecularStrength(kPlayerSpecularStrength);
 	particleParentHandle_ =
 		ParticleManager::GetInstance()->RegisterParticleParent();
 	effectSpaceParticleParentHandle_ =
@@ -168,33 +240,33 @@ void Player::Initialize(Mode mode)
 	objectMeleeHand_->Initialize();
 	objectMeleeHand_->SetModel("RightHand.obj");
 	objectMeleeHand_->SetPsoName("LightingDissolve");
-	objectMeleeHand_->SetEnvironmentCoefficient(0.2f);
-	objectMeleeHand_->SetShininess(32.0f);
-	objectMeleeHand_->SetSpecularStrength(0.25f);
+	objectMeleeHand_->SetEnvironmentCoefficient(kPlayerEnvironmentCoefficient);
+	objectMeleeHand_->SetShininess(kPlayerShininess);
+	objectMeleeHand_->SetSpecularStrength(kPlayerSpecularStrength);
 	objectMeleeHand_->SetParent(object3d_->GetWorldTransform());
-	meleeHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
+	meleeHandTransform_.scale = kMeleeHandScale;
 	meleeHandTransform_.rotate = { 0.0f, pi, 0.0f };
-	meleeHandTransform_.translate = { 0.8f, 0.0f, 0.5f };
+	meleeHandTransform_.translate = kMeleeHandPosition;
 
 	objectLeftHand_ = std::make_unique<Object3d>();
 	objectLeftHand_->Initialize();
 	objectLeftHand_->SetModel("LeftHand.obj");
 	objectLeftHand_->SetPsoName("LightingDissolve");
-	objectLeftHand_->SetEnvironmentCoefficient(0.2f);
-	objectLeftHand_->SetShininess(32.0f);
-	objectLeftHand_->SetSpecularStrength(0.25f);
+	objectLeftHand_->SetEnvironmentCoefficient(kPlayerEnvironmentCoefficient);
+	objectLeftHand_->SetShininess(kPlayerShininess);
+	objectLeftHand_->SetSpecularStrength(kPlayerSpecularStrength);
 	objectLeftHand_->SetParent(object3d_->GetWorldTransform());
-	leftHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
+	leftHandTransform_.scale = kLeftHandScale;
 	leftHandTransform_.rotate = { 0.0f, 0.0f, -pi / 2.0f };
-	leftHandTransform_.translate = { -1.4f, 0.0f, 0.0f };
+	leftHandTransform_.translate = kLeftHandPosition;
 
 	objectMeleeFollowUpEffect_ = std::make_unique<Object3d>();
 	objectMeleeFollowUpEffect_->Initialize();
 	objectMeleeFollowUpEffect_->SetModel("playerBullet.obj");
 	objectMeleeFollowUpEffect_->SetEnableLighting(false);
 	objectMeleeFollowUpEffect_->SetBlendMode(PSOManager::BlendMode::Add);
-	objectMeleeFollowUpEffect_->SetColor({ 2.0f, 2.0f, 2.0f, 0.0f });
-	meleeFollowUpEffectTransform_.scale = { 0.75f, 0.75f, 0.75f };
+	objectMeleeFollowUpEffect_->SetColor(kMeleeFollowUpEffectColor);
+	meleeFollowUpEffectTransform_.scale = kMeleeFollowUpEffectScale;
 	meleeFollowUpEffectTransform_.rotate = { 0.0f, 0.0f, 0.0f };
 	meleeFollowUpEffectTransform_.translate = {};
 
@@ -208,7 +280,7 @@ void Player::Initialize(Mode mode)
 	collider_ = std::make_unique<Collider>();
 	collider_->SetOwner(this);
 	collider_->SetShape(ColliderShape::AABB);
-	collider_->SetSize({ 2.0f, 2.0f, 2.0f });
+	collider_->SetSize(kPlayerColliderSize);
 	collider_->SetAttribute(CollisionAttribute::Player);
 	collider_->SetMask(CollisionAttribute::Player);
 
@@ -217,7 +289,7 @@ void Player::Initialize(Mode mode)
 	colliderAttack_->SetOnCollision(
 		[this](Collider* self, Collider* other, const CollisionContact& contact)
 		{ OnCollision(self, other, contact); });
-	colliderAttack_->SetRadius(2.0f);
+	colliderAttack_->SetRadius(kMeleeColliderRadius);
 	colliderAttack_->SetAttribute(CollisionAttribute::PlayerAttack);
 	colliderAttack_->SetMask(CollisionAttribute::Player);
 	colliderAttack_->SetDamage(kMeleeDamage_);
@@ -235,36 +307,18 @@ void Player::Initialize(Mode mode)
 	justAvoidDarken_ = std::make_unique<JustAvoidDarken>(
 		SceneManager::GetInstance()->GetPostEffectController());
 
-	PrimitiveManager::RingConfig ringConfig;
-	ringConfig.segments = 32;
-	ringConfig.innerRadius = 1.5f;
-	ringConfig.outerRadius = 2.0f;
-	ringConfig.innerColor = { 0.0f, 1.0f, 1.0f, 0.2f };
-	ringConfig.outerColor = { 0.0f, 5.0f, 5.0f, 1.0f };
-	ringConfig.uvScaleU = 2.0f;
-	ringConfig.uvScaleV = 0.1f;
-	ringConfig.startAngle = 0.0f;
-	ringConfig.endAngle = 2.0f * pi;
-	ringConfig.alphaFade.startFadeRange = 0.1f;
-	ringConfig.alphaFade.endFadeRange = 0.1f;
-	PrimitiveManager::GetInstance()->CreateRing("ring_avoid", ringConfig);
+	PrimitiveManager::GetInstance()->CreateRing("ring_avoid", kAvoidRingConfig);
 
-	PrimitiveManager::RingConfig chargeRingConfig;
-	chargeRingConfig.segments = 48;
-	chargeRingConfig.doubleSided = true;
-	chargeRingConfig.innerRadius = 1.7f;
-	chargeRingConfig.outerRadius = 2.2f;
-	chargeRingConfig.innerColor = { 0.0f, 0.2f, 1.0f, 1.0f };
-	chargeRingConfig.outerColor = { 0.0f, 0.8f, 5.0f, 1.0f };
-	PrimitiveManager::GetInstance()->CreateRing("ring_charge", chargeRingConfig);
+	PrimitiveManager::GetInstance()->CreateRing("ring_charge", kChargeRingConfig);
 
 	ParticleManager::GetInstance()->CreateParticleGroup("ring_avoid", "gradationLine.png");
 	ParticleManager::GetInstance()->SetModel("ring_avoid", "ring_avoid");
 	ParticleManager::GetInstance()->SetIsMoveAccelerationField("ring_avoid", false);
 	ParticleManager::GetInstance()->SetIsBillboard("ring_avoid", true);
 	ParticleManager::GetInstance()->SetScaleOverLife(
-		"ring_avoid", { 0.35f, 0.35f, 0.35f }, { 2.5f, 2.5f, 2.5f });
-	ParticleManager::GetInstance()->SetParticleLifeTime("ring_avoid", 0.35f);
+		"ring_avoid", kAvoidParticleStartScale, kAvoidParticleEndScale);
+	ParticleManager::GetInstance()->SetParticleLifeTime(
+		"ring_avoid", kAvoidParticleLifeTime);
 
 	ParticleManager::GetInstance()->CreateParticleGroup(
 		"ring_bullet_parry", "gradationLine.png");
@@ -311,7 +365,7 @@ void Player::Initialize(Mode mode)
 	objectChargeRing_->Initialize();
 	objectChargeRing_->SetModel("ring_charge");
 	objectChargeRing_->SetEnableLighting(false);
-	objectChargeRing_->SetColor({ 0.0f, 0.4f, 3.0f, 1.0f });
+	objectChargeRing_->SetColor(kChargeRingColor);
 	objectChargeRing_->SetBlendMode(PSOManager::BlendMode::Add);
 	chargeRingTransform_.scale = { 1.0f, 1.0f, 1.0f };
 	chargeRingTransform_.rotate = { 0.0f, 0.0f, 0.0f };
@@ -507,7 +561,8 @@ float Player::CalculateDamageRecoilAngle() const
 	}
 
 	const float returnDuration =
-		std::max(kDamageInvincible_ - kDamageRecoilImpactDuration_, 0.001f);
+		std::max(
+			kDamageInvincible_ - kDamageRecoilImpactDuration_, kDurationEpsilon_);
 	const float progress = std::clamp(
 		(elapsedTime - kDamageRecoilImpactDuration_) / returnDuration,
 		0.0f, 1.0f);
@@ -681,10 +736,10 @@ void Player::CompleteStageEntryTransition()
 	transform_.rotate = { 0.0f, 0.0f, 0.0f };
 	velocity_ = { 0.0f, 0.0f, 0.0f };
 
-	meleeHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
+	meleeHandTransform_.scale = kMeleeHandScale;
 	meleeHandTransform_.rotate = { 0.0f, pi, 0.0f };
 	meleeHandTransform_.translate = { 0.8f, 0.0f, 0.5f };
-	leftHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
+	leftHandTransform_.scale = kLeftHandScale;
 	leftHandTransform_.rotate = { 0.0f, 0.0f, -pi / 2.0f };
 	leftHandTransform_.translate = { -1.4f, 0.0f, 0.0f };
 
@@ -882,11 +937,13 @@ void Player::Damage(int damage)
 		{ 1.0f, 0.05f, 0.05f, 1.0f }, 2.0f, 0.25f);
 	if (hitPoint_ == 0)
 	{
-		CameraManager::GetInstance()->StartShake(0.45f, 0.8f);
+		CameraManager::GetInstance()->StartShake(
+			kDefeatShakeDuration, kDefeatShakeMagnitude);
 	}
 	else
 	{
-		CameraManager::GetInstance()->StartShake(0.25f, 0.35f);
+		CameraManager::GetInstance()->StartShake(
+			kDamageShakeDuration, kDamageShakeMagnitude);
 	}
 
 	if (eventBus_)
@@ -1027,7 +1084,11 @@ void Player::UpdateMeleeFollowUpEffect(float deltaTime)
 	const float alpha = (1.0f - progress) * (1.0f - progress);
 	const float scale = 0.75f + progress * 0.45f;
 	meleeFollowUpEffectTransform_.scale = { scale, scale, scale };
-	objectMeleeFollowUpEffect_->SetColor({ 2.0f, 2.0f, 2.0f, alpha });
+	objectMeleeFollowUpEffect_->SetColor({
+		kMeleeFollowUpEffectColor.x,
+		kMeleeFollowUpEffectColor.y,
+		kMeleeFollowUpEffectColor.z,
+		alpha });
 
 	const Vector3 worldPosition = TransformPosition(
 		kMeleeFollowUpEffectLocalPosition_, object3d_->GetWorldTransform()->GetWorldMatrix());
@@ -1048,7 +1109,7 @@ Vector3 Player::CalculateShotDirection()
 {
 	Vector3 forward = TransformNormal(
 		{ 0.0f, 0.0f, 1.0f }, object3d_->GetWorldTransform()->GetWorldMatrix());
-	if (Length(forward) <= 0.0001f)
+	if (Length(forward) <= kDirectionEpsilon_)
 	{
 		forward = { 0.0f, 0.0f, 1.0f };
 	}
@@ -1072,7 +1133,7 @@ Vector3 Player::CalculateShotDirection()
 	const Vector3 shooterPosition = GetWorldPosition();
 	const Vector3 targetPosition = target.worldPosition;
 	const Vector3 targetOffset = targetPosition - shooterPosition;
-	if (Length(targetOffset) <= 0.0001f)
+	if (Length(targetOffset) <= kDirectionEpsilon_)
 	{
 		return forward;
 	}
@@ -1126,7 +1187,7 @@ Vector3 Player::CalculateShotDirection()
 		aimOffset = targetPosition + targetVelocity * interceptTime - shooterPosition;
 	}
 
-	return Length(aimOffset) > 0.0001f ? Normalize(aimOffset) : forward;
+	return Length(aimOffset) > kDirectionEpsilon_ ? Normalize(aimOffset) : forward;
 }
 
 void Player::StartChargeEffect()
@@ -1278,7 +1339,7 @@ const Vector3 Player::GetWorldRotate() const
 	// 行列からエウラー角を計算する（一般的な公式に基づく抽出）
 	// ※アークサイン等を使うため、XYZの回転順序に依存します
 	worldRotEuler.y = std::asin(-worldMatrix.m[0][2]);
-	if (std::cos(worldRotEuler.y) > 0.0001f) {
+	if (std::cos(worldRotEuler.y) > kDirectionEpsilon_) {
 		worldRotEuler.x = std::atan2(worldMatrix.m[1][2], worldMatrix.m[2][2]);
 		worldRotEuler.z = std::atan2(worldMatrix.m[0][1], worldMatrix.m[0][0]);
 	} else {
@@ -1324,7 +1385,7 @@ void Player::SyncParticleParent()
 
 void Player::UpdateParentWorldVelocity(float deltaTime)
 {
-	if (!parentTransform_ || deltaTime <= 0.000001f)
+	if (!parentTransform_ || deltaTime <= kTimeEpsilon_)
 	{
 		parentWorldVelocity_ = {};
 		hasParentWorldMatrixSample_ = false;

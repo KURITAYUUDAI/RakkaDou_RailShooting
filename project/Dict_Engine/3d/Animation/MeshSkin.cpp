@@ -110,7 +110,10 @@ void MeshSkin::Dispatch(const MeshSkinBinding & binding, const std::string & com
     commandList->SetComputeRootDescriptorTable(3, SrvManager::GetInstance()->GetGPUDescriptorHandle(outputUavIndex_));
     commandList->SetComputeRootConstantBufferView(4, skinningInfoResource_->GetGPUVirtualAddress());
 
-    commandList->Dispatch(UINT(vertexSize_ + 1023) / 1024, 1, 1);
+    commandList->Dispatch(
+        UINT(vertexSize_ + kSkinningThreadGroupSize - 1) /
+        kSkinningThreadGroupSize,
+        1, 1);
 
     // Compute書き込み後、頂点バッファとして読める状態へ
     TransitionOutputVertex(D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);

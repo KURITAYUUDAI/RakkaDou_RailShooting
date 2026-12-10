@@ -234,6 +234,8 @@ void GamePlayScene::Initialize()
 	}*/
 
 	StageProgressLineConfig progressLineConfig{};
+	CaveGameplayEnvironmentConfig caveEnvironmentConfig{};
+	caveEnvironmentConfig.normalRailSpeed = progressLineConfig.normalRailSpeed;
 	caveEnvironment_ = std::make_unique<CaveGameplayEnvironment>(
 		CaveGameplayEnvironmentDependencies{
 			*camera_,
@@ -242,9 +244,7 @@ void GamePlayScene::Initialize()
 			*caveRailPath_,
 			*particleManager_,
 		},
-		CaveGameplayEnvironmentConfig{
-			.normalRailSpeed = progressLineConfig.normalRailSpeed,
-		});
+		caveEnvironmentConfig);
 	caveEnvironment_->Initialize();
 	stageProgressLine_ = std::make_unique<StageProgressLine>(
 		StageProgressLineDependencies{

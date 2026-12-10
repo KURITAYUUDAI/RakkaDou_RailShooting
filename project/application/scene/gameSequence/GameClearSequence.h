@@ -18,13 +18,15 @@ struct GameClearDependencies
 
 struct GameClearConfig
 {
-	Vector3 playerTargetPosition = { 0.0f, -1.7f, -7.5f };
-	float repositionDuration = 1.0f;
-	float textDuration = 2.0f;
-	float diveDuration = 1.0f;
-	float diveDistance = 500.0f;
-	float transitionDelay = 0.5f;
-	float blurMaxWidth = 0.015f;
+	GameClearConfig();
+
+	Vector3 playerTargetPosition{};
+	float repositionDuration = 0.0f;
+	float textDuration = 0.0f;
+	float diveDuration = 0.0f;
+	float diveDistance = 0.0f;
+	float transitionDelay = 0.0f;
+	float blurMaxWidth = 0.0f;
 };
 
 class GameClearSequence final : public GamePlaySequence
@@ -45,6 +47,8 @@ public:
 	void DrawUI() override;
 
 private:
+	static constexpr float kMinimumDuration = 0.001f;
+
 	enum class State
 	{
 		RepositioningPlayer,

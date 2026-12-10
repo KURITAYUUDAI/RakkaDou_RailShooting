@@ -2,13 +2,19 @@
 #include "Camera.h"
 #include "ImGuiManager.h"
 
+namespace
+{
+	// Initial camera transform
+	const Vector3 kDefaultCameraPosition = { 0.0f, 0.0f, -15.0f };
+}
+
 void DefaultCameraController::Initialize()
 {
 	worldTransform_.Initialize();
 
 	worldTransform_.SetScale({1.0f, 1.0f, 1.0f});
 	worldTransform_.SetRotate({0.0f, 0.0f, 0.0f});
-	worldTransform_.SetTranslate({0.0f, 0.0f, -15.0f});
+	worldTransform_.SetTranslate(kDefaultCameraPosition);
 }
 
 void DefaultCameraController::Update(Camera* mainCamera, const float& deltaTime)

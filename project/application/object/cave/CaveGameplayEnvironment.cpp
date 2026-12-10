@@ -19,6 +19,59 @@
 #include <cmath>
 #include <utility>
 
+namespace
+{
+	// Entry field placement
+	const Vector3 kDefaultEntranceScale = { 1.0f, 1.0f, 1.0f };
+	const Vector3 kDefaultEntrancePosition = { 0.0f, 0.0f, 0.0f };
+	const Vector3 kDefaultGroundScale = { 1.0f, 1.0f, 1.0f };
+	const Vector3 kDefaultGroundPosition = { 0.0f, 0.0f, 0.0f };
+
+	// Cave movement and fog
+	const float kDefaultNormalRailSpeed = 300.0f;
+	const float kDefaultFogBaseStart = 20.0f;
+	const float kDefaultFogBaseEnd = 500.0f;
+	const float kDefaultFogEndPlaneScale = 50.0f;
+	const float kCameraFarClipMargin = 100.0f;
+
+	// Wind line distribution
+	const float kDefaultWindMinRadius = 6.0f;
+	const float kDefaultWindMaxRadius = 32.0f;
+	const float kDefaultWindMinDepth = 30.0f;
+	const float kDefaultWindMaxDepth = 150.0f;
+	const float kDefaultWindMinLength = 3.0f;
+	const float kDefaultWindMaxLength = 22.0f;
+	const float kDefaultWindMaxEmitRate = 48.0f;
+	const float kDefaultWindAlpha = 0.28f;
+	const float kMinimumWindWidth = 0.035f;
+	const float kMaximumWindWidth = 0.10f;
+	const float kMinimumWindLifeTime = 0.35f;
+	const float kMaximumWindLifeTime = 0.70f;
+	const float kBaseWindUpwardSpeed = 20.0f;
+	const float kRailSpeedToWindSpeed = 0.25f;
+	const Vector4 kWindLineColor = { 0.72f, 0.88f, 1.0f, 1.0f };
+}
+
+CaveGameplayEnvironmentConfig::CaveGameplayEnvironmentConfig()
+	: entranceScale(kDefaultEntranceScale),
+	  entrancePosition(kDefaultEntrancePosition),
+	  groundScale(kDefaultGroundScale),
+	  groundPosition(kDefaultGroundPosition),
+	  normalRailSpeed(kDefaultNormalRailSpeed),
+	  fogBaseStart(kDefaultFogBaseStart),
+	  fogBaseEnd(kDefaultFogBaseEnd),
+	  fogEndPlaneScale(kDefaultFogEndPlaneScale),
+	  windMinRadius(kDefaultWindMinRadius),
+	  windMaxRadius(kDefaultWindMaxRadius),
+	  windMinDepth(kDefaultWindMinDepth),
+	  windMaxDepth(kDefaultWindMaxDepth),
+	  windMinLength(kDefaultWindMinLength),
+	  windMaxLength(kDefaultWindMaxLength),
+	  windMaxEmitRate(kDefaultWindMaxEmitRate),
+	  windAlpha(kDefaultWindAlpha)
+{
+}
+
 CaveGameplayEnvironment::CaveGameplayEnvironment(
 	CaveGameplayEnvironmentDependencies dependencies,
 	CaveGameplayEnvironmentConfig config)
@@ -105,7 +158,7 @@ void CaveGameplayEnvironment::UpdateFog(float playerHeight)
 	distanceFog->SetEndDistance(fogEndDistance);
 	distanceFog->SetEnabled(true);
 	dependencies_.cameraManager.GetMainCamera()->SetFarClip(
-		fogEndDistance + 100.0f);
+		fogEndDistance + kCameraFarClipMargin);
 }
 
 void CaveGameplayEnvironment::UpdateWindLines(
@@ -141,7 +194,8 @@ void CaveGameplayEnvironment::UpdateWindLines(
 		const float angle = random->GenerateFloat(0.0f, 2.0f * pi);
 		const float radius = random->GenerateFloat(minRadius, maxRadius);
 		const float depth = random->GenerateFloat(minDepth, maxDepth);
-		const float width = random->GenerateFloat(0.035f, 0.10f);
+		const float width = random->GenerateFloat(
+			kMinimumWindWidth, kMaximumWindWidth);
 		const float baseLength = random->GenerateFloat(minLength, maxLength);
 		const float length = baseLength * (0.35f + 0.65f * speedRatio);
 
@@ -153,12 +207,15 @@ void CaveGameplayEnvironment::UpdateWindLines(
 			playerWorldPosition.z + std::sin(angle) * radius,
 		};
 
-		const float upwardSpeed = 20.0f + currentSpeed * 0.25f;
-		const float lifeTime = random->GenerateFloat(0.35f, 0.70f);
+		const float upwardSpeed =
+			kBaseWindUpwardSpeed + currentSpeed * kRailSpeedToWindSpeed;
+		const float lifeTime = random->GenerateFloat(
+			kMinimumWindLifeTime, kMaximumWindLifeTime);
 		dependencies_.particleManager.EmitParticle(
 			kWindLineGroup, transform,
 			{ 0.0f, upwardSpeed, 0.0f },
-			{ 0.72f, 0.88f, 1.0f, alpha }, lifeTime);
+			{ kWindLineColor.x, kWindLineColor.y, kWindLineColor.z, alpha },
+			lifeTime);
 	}
 }
 

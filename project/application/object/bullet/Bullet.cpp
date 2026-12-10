@@ -6,6 +6,24 @@
 #include "Model.h"
 #include "DebugDrawManager.h"
 
+namespace
+{
+	// Default bullet presentation
+	const Vector3 kDefaultBulletSize = { 0.4f, 0.4f, 0.4f };
+	const Vector4 kBulletEmissionColor = { 2.0f, 2.0f, 2.0f, 1.0f };
+
+	// Default bullet collision
+	const float kDefaultColliderRadius = 0.4f;
+
+	// Legacy movement setting
+	const float kDefaultBulletSpeed = 2.0f;
+}
+
+Bullet::Bullet()
+	: size_(kDefaultBulletSize), speed_(kDefaultBulletSpeed)
+{
+}
+
 //void Bullet::Initialize(Model* model, const Camera* camera, const Vector3& position,
 //	const Vector3& velocity, const ID& id)
 //{
@@ -35,12 +53,12 @@ void Bullet::Initialize(
 	object3d_->Initialize();
 	object3d_->SetModel(modelName);
 	object3d_->SetEnableLighting(false);
-	object3d_->SetColor({2.0f, 2.0f, 2.0f, 1.0f});
+	object3d_->SetColor(kBulletEmissionColor);
 	object3d_->SetParent(parent);
 
 	collider_ = std::make_unique<Collider>();
 	collider_->SetOwner(this);
-	collider_->SetRadius(0.4f);
+	collider_->SetRadius(kDefaultColliderRadius);
 	collider_->SetContinuousCollisionEnabled(true);
 	if (id == ID::kPlayer)
 	{

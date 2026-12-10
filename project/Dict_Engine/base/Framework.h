@@ -192,7 +192,5 @@ private:
 
 	D3DResourceLeakChecker LeakCheck_;
 
-	// シーンファクトリー
-	AbstractSceneFactory* sceneFactory_ = nullptr;
 };
 

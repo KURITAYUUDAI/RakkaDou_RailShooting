@@ -9,6 +9,7 @@
 class DebugCamera : public Camera
 {
 public:
+	DebugCamera();
 
 	/// <summary>
 	///  初期化
@@ -29,9 +30,9 @@ private:
 
 	WorldTransform* target_ = nullptr;
 
-	float radius = 6.0f;    // 原点からの距離
+	float radius = 0.0f;    // 原点からの距離
 	float distanceOffset_ = 0.0f;
-	const float rotationSpeed = 0.005f; // ドラッグ速度の調整係数
+	float rotationSpeed = 0.0f; // ドラッグ速度の調整係数
 
 	float theta = 0.0f;
 	float phi = 0.0f;

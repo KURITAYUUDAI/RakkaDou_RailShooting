@@ -1,13 +1,12 @@
 #include "Game.h"
 
+#include <memory>
+
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
-	Dict_Framework* game = new Game;
-
+	auto game = std::make_unique<Game>();
 	game->Run();
-
-	delete game;
 
 	return 0;
 }

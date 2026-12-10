@@ -29,7 +29,8 @@ namespace
 
     bool TryParseHexColor(const std::u32string& value, Vector4& outColor)
     {
-        if (value.size() != 7 && value.size() != 9)
+        if (value.size() != Text::kRgbHexLength &&
+            value.size() != Text::kRgbaHexLength)
         {
             return false;
         }
@@ -54,21 +55,21 @@ namespace
         uint32_t r = 0;
         uint32_t g = 0;
         uint32_t b = 0;
-        uint32_t a = 255;
+        uint32_t a = static_cast<uint32_t>(Text::kColorChannelMaximum);
         if (!parseByte(1, r) || !parseByte(3, g) || !parseByte(5, b))
         {
             return false;
         }
-        if (value.size() == 9 && !parseByte(7, a))
+        if (value.size() == Text::kRgbaHexLength && !parseByte(7, a))
         {
             return false;
         }
 
         outColor = {
-            static_cast<float>(r) / 255.0f,
-            static_cast<float>(g) / 255.0f,
-            static_cast<float>(b) / 255.0f,
-            static_cast<float>(a) / 255.0f
+            static_cast<float>(r) / Text::kColorChannelMaximum,
+            static_cast<float>(g) / Text::kColorChannelMaximum,
+            static_cast<float>(b) / Text::kColorChannelMaximum,
+            static_cast<float>(a) / Text::kColorChannelMaximum
         };
         return true;
     }

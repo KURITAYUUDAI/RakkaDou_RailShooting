@@ -6,6 +6,13 @@
 #include <algorithm>
 #include <cmath>
 
+namespace
+{
+    // Font atlas layout
+    const int kDefaultAtlasWidth = 512;
+    const int kDefaultAtlasHeight = 512;
+}
+
 std::unique_ptr<FontManager> FontManager::instance_ = nullptr;
 
 FontManager* FontManager::GetInstance()
@@ -58,8 +65,8 @@ FontAtlas* FontManager::LoadFont(const FontKey& key)
     if (!BuildAsciiFontAtlas(
         face,
         *newAtlas,
-        512,
-        512,
+        kDefaultAtlasWidth,
+        kDefaultAtlasHeight,
         key.syntheticBold,
         key.syntheticItalic))
     {
@@ -116,7 +123,7 @@ bool FontManager::BuildAsciiFontAtlas(
         0.5f / static_cast<float>(atlasWidth),
         0.5f / static_cast<float>(atlasHeight)
     };
-    outAtlas.pixels[0] = 255;
+    outAtlas.pixels[0] = kOpaqueGlyphValue;
 
     const float pixelSize =
         face->size ? static_cast<float>(face->size->metrics.y_ppem) : 32.0f;
@@ -125,9 +132,12 @@ bool FontManager::BuildAsciiFontAtlas(
     if (face->size)
     {
         underlinePosition =
-            static_cast<float>(FT_MulFix(face->underline_position, face->size->metrics.y_scale)) / 64.0f;
+            static_cast<float>(FT_MulFix(face->underline_position, face->size->metrics.y_scale)) /
+            kFreeTypeFractionalScale;
         underlineThickness =
-            std::abs(static_cast<float>(FT_MulFix(face->underline_thickness, face->size->metrics.y_scale)) / 64.0f);
+            std::abs(static_cast<float>(FT_MulFix(
+                face->underline_thickness, face->size->metrics.y_scale)) /
+                kFreeTypeFractionalScale);
     }
     outAtlas.underlineOffset =
         underlinePosition < 0.0f ? -underlinePosition : std::max(1.0f, pixelSize * 0.1f);

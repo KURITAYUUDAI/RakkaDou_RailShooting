@@ -1,5 +1,13 @@
 #include "ChronoManager.h"
 
+namespace
+{
+	// Frame pacing
+	const float kFrameCheckScale = 1.05f;
+	const std::chrono::milliseconds kSleepThreshold(2);
+	const std::chrono::milliseconds kSleepMargin(1);
+}
+
 std::unique_ptr<ChronoManager> ChronoManager::instance_ = nullptr;
 
 ChronoManager* ChronoManager::GetInstance()
@@ -28,10 +36,12 @@ void ChronoManager::Initialize(const float& frameNum)
 void ChronoManager::Update()
 {
 	// 1/60秒ぴったりの時間
-	const std::chrono::microseconds kMinTime(uint64_t(1.0e+6f / frameNum_));
+	const std::chrono::microseconds kMinTime(
+		uint64_t(kMicrosecondsPerSecond / frameNum_));
 
 	// 1/60秒よりわずかに短い時間
-	const std::chrono::microseconds kMinCheckTime(uint64_t(1.0e+6f / (frameNum_ * 1.05f)));
+	const std::chrono::microseconds kMinCheckTime(
+		uint64_t(kMicrosecondsPerSecond / (frameNum_ * kFrameCheckScale)));
 
 	// 現在時間を取得する
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
@@ -51,9 +61,9 @@ void ChronoManager::Update()
 
 		// 残り時間が2ミリ秒以上あれば sleep_for でCPUを休ませる
 		std::chrono::microseconds remaining = kMinTime - elapsed;
-		if (remaining > std::chrono::milliseconds(2))
+		if (remaining > kSleepThreshold)
 		{
-			std::this_thread::sleep_for(remaining - std::chrono::milliseconds(1));
+			std::this_thread::sleep_for(remaining - kSleepMargin);
 		}
 
 		// 残りのわずかな時間は yield で精密に合わせる

@@ -16,7 +16,33 @@
 
 namespace
 {
-	constexpr float kGameplayBattleSpaceCenterZ = 22.5f;
+	// Entry placement
+	const Vector3 kDefaultDoorPosition = { 0.0f, 3.2f, 8.0f };
+	const Vector3 kDefaultPlayerStartPosition = { 0.0f, -1.7f, -7.0f };
+	const Vector3 kDefaultPlayerDoorPosition = { 0.0f, 0.0f, 1.5f };
+	const Vector3 kDefaultPlayerDiveEndPosition = { 0.0f, 0.0f, 10.5f };
+	const Vector3 kDefaultGameplayPlayerRailPosition =
+		{ 0.0f, -1.7f, -7.5f };
+	const float kGameplayBattleSpaceCenterZ = 22.5f;
+
+	// Skydiving movement
+	const float kDefaultSkydivingStartHeight = 500.0f;
+	const float kDefaultSkydivingInitialSpeed = 20.0f;
+	const float kDefaultNormalRailSpeed = 300.0f;
+
+	// Entry timing
+	const float kDefaultBlackHoldDuration = 0.25f;
+	const float kDefaultApproachDuration = 0.90f;
+	const float kDefaultDoorOpenDuration = 0.65f;
+	const float kDefaultDiveDuration = 0.55f;
+	const float kDefaultWhiteOutDuration = 0.20f;
+	const float kDefaultWhiteFadeDuration = 0.45f;
+	const float kDefaultLookDownForwardHoldDuration = 0.25f;
+	const float kDefaultLookDownTurnDuration = 0.75f;
+
+	// Post effect tuning
+	const float kDefaultBlurMaxWidth = 0.02f;
+	const float kApproachOpacityDurationRatio = 0.35f;
 
 	Vector3 CalculateGameplayCameraForwardOffset(
 		const Vector3& playerLocalPosition)
@@ -27,6 +53,27 @@ namespace
 			-(kGameplayBattleSpaceCenterZ + playerLocalPosition.z),
 		};
 	}
+}
+
+StageEntryConfig::StageEntryConfig()
+	: doorPosition(kDefaultDoorPosition),
+	  playerStartPosition(kDefaultPlayerStartPosition),
+	  playerDoorPosition(kDefaultPlayerDoorPosition),
+	  playerDiveEndPosition(kDefaultPlayerDiveEndPosition),
+	  gameplayPlayerRailPosition(kDefaultGameplayPlayerRailPosition),
+	  skydivingStartHeight(kDefaultSkydivingStartHeight),
+	  skydivingInitialSpeed(kDefaultSkydivingInitialSpeed),
+	  normalRailSpeed(kDefaultNormalRailSpeed),
+	  blackHoldDuration(kDefaultBlackHoldDuration),
+	  approachDuration(kDefaultApproachDuration),
+	  doorOpenDuration(kDefaultDoorOpenDuration),
+	  diveDuration(kDefaultDiveDuration),
+	  whiteOutDuration(kDefaultWhiteOutDuration),
+	  whiteFadeDuration(kDefaultWhiteFadeDuration),
+	  lookDownForwardHoldDuration(kDefaultLookDownForwardHoldDuration),
+	  lookDownTurnDuration(kDefaultLookDownTurnDuration),
+	  blurMaxWidth(kDefaultBlurMaxWidth)
+{
 }
 
 StageEntrySequence::StageEntrySequence(
@@ -94,7 +141,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 	case State::Approaching:
 	{
 		stateTimer_ += deltaTime;
-		const float duration = std::max(config_.approachDuration, 0.001f);
+		const float duration = std::max(config_.approachDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float easedProgress = SmoothStep01(progress);
 		const Vector3 playerPosition = Lerp(
@@ -103,7 +150,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 			easedProgress);
 		dependencies_.player.SetTranslate(playerPosition);
 		dependencies_.player.SetTitleOpacity(
-			std::clamp(progress / 0.35f, 0.0f, 1.0f));
+			std::clamp(progress / kApproachOpacityDurationRatio, 0.0f, 1.0f));
 		dependencies_.defaultCamera.GetWorldTransform()->SetTranslate(
 			playerPosition +
 			CalculateGameplayCameraForwardOffset(
@@ -125,7 +172,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 			CalculateGameplayCameraForwardOffset(
 				config_.gameplayPlayerRailPosition));
 		stateTimer_ += deltaTime;
-		const float duration = std::max(config_.doorOpenDuration, 0.001f);
+		const float duration = std::max(config_.doorOpenDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		doorProgress_ = SmoothStep01(progress);
 		if (progress >= 1.0f)
@@ -140,7 +187,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 	case State::Diving:
 	{
 		stateTimer_ += deltaTime;
-		const float duration = std::max(config_.diveDuration, 0.001f);
+		const float duration = std::max(config_.diveDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float easedProgress = progress * progress;
 		const Vector3 playerPosition = Lerp(
@@ -167,7 +214,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 	{
 		dependencies_.player.SetTranslate(config_.playerDiveEndPosition);
 		stateTimer_ += deltaTime;
-		const float duration = std::max(config_.whiteOutDuration, 0.001f);
+		const float duration = std::max(config_.whiteOutDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		whiteOverlay_->SetColor(
 			{ 1.0f, 1.0f, 1.0f, SmoothStep01(progress) });
@@ -182,7 +229,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 	{
 		stateTimer_ += deltaTime;
 		lookDownCameraTurnTimer_ += deltaTime;
-		const float duration = std::max(config_.whiteFadeDuration, 0.001f);
+		const float duration = std::max(config_.whiteFadeDuration, kMinimumDuration);
 		const float whiteProgress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		whiteOverlay_->SetColor(
 			{ 1.0f, 1.0f, 1.0f, 1.0f - SmoothStep01(whiteProgress) });
@@ -383,7 +430,8 @@ void StageEntrySequence::UpdateLookDownCamera()
 	const Vector3 gameplayAnchor = TransformPosition(
 		config_.gameplayPlayerRailPosition,
 		dependencies_.railCamera.GetBattleWorldTransform()->GetWorldMatrix());
-	const float turnDuration = std::max(config_.lookDownTurnDuration, 0.001f);
+	const float turnDuration =
+		std::max(config_.lookDownTurnDuration, kMinimumDuration);
 	const float turnProgress = std::clamp(
 		(lookDownCameraTurnTimer_ - config_.lookDownForwardHoldDuration) /
 		turnDuration,

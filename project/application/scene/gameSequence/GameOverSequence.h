@@ -19,21 +19,23 @@ struct GameOverDependencies
 
 struct GameOverConfig
 {
-	float cameraZoomDistance = 6.0f;
-	float cameraCoastDuration = 3.0f;
-	float cameraCoastEndSpeedRate = 0.15f;
+	GameOverConfig();
 
-	float vignetteThreshold = 0.32f;
-	float vignetteSoftness = 0.32f;
-	float vignetteIntensity = 0.85f;
-	float vignetteFadeDuration = 0.5f;
+	float cameraZoomDistance = 0.0f;
+	float cameraCoastDuration = 0.0f;
+	float cameraCoastEndSpeedRate = 0.0f;
+
+	float vignetteThreshold = 0.0f;
+	float vignetteSoftness = 0.0f;
+	float vignetteIntensity = 0.0f;
+	float vignetteFadeDuration = 0.0f;
 
 	float hueShift = 0.0f;
-	float saturation = 0.15f;
-	float value = 0.9f;
-	float hsvFadeDuration = 3.0f;
+	float saturation = 0.0f;
+	float value = 0.0f;
+	float hsvFadeDuration = 0.0f;
 
-	float textDuration = 2.0f;
+	float textDuration = 0.0f;
 };
 
 class GameOverSequence final : public GamePlaySequence
@@ -54,6 +56,9 @@ public:
 	void DrawUI() override;
 
 private:
+	static constexpr float kAngleEpsilon = 0.0001f;
+	static constexpr float kMinimumDuration = 0.0001f;
+
 	enum class State
 	{
 		Impact,

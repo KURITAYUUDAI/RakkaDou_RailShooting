@@ -113,6 +113,10 @@ public:
     D3D12_GPU_DESCRIPTOR_HANDLE GetSRVHandleGPU(const FontKey& key) const;
 
 private:
+	// FreeType / grayscale glyph format specifications
+	static constexpr float kFreeTypeFractionalScale = 64.0f;
+	static constexpr uint8_t kOpaqueGlyphValue = 255;
+
     bool BuildAsciiFontAtlas(
         FT_Face face,
         FontAtlas& outAtlas,

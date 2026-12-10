@@ -10,6 +10,7 @@
 class Bullet : public ICollisionObserver
 {
 public:
+	Bullet();
 
 	enum class ID
 	{
@@ -79,9 +80,9 @@ private:
 
 	EulerTransform transform_;
 
-	Vector3 size_ = { 0.4f, 0.4f, 0.4f };
+	Vector3 size_{};
 
-	const float speed_ = 2.0f;
+	float speed_ = 0.0f;
 
 	Vector3 direction_;
 
@@ -90,7 +91,7 @@ private:
 	ID id_;
 
 	// 寿命
-	static inline const int32_t kLifeTime = 60 * 5;
+	static constexpr int32_t kLifeTime = 60 * 5;
 
 	// デスタイマー
 	int32_t deathTimer_ = kLifeTime;

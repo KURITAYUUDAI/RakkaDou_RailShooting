@@ -87,7 +87,7 @@ private:
 	std::list<std::unique_ptr<Bullet>> bullets_;
 
 	// ワールドに存在できる弾の最大数
-	static inline const int kMaxBullet = 100;
+	static constexpr int kMaxBullet = 100;
 
 	std::string psoName_ = "Bullet";
 	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;

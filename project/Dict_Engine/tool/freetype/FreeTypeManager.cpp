@@ -59,7 +59,7 @@ FT_Face FreeTypeManager::GetOrLoadFace(const std::string& fontPath)
     FT_Error error = FT_New_Face(library_, fullPath.c_str(), 0, &face);
     if (error)
     {
-        char buffer[256]{};
+        char buffer[kErrorMessageBufferSize]{};
         sprintf_s(buffer, "FT_New_Face failed. path=%s error=0x%02X\n", fullPath.c_str(), error);
         OutputDebugStringA(buffer);
         return nullptr;

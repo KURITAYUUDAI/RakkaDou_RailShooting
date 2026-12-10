@@ -17,7 +17,8 @@ InputMapping* InputMapping::GetInstance()
 {
 	if (!instance_)
 	{
-		instance_.reset(new InputMapping(InputManager::GetInstance()));
+		instance_ = std::make_unique<InputMapping>(
+			ConstructorKey{}, InputManager::GetInstance());
 	}
 	return instance_.get();
 }
@@ -27,7 +28,8 @@ void InputMapping::Finalize()
 	instance_.reset();
 }
 
-InputMapping::InputMapping(InputManager* inputManager)
+InputMapping::InputMapping(
+	ConstructorKey, InputManager* inputManager)
 	: inputManager_(inputManager)
 {
 }

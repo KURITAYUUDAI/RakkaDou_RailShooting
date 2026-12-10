@@ -25,26 +25,28 @@ struct StageEntryDependencies
 
 struct StageEntryConfig
 {
-	Vector3 doorPosition = { 0.0f, 3.2f, 8.0f };
-	Vector3 playerStartPosition = { 0.0f, -1.7f, -7.0f };
-	Vector3 playerDoorPosition = { 0.0f, 0.0f, 1.5f };
-	Vector3 playerDiveEndPosition = { 0.0f, 0.0f, 10.5f };
-	Vector3 gameplayPlayerRailPosition = { 0.0f, -1.7f, -7.5f };
+	StageEntryConfig();
 
-	float skydivingStartHeight = 500.0f;
-	float skydivingInitialSpeed = 20.0f;
-	float normalRailSpeed = 300.0f;
+	Vector3 doorPosition{};
+	Vector3 playerStartPosition{};
+	Vector3 playerDoorPosition{};
+	Vector3 playerDiveEndPosition{};
+	Vector3 gameplayPlayerRailPosition{};
 
-	float blackHoldDuration = 0.25f;
-	float approachDuration = 0.90f;
-	float doorOpenDuration = 0.65f;
-	float diveDuration = 0.55f;
-	float whiteOutDuration = 0.20f;
-	float whiteFadeDuration = 0.45f;
+	float skydivingStartHeight = 0.0f;
+	float skydivingInitialSpeed = 0.0f;
+	float normalRailSpeed = 0.0f;
 
-	float lookDownForwardHoldDuration = 0.25f;
-	float lookDownTurnDuration = 0.75f;
-	float blurMaxWidth = 0.02f;
+	float blackHoldDuration = 0.0f;
+	float approachDuration = 0.0f;
+	float doorOpenDuration = 0.0f;
+	float diveDuration = 0.0f;
+	float whiteOutDuration = 0.0f;
+	float whiteFadeDuration = 0.0f;
+
+	float lookDownForwardHoldDuration = 0.0f;
+	float lookDownTurnDuration = 0.0f;
+	float blurMaxWidth = 0.0f;
 };
 
 class StageEntrySequence final : public GamePlaySequence
@@ -67,6 +69,8 @@ public:
 	void OnFadeInFinished() override;
 
 private:
+	static constexpr float kMinimumDuration = 0.001f;
+
 	enum class State
 	{
 		WaitingForFadeIn,

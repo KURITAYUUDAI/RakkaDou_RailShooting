@@ -9,6 +9,27 @@
 
 #include <algorithm>
 
+namespace
+{
+	// Boss material tuning
+	const float kBossEnvironmentCoefficient = 0.2f;
+	const float kBossShininess = 32.0f;
+	const float kBossSpecularStrength = 0.2f;
+	const float kBossAlphaReference = 0.1f;
+
+	// Boss melee tuning
+	const float kBossAttackColliderRadius = 2.0f;
+	const int kBossAttackDamage = 1;
+	const Vector3 kBossHandRotation = { -40.0f / 180.0f * pi, 0.0f, 0.0f };
+	const Vector3 kBossHandPosition = { -2.5f, 0.0f, 0.0f };
+
+	// Boss damage feedback
+	const float kDefeatShakeDuration = 0.45f;
+	const float kDefeatShakeMagnitude = 0.8f;
+	const float kDamageShakeDuration = 0.25f;
+	const float kDamageShakeMagnitude = 0.35f;
+}
+
 void BossEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 {
 	isDamageReactionActive_ = false;
@@ -30,10 +51,10 @@ void BossEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 	animatedObject_->SetParent(GetObject3d()->GetWorldTransform());
 	animatedObject_->SetPsoName("LightingDissolve");
 	animatedObject_->SetColor(config.color);
-	animatedObject_->SetEnvironmentCoefficient(0.2f);
-	animatedObject_->SetShininess(32.0f);
-	animatedObject_->SetSpecularStrength(0.2f);
-	animatedObject_->SetAlphaReference(0.1f);
+	animatedObject_->SetEnvironmentCoefficient(kBossEnvironmentCoefficient);
+	animatedObject_->SetShininess(kBossShininess);
+	animatedObject_->SetSpecularStrength(kBossSpecularStrength);
+	animatedObject_->SetAlphaReference(kBossAlphaReference);
 
 	const auto socketJoint =
 		animatedModelAsset_->skeletonAsset.jointMap.find("Socket.L");
@@ -49,14 +70,14 @@ void BossEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 		{
 			OnCollision(self, other, contact);
 		});
-	colliderAttack_->SetRadius(2.0f);
+	colliderAttack_->SetRadius(kBossAttackColliderRadius);
 	colliderAttack_->SetAttribute(CollisionAttribute::EnemyAttack);
 	colliderAttack_->SetMask(CollisionAttribute::Enemy);
-	colliderAttack_->SetDamage(1);
+	colliderAttack_->SetDamage(kBossAttackDamage);
 
 	rightHandTransform_.scale = { 1.0f, 1.0f, 1.0f };
-	rightHandTransform_.rotate = { -40.0f / 180.0f * pi, 0.0f, 0.0f };
-	rightHandTransform_.translate = { -2.5f, 0.0f, 0.0f };
+	rightHandTransform_.rotate = kBossHandRotation;
+	rightHandTransform_.translate = kBossHandPosition;
 	PlayAnimation("0_Idle", true);
 
 	ChangeState(std::make_unique<EnemyBossBattleState>());
@@ -85,12 +106,14 @@ void BossEnemy::Damage(int damage, const Vector3& hitPosition)
 
 	if (GetIsDead())
 	{
-		CameraManager::GetInstance()->StartShake(0.45f, 0.8f);
+		CameraManager::GetInstance()->StartShake(
+			kDefeatShakeDuration, kDefeatShakeMagnitude);
 		return;
 	}
 
 	StartDamageReaction();
-	CameraManager::GetInstance()->StartShake(0.25f, 0.35f);
+	CameraManager::GetInstance()->StartShake(
+		kDamageShakeDuration, kDamageShakeMagnitude);
 }
 
 void BossEnemy::StartDamageReaction()
@@ -125,7 +148,8 @@ float BossEnemy::CalculateDamageRecoilAngle() const
 	}
 
 	const float returnDuration = std::max(
-		kDamageReactionDuration_ - kDamageReactionImpactDuration_, 0.001f);
+		kDamageReactionDuration_ - kDamageReactionImpactDuration_,
+		kDurationEpsilon_);
 	const float progress = std::clamp(
 		(damageReactionTimer_ - kDamageReactionImpactDuration_) / returnDuration,
 		0.0f, 1.0f);
@@ -407,7 +431,7 @@ void BossEnemy::FireProjectile()
 {
 	Vector3 bulletDirection = { 0.0f, 0.0f, -1.0f };
 	const Vector3 toPlayer = GetPlayerLocalPosition() - GetTranslate();
-	if (Length(toPlayer) > 0.0001f)
+	if (Length(toPlayer) > kDirectionEpsilon_)
 	{
 		bulletDirection = Normalize(toPlayer);
 	}

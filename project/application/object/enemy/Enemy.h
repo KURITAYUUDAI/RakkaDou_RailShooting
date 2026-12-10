@@ -29,38 +29,40 @@ struct EnemyRailFollowContext
 
 struct EnemyCreateConfig
 {
+	EnemyCreateConfig();
+
 	EnemyType type = EnemyType::Boss;
-	Vector3 scale = { 2.0f, 2.0f, 2.0f };
-	Vector3 position = { 0.0f, 0.0f, 7.5f };
-	Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
-	int hitPoint = 500;
-	float colliderRadius = 2.0f;
-	float spawnFogMargin = 20.0f;
-	float spawnApproachSpeed = 100.0f;
-	float spawnSettleDuration = 0.5f;
-	float forwardSpeed = 2.0f;
-	float escapeHorizontalSpeed = 10.0f;
-	float despawnHorizontalX = 12.0f;
-	float fadeNearDistance = 2.0f;
-	float fadeFarDistance = 7.0f;
-	float minimumAlpha = 0.15f;
+	Vector3 scale{};
+	Vector3 position{};
+	Vector4 color{};
+	int hitPoint = 0;
+	float colliderRadius = 0.0f;
+	float spawnFogMargin = 0.0f;
+	float spawnApproachSpeed = 0.0f;
+	float spawnSettleDuration = 0.0f;
+	float forwardSpeed = 0.0f;
+	float escapeHorizontalSpeed = 0.0f;
+	float despawnHorizontalX = 0.0f;
+	float fadeNearDistance = 0.0f;
+	float fadeFarDistance = 0.0f;
+	float minimumAlpha = 0.0f;
 	SmallEnemyRole role = SmallEnemyRole::Basic;
-	float shotInterval = 2.0f;
-	float burstShotInterval = 0.2f;
-	float bulletSpeed = 15.0f;
-	float chargeDuration = 1.5f;
-	float chargeSpeed = 20.0f;
-	float rushDuration = 0.75f;
-	float maxRushDistance = 30.0f;
-	float approachDelay = 4.0f;
-	float approachDuration = 1.5f;
-	float approachStepDistance = 10.0f;
-	float nearDuration = 4.0f;
-	float escapeSpeed = 12.0f;
-	float farLineZ = 12.0f;
-	float nearLineZ = -2.0f;
-	float despawnLineZ = -15.0f;
-	int contactDamage = 1;
+	float shotInterval = 0.0f;
+	float burstShotInterval = 0.0f;
+	float bulletSpeed = 0.0f;
+	float chargeDuration = 0.0f;
+	float chargeSpeed = 0.0f;
+	float rushDuration = 0.0f;
+	float maxRushDistance = 0.0f;
+	float approachDelay = 0.0f;
+	float approachDuration = 0.0f;
+	float approachStepDistance = 0.0f;
+	float nearDuration = 0.0f;
+	float escapeSpeed = 0.0f;
+	float farLineZ = 0.0f;
+	float nearLineZ = 0.0f;
+	float despawnLineZ = 0.0f;
+	int contactDamage = 0;
 };
 
 class Enemy : public ICollisionObserver
@@ -216,6 +218,9 @@ protected:
 	void SetBodyCollisionDamage(int damage) { collider_->SetDamage(damage); }
 
 private:
+	static constexpr float kDirectionEpsilon_ = 0.0001f;
+	static constexpr float kTimeEpsilon_ = 0.000001f;
+
 	void UpdateObjectTransform();
 	bool BuildRailFollowLocalMatrix(Matrix4x4& localMatrix);
 	void SpawnHitCircle(const Vector3& localHitPosition);

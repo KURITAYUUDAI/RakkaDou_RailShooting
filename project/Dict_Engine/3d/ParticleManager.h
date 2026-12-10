@@ -36,6 +36,7 @@ struct ParticleParentHandle
 class ParticleManager
 {
 public:
+	static constexpr float kMinimumParticleLifeTime = 0.001f;
 
 	// シングルトンインスタンスの取得
 	static ParticleManager* GetInstance();

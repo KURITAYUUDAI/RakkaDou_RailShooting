@@ -4,10 +4,35 @@
 
 namespace
 {
+	// Menu structure
 	constexpr uint32_t kContinueIndex = 0;
 	constexpr uint32_t kTitleIndex = 1;
 	constexpr uint32_t kMenuItemCount = 2;
 	constexpr const char* kPauseFontPath = "fonts/x8y12pxTheStrongGamer.ttf";
+
+	// Backdrop and panel layout
+	const Vector4 kBackdropColor = { 0.0f, 0.0f, 0.0f, 0.68f };
+	const Vector2 kPanelSize = { 520.0f, 320.0f };
+	const Vector4 kPanelColor = { 0.015f, 0.015f, 0.015f, 0.94f };
+
+	// Selection layout
+	const Vector2 kSelectionPosition = { 640.0f, 344.0f };
+	const float kTitleSelectionY = 419.0f;
+	const Vector2 kSelectionSize = { 430.0f, 58.0f };
+	const Vector4 kSelectionColor = { 0.75f, 0.75f, 0.75f, 0.28f };
+	const Vector4 kSelectedTextColor = { 0.9f, 0.0f, 0.0f, 1.0f };
+	const Vector4 kUnselectedTextColor = { 0.85f, 0.85f, 0.85f, 1.0f };
+
+	// Text layout
+	const uint32_t kHeadingFontSize = 44;
+	const uint32_t kMenuFontSize = 32;
+	const uint32_t kHelpFontSize = 18;
+	const Vector2 kHeadingPosition = { 560.0f, 230.0f };
+	const Vector2 kContinuePosition = { 550.0f, 326.0f };
+	const Vector2 kTitlePosition = { 584.0f, 401.0f };
+	const Vector2 kHelpPosition = { 470.0f, 475.0f };
+	const Vector4 kHeadingColor = { 0.9f, 0.0f, 0.0f, 1.0f };
+	const Vector4 kHelpColor = { 0.65f, 0.72f, 0.8f, 1.0f };
 }
 
 void PauseMenu::Initialize()
@@ -17,7 +42,7 @@ void PauseMenu::Initialize()
 	backdrop_->SetSize({
 		static_cast<float>(WindowsAPI::kClientWidth),
 		static_cast<float>(WindowsAPI::kClientHeight) });
-	backdrop_->SetColor({ 0.0f, 0.0f, 0.0f, 0.68f });
+	backdrop_->SetColor(kBackdropColor);
 
 	panel_ = std::make_unique<Sprite>();
 	panel_->Initialize("white1x1.png");
@@ -25,32 +50,32 @@ void PauseMenu::Initialize()
 	panel_->SetPosition({
 		static_cast<float>(WindowsAPI::kClientWidth) * 0.5f,
 		static_cast<float>(WindowsAPI::kClientHeight) * 0.5f });
-	panel_->SetSize({ 520.0f, 320.0f });
-	panel_->SetColor({ 0.015f, 0.015f, 0.015f, 0.94f });
+	panel_->SetSize(kPanelSize);
+	panel_->SetColor(kPanelColor);
 
 	selection_ = std::make_unique<Sprite>();
 	selection_->Initialize("white1x1.png");
 	selection_->SetAnchorPoint({ 0.5f, 0.5f });
-	selection_->SetPosition({ 640.0f, 344.0f });
-	selection_->SetSize({ 430.0f, 58.0f });
-	selection_->SetColor({ 0.75f, 0.75f, 0.75f, 0.28f });
+	selection_->SetPosition(kSelectionPosition);
+	selection_->SetSize(kSelectionSize);
+	selection_->SetColor(kSelectionColor);
 
 	heading_ = std::make_unique<Text>();
-	heading_->Initialize(kPauseFontPath, 44, U"PAUSE");
-	heading_->SetPosition({ 560.0f, 230.0f });
-	heading_->SetColor({ 0.9f, 0.0f, 0.0f, 1.0f });
+	heading_->Initialize(kPauseFontPath, kHeadingFontSize, U"PAUSE");
+	heading_->SetPosition(kHeadingPosition);
+	heading_->SetColor(kHeadingColor);
 
 	continueText_ = std::make_unique<Text>();
-	continueText_->Initialize(kPauseFontPath, 32, U"CONTINUE");
-	continueText_->SetPosition({ 550.0f, 326.0f });
+	continueText_->Initialize(kPauseFontPath, kMenuFontSize, U"CONTINUE");
+	continueText_->SetPosition(kContinuePosition);
 
 	titleText_ = std::make_unique<Text>();
-	titleText_->Initialize(kPauseFontPath, 32, U"TITLE");
-	titleText_->SetPosition({ 584.0f, 401.0f });
+	titleText_->Initialize(kPauseFontPath, kMenuFontSize, U"TITLE");
+	titleText_->SetPosition(kTitlePosition);
 
 	keyboardHelpText_ = std::make_unique<Text>();
 	keyboardHelpText_->Initialize(
-		kPauseFontPath, 18,
+		kPauseFontPath, kHelpFontSize,
 		inputMapping_->GetBindingLabel(
 			InputContext::Pause, InputAction::MenuUp, InputDevice::Keyboard) +
 		U" / " + inputMapping_->GetBindingLabel(
@@ -58,12 +83,12 @@ void PauseMenu::Initialize()
 		U" : SELECT\n" + inputMapping_->GetBindingLabel(
 			InputContext::Pause, InputAction::Confirm, InputDevice::Keyboard) +
 		U" : ENTER");
-	keyboardHelpText_->SetPosition({ 470.0f, 475.0f });
-	keyboardHelpText_->SetColor({ 0.65f, 0.72f, 0.8f, 1.0f });
+	keyboardHelpText_->SetPosition(kHelpPosition);
+	keyboardHelpText_->SetColor(kHelpColor);
 
 	controllerHelpText_ = std::make_unique<Text>();
 	controllerHelpText_->Initialize(
-		kPauseFontPath, 18,
+		kPauseFontPath, kHelpFontSize,
 		inputMapping_->GetBindingLabel(
 			InputContext::Pause, InputAction::MenuUp, InputDevice::Gamepad) +
 		U" / " + inputMapping_->GetBindingLabel(
@@ -71,8 +96,8 @@ void PauseMenu::Initialize()
 		U" : SELECT\n" + inputMapping_->GetBindingLabel(
 			InputContext::Pause, InputAction::Confirm, InputDevice::Gamepad) +
 		U" : ENTER");
-	controllerHelpText_->SetPosition({ 470.0f, 475.0f });
-	controllerHelpText_->SetColor({ 0.65f, 0.72f, 0.8f, 1.0f });
+	controllerHelpText_->SetPosition(kHelpPosition);
+	controllerHelpText_->SetColor(kHelpColor);
 
 	selectedIndex_ = kContinueIndex;
 	isVisible_ = false;
@@ -198,12 +223,14 @@ void PauseMenu::SetVisible(bool visible)
 void PauseMenu::RefreshSelection()
 {
 	const bool continueSelected = selectedIndex_ == kContinueIndex;
-	selection_->SetPosition({ 640.0f, continueSelected ? 344.0f : 419.0f });
+	selection_->SetPosition({
+		kSelectionPosition.x,
+		continueSelected ? kSelectionPosition.y : kTitleSelectionY });
 	continueText_->SetColor(continueSelected
-		? Vector4{ 0.9f, 0.0f, 0.0f, 1.0f }
-		: Vector4{ 0.85f, 0.85f, 0.85f, 1.0f });
+		? kSelectedTextColor
+		: kUnselectedTextColor);
 	titleText_->SetColor(!continueSelected
-		? Vector4{ 0.9f, 0.0f, 0.0f, 1.0f }
-		: Vector4{ 0.85f, 0.85f, 0.85f, 1.0f });
+		? kSelectedTextColor
+		: kUnselectedTextColor);
 }
 

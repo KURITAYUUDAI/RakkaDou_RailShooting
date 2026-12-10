@@ -415,7 +415,7 @@ void RailCameraController::Update(Camera* mainCamera, const float& deltaTime)
 	Vector3 upIndex = { 0.0f, 1.0f, 0.0f };
 	Vector3 xAxis = Cross(upIndex, forward);
 	float xLength = std::sqrt(xAxis.x * xAxis.x + xAxis.y * xAxis.y + xAxis.z * xAxis.z);
-	if (xLength > 0.001f) { xAxis.x /= xLength; xAxis.y /= xLength; xAxis.z /= xLength; } else { xAxis = { 1.0f, 0.0f, 0.0f }; }
+	if (xLength > kDirectionEpsilon) { xAxis.x /= xLength; xAxis.y /= xLength; xAxis.z /= xLength; } else { xAxis = { 1.0f, 0.0f, 0.0f }; }
 
 	Vector3 localUp = Cross(forward, xAxis);
 	movementStrategy_->ResolveFrameBasis(*this, forward, xAxis, localUp);
@@ -466,7 +466,7 @@ void RailCameraController::StartCameraCoast(
 	isCameraCoasting_ = true;
 	cameraCoastPosition_ = worldTransform_.GetTranslate();
 	cameraCoastTimer_ = 0.0f;
-	cameraCoastDuration_ = std::max(decelerationDuration, 0.0001f);
+	cameraCoastDuration_ = std::max(decelerationDuration, kDurationEpsilon);
 	cameraCoastEndSpeedRate_ = std::clamp(endSpeedRate, 0.0f, 1.0f);
 }
 
@@ -658,7 +658,7 @@ float RailCameraController::GetTFromDistance(float distance)
 	const auto& nextSample = *it;
 
 	float denom = nextSample.distance - prevSample.distance;
-	if (denom < 0.0001f) return prevSample.t;
+	if (denom < kDurationEpsilon) return prevSample.t;
 
 	// 距離の割合を算出し、tを補間
 	float factor = (distance - prevSample.distance) / denom;

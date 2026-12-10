@@ -176,7 +176,7 @@ float InputManager::GetLeftStickX()
 {
 	SHORT raw = controllerState_.Gamepad.sThumbLX;
 	if (abs(raw) < XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) return 0.0f;
-	return raw / 32767.0f;
+	return raw / kGamepadAxisMaximum;
 }
 
 float InputManager::GetLeftStickY()
@@ -184,7 +184,7 @@ float InputManager::GetLeftStickY()
 	if (!isControllerConnected_) return false;
 	SHORT raw = controllerState_.Gamepad.sThumbLY;
 	if (abs(raw) < XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) return 0.0f;
-	return raw / 32767.0f;
+	return raw / kGamepadAxisMaximum;
 }
 
 float InputManager::GetRightStickX()
@@ -192,7 +192,7 @@ float InputManager::GetRightStickX()
 	if (!isControllerConnected_) return false;
 	SHORT raw = controllerState_.Gamepad.sThumbRX;
 	if (abs(raw) < XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE) return 0.0f;
-	return raw / 32767.0f;
+	return raw / kGamepadAxisMaximum;
 }
 
 float InputManager::GetRightStickY()
@@ -200,7 +200,7 @@ float InputManager::GetRightStickY()
 	if (!isControllerConnected_) return false;
 	SHORT raw = controllerState_.Gamepad.sThumbRY;
 	if (abs(raw) < XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE) return 0.0f;
-	return raw / 32767.0f;
+	return raw / kGamepadAxisMaximum;
 }
 
 float InputManager::GetLeftTrigger()
@@ -209,7 +209,7 @@ float InputManager::GetLeftTrigger()
 	BYTE raw = controllerState_.Gamepad.bLeftTrigger;
 	// こちらのデッドゾーン定数は XINPUT_GAMEPAD_TRIGGER_THRESHOLD（= 30）
 	if (raw < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
-	return raw / 255.0f;
+	return raw / kGamepadTriggerMaximum;
 }
 
 float InputManager::GetRightTrigger()
@@ -217,7 +217,7 @@ float InputManager::GetRightTrigger()
 	if (!isControllerConnected_) return false;
 	BYTE raw = controllerState_.Gamepad.bRightTrigger;
 	if (raw < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
-	return raw / 255.0f;
+	return raw / kGamepadTriggerMaximum;
 }
 
 

@@ -17,6 +17,82 @@ namespace
 		static_cast<size_t>(SmallEnemyRole::Count);
 	using SmallEnemyRoleConfigs = std::array<EnemyCreateConfig, kSmallEnemyRoleCount>;
 
+	struct SmallEnemySpawnPreset
+	{
+		float railRatio;
+		SmallEnemyRole role;
+		Vector2 position;
+	};
+
+	// Common small-enemy tuning
+	const EnemyCreateConfig kSmallEnemyCommonConfig = []
+	{
+		EnemyCreateConfig config;
+		config.type = EnemyType::Small;
+		config.scale = { 1.0f, 1.0f, 1.0f };
+		config.position = { 0.0f, 0.0f, 12.0f };
+		config.colliderRadius = 1.25f;
+		config.spawnFogMargin = 20.0f;
+		config.spawnApproachSpeed = 100.0f;
+		config.spawnSettleDuration = 0.5f;
+		config.forwardSpeed = 2.0f;
+		config.escapeHorizontalSpeed = 10.0f;
+		config.despawnHorizontalX = 12.0f;
+		config.fadeNearDistance = 2.0f;
+		config.fadeFarDistance = 7.0f;
+		config.minimumAlpha = 0.15f;
+		config.shotInterval = 3.0f;
+		config.burstShotInterval = 0.2f;
+		config.bulletSpeed = 0.0f;
+		config.chargeDuration = 1.5f;
+		config.chargeSpeed = 20.0f;
+		config.rushDuration = 0.75f;
+		config.maxRushDistance = 30.0f;
+		config.approachDelay = 4.0f;
+		config.approachDuration = 1.5f;
+		config.approachStepDistance = 10.0f;
+		config.nearDuration = 4.0f;
+		config.escapeSpeed = 12.0f;
+		config.farLineZ = 12.0f;
+		config.nearLineZ = -2.0f;
+		config.despawnLineZ = -15.0f;
+		config.contactDamage = 1;
+		return config;
+	}();
+
+	// Role-specific small-enemy tuning
+	const std::array<int, kSmallEnemyRoleCount> kRoleHitPoints =
+		{ 5, 8, 10, 15, 30 };
+	const std::array<Vector4, kSmallEnemyRoleCount> kRoleColors = {{
+		{ 0.35f, 0.55f, 1.0f, 1.0f },
+		{ 1.0f, 0.65f, 0.2f, 1.0f },
+		{ 1.0f, 0.2f, 0.2f, 1.0f },
+		{ 0.35f, 1.0f, 0.45f, 1.0f },
+		{ 0.75f, 0.25f, 1.0f, 1.0f },
+	}};
+	const std::array<float, kSmallEnemyRoleCount> kRoleBulletSpeeds =
+		{ 15.0f, 15.0f, 0.0f, 15.0f, 15.0f };
+	const float kApproacherFarLineZ = 55.0f;
+	const float kEliteNearDuration = 6.0f;
+	const int kContactRoleDamage = 5;
+
+	// Built-in stage fallback placement
+	const float kDefaultSmallEnemyPhaseDistance = 64.6188f;
+	const std::array<SmallEnemySpawnPreset, 12> kDefaultSpawnPresets = {{
+		{ 0.00f, SmallEnemyRole::Basic,      { -4.0f,  0.0f } },
+		{ 0.08f, SmallEnemyRole::Basic,      {  4.0f,  1.0f } },
+		{ 0.16f, SmallEnemyRole::Turret,     { -5.0f,  0.0f } },
+		{ 0.24f, SmallEnemyRole::Charger,    { -3.0f, -3.0f } },
+		{ 0.32f, SmallEnemyRole::Basic,      {  0.0f,  2.0f } },
+		{ 0.40f, SmallEnemyRole::Approacher, { -3.0f, -2.0f } },
+		{ 0.48f, SmallEnemyRole::Basic,      {  4.0f, -1.0f } },
+		{ 0.56f, SmallEnemyRole::Turret,     {  5.0f,  1.0f } },
+		{ 0.64f, SmallEnemyRole::Elite,      {  0.0f,  0.0f } },
+		{ 0.74f, SmallEnemyRole::Charger,    {  3.0f, -3.0f } },
+		{ 0.84f, SmallEnemyRole::Approacher, {  3.0f, -2.0f } },
+		{ 0.92f, SmallEnemyRole::Basic,      {  0.0f, -1.0f } },
+	}};
+
 	size_t GetRoleIndex(SmallEnemyRole role)
 	{
 		return static_cast<size_t>(role);
@@ -100,73 +176,25 @@ namespace
 
 	SmallEnemyRoleConfigs CreateRoleDefaults()
 	{
-		EnemyCreateConfig common;
-		common.type = EnemyType::Small;
-		common.scale = { 1.0f, 1.0f, 1.0f };
-		common.position = { 0.0f, 0.0f, 12.0f };
-		common.colliderRadius = 1.25f;
-		common.spawnFogMargin = 20.0f;
-		common.spawnApproachSpeed = 100.0f;
-		common.spawnSettleDuration = 0.5f;
-		common.forwardSpeed = 2.0f;
-		common.escapeHorizontalSpeed = 10.0f;
-		common.despawnHorizontalX = 12.0f;
-		common.fadeNearDistance = 2.0f;
-		common.fadeFarDistance = 7.0f;
-		common.minimumAlpha = 0.15f;
-		common.shotInterval = 3.0f;
-		common.burstShotInterval = 0.2f;
-		common.bulletSpeed = 0.0f;
-		common.chargeDuration = 1.5f;
-		common.chargeSpeed = 20.0f;
-		common.rushDuration = 0.75f;
-		common.maxRushDistance = 30.0f;
-		common.approachDelay = 4.0f;
-		common.approachDuration = 1.5f;
-		common.approachStepDistance = 10.0f;
-		common.nearDuration = 4.0f;
-		common.escapeSpeed = 12.0f;
-		common.farLineZ = 12.0f;
-		common.nearLineZ = -2.0f;
-		common.despawnLineZ = -15.0f;
-		common.contactDamage = 1;
-
 		SmallEnemyRoleConfigs roles;
 		for (size_t i = 0; i < roles.size(); ++i)
 		{
-			roles[i] = common;
+			roles[i] = kSmallEnemyCommonConfig;
 			roles[i].role = static_cast<SmallEnemyRole>(i);
+			roles[i].hitPoint = kRoleHitPoints[i];
+			roles[i].color = kRoleColors[i];
+			roles[i].bulletSpeed = kRoleBulletSpeeds[i];
 		}
 
-		auto& basic = roles[GetRoleIndex(SmallEnemyRole::Basic)];
-		basic.hitPoint = 5;
-		basic.color = { 0.35f, 0.55f, 1.0f, 1.0f };
-		basic.bulletSpeed = 15.0f;
-
-		auto& turret = roles[GetRoleIndex(SmallEnemyRole::Turret)];
-		turret.hitPoint = 8;
-		turret.color = { 1.0f, 0.65f, 0.2f, 1.0f };
-		turret.bulletSpeed = 15.0f;
-
 		auto& charger = roles[GetRoleIndex(SmallEnemyRole::Charger)];
-		charger.hitPoint = 10;
-		charger.color = { 1.0f, 0.2f, 0.2f, 1.0f };
-		charger.bulletSpeed = 0.0f;
-		charger.contactDamage = 5;
+		charger.contactDamage = kContactRoleDamage;
 
 		auto& approacher = roles[GetRoleIndex(SmallEnemyRole::Approacher)];
-		approacher.hitPoint = 15;
-		approacher.color = { 0.35f, 1.0f, 0.45f, 1.0f };
-		approacher.bulletSpeed = 15.0f;
-		approacher.farLineZ = 55.0f;
-		approacher.approachStepDistance = 10.0f;
+		approacher.farLineZ = kApproacherFarLineZ;
 
 		auto& elite = roles[GetRoleIndex(SmallEnemyRole::Elite)];
-		elite.hitPoint = 30;
-		elite.color = { 0.75f, 0.25f, 1.0f, 1.0f };
-		elite.bulletSpeed = 15.0f;
-		elite.nearDuration = 6.0f;
-		elite.contactDamage = 5;
+		elite.nearDuration = kEliteNearDuration;
+		elite.contactDamage = kContactRoleDamage;
 
 		return roles;
 	}
@@ -175,7 +203,7 @@ namespace
 EnemyStageConfig EnemyStageConfig::CreateDefault()
 {
 	EnemyStageConfig config;
-	config.smallEnemyPhaseDistance = 64.6188f;
+	config.smallEnemyPhaseDistance = kDefaultSmallEnemyPhaseDistance;
 	config.smallEnemyContinuousRailFollowEnabled = false;
 	const SmallEnemyRoleConfigs roles = CreateRoleDefaults();
 
@@ -195,18 +223,10 @@ EnemyStageConfig EnemyStageConfig::CreateDefault()
 			config.smallEnemies.push_back(spawn);
 		};
 
-	add(0.00f, SmallEnemyRole::Basic, { -4.0f, 0.0f });
-	add(0.08f, SmallEnemyRole::Basic, { 4.0f, 1.0f });
-	add(0.16f, SmallEnemyRole::Turret, { -5.0f, 0.0f });
-	add(0.24f, SmallEnemyRole::Charger, { -3.0f, -3.0f });
-	add(0.32f, SmallEnemyRole::Basic, { 0.0f, 2.0f });
-	add(0.40f, SmallEnemyRole::Approacher, { -3.0f, -2.0f });
-	add(0.48f, SmallEnemyRole::Basic, { 4.0f, -1.0f });
-	add(0.56f, SmallEnemyRole::Turret, { 5.0f, 1.0f });
-	add(0.64f, SmallEnemyRole::Elite, { 0.0f, 0.0f });
-	add(0.74f, SmallEnemyRole::Charger, { 3.0f, -3.0f });
-	add(0.84f, SmallEnemyRole::Approacher, { 3.0f, -2.0f });
-	add(0.92f, SmallEnemyRole::Basic, { 0.0f, -1.0f });
+	for (const SmallEnemySpawnPreset& preset : kDefaultSpawnPresets)
+	{
+		add(preset.railRatio, preset.role, preset.position);
+	}
 
 	config.boss = EnemyCreateConfig{};
 	config.boss.type = EnemyType::Boss;

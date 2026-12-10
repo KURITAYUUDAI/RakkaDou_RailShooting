@@ -10,6 +10,37 @@
 
 #include <algorithm>
 
+namespace
+{
+	// Sequence movement and timing
+	const Vector3 kDefaultPlayerTargetPosition = { 0.0f, -1.7f, -7.5f };
+	const float kDefaultRepositionDuration = 1.0f;
+	const float kDefaultTextDuration = 2.0f;
+	const float kDefaultDiveDuration = 1.0f;
+	const float kDefaultDiveDistance = 500.0f;
+	const float kDefaultTransitionDelay = 0.5f;
+
+	// Post effect tuning
+	const float kDefaultBlurMaxWidth = 0.015f;
+
+	// Clear text layout
+	const char* const kClearFontPath = "fonts/x8y12pxTheStrongGamer.ttf";
+	const uint32_t kClearFontSize = 64;
+	const Vector2 kClearTextAnchor = { 0.5f, 0.5f };
+	const Vector2 kClearTextPosition = { 640.0f, 240.0f };
+}
+
+GameClearConfig::GameClearConfig()
+	: playerTargetPosition(kDefaultPlayerTargetPosition),
+	  repositionDuration(kDefaultRepositionDuration),
+	  textDuration(kDefaultTextDuration),
+	  diveDuration(kDefaultDiveDuration),
+	  diveDistance(kDefaultDiveDistance),
+	  transitionDelay(kDefaultTransitionDelay),
+	  blurMaxWidth(kDefaultBlurMaxWidth)
+{
+}
+
 GameClearSequence::GameClearSequence(
 	const GameClearDependencies& dependencies,
 	const GameClearConfig& config)
@@ -36,9 +67,9 @@ void GameClearSequence::Start()
 
 	clearText_ = std::make_unique<Text>();
 	clearText_->Initialize(
-		"fonts/x8y12pxTheStrongGamer.ttf", 64, U"STAGE CLEAR");
-	clearText_->SetAnchorPoint({ 0.5f, 0.5f });
-	clearText_->SetPosition({ 640.0f, 240.0f });
+		kClearFontPath, kClearFontSize, U"STAGE CLEAR");
+	clearText_->SetAnchorPoint(kClearTextAnchor);
+	clearText_->SetPosition(kClearTextPosition);
 	clearText_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 	clearText_->Update();
 
@@ -88,7 +119,8 @@ SequenceStatus GameClearSequence::Update(float deltaTime)
 	case State::RepositioningPlayer:
 	{
 		stateTimer_ += deltaTime;
-		const float duration = std::max(config_.repositionDuration, 0.001f);
+		const float duration =
+			std::max(config_.repositionDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		dependencies_.player.SetTranslate(Lerp(
 			playerStartPosition_, config_.playerTargetPosition,
@@ -115,7 +147,7 @@ SequenceStatus GameClearSequence::Update(float deltaTime)
 	{
 		stateTimer_ += deltaTime;
 		clearText_->Update();
-		const float duration = std::max(config_.diveDuration, 0.001f);
+		const float duration = std::max(config_.diveDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float easedProgress = progress * progress;
 		Vector3 playerPosition = diveStartPosition_;

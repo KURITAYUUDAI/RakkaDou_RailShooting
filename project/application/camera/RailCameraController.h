@@ -60,6 +60,9 @@ public:
 	void RecenterBattleSpace(Vector3& playerLocalPosition, Vector3& enemyLocalPosition);
 
 private:
+	static constexpr float kDirectionEpsilon = 0.001f;
+	static constexpr float kDurationEpsilon = 0.0001f;
+
 	friend class LoopRailCameraStrategy;
 	friend class VerticalDescentRailCameraStrategy;
 

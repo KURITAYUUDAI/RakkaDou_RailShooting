@@ -16,6 +16,100 @@
 #include <algorithm>
 #include <cmath>
 
+namespace
+{
+	// Default enemy presentation and collision
+	const Vector3 kDefaultEnemyScale = { 2.0f, 2.0f, 2.0f };
+	const Vector3 kDefaultEnemyPosition = { 0.0f, 0.0f, 7.5f };
+	const Vector4 kDefaultEnemyColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const int kDefaultEnemyHitPoint = 500;
+	const float kDefaultColliderRadius = 2.0f;
+
+	// Default spawn and visibility tuning
+	const float kDefaultSpawnFogMargin = 20.0f;
+	const float kDefaultSpawnApproachSpeed = 100.0f;
+	const float kDefaultSpawnSettleDuration = 0.5f;
+	const float kDefaultForwardSpeed = 2.0f;
+	const float kDefaultEscapeHorizontalSpeed = 10.0f;
+	const float kDefaultDespawnHorizontalX = 12.0f;
+	const float kDefaultFadeNearDistance = 2.0f;
+	const float kDefaultFadeFarDistance = 7.0f;
+	const float kDefaultMinimumAlpha = 0.15f;
+
+	// Default attack tuning
+	const float kDefaultShotInterval = 2.0f;
+	const float kDefaultBurstShotInterval = 0.2f;
+	const float kDefaultBulletSpeed = 15.0f;
+	const float kDefaultChargeDuration = 1.5f;
+	const float kDefaultChargeSpeed = 20.0f;
+	const float kDefaultRushDuration = 0.75f;
+	const float kDefaultMaxRushDistance = 30.0f;
+	const int kDefaultContactDamage = 1;
+
+	// Enemy material tuning
+	const float kEnemyEnvironmentCoefficient = 0.2f;
+	const Vector4 kEnemyDissolveEdgeColor = { 2.0f, 0.3f, 0.3f, 1.0f };
+
+	// Enemy hit effect tuning
+	const PrimitiveManager::RingConfig kEnemyHitRingConfig = []
+	{
+		PrimitiveManager::RingConfig config;
+		config.segments = 48;
+		config.doubleSided = true;
+		config.innerRadius = 0.72f;
+		config.outerRadius = 1.0f;
+		config.innerColor = { 1.0f, 1.0f, 1.0f, 0.35f };
+		config.outerColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+		return config;
+	}();
+	const Vector3 kEnemyHitStartScale = { 0.2f, 0.2f, 0.2f };
+	const Vector3 kEnemyHitEndScale = { 2.0f, 2.0f, 2.0f };
+
+	// Default approach and escape tuning
+	const float kDefaultApproachDelay = 4.0f;
+	const float kDefaultApproachDuration = 1.5f;
+	const float kDefaultApproachStepDistance = 10.0f;
+	const float kDefaultNearDuration = 4.0f;
+	const float kDefaultEscapeSpeed = 12.0f;
+	const float kDefaultFarLineZ = 12.0f;
+	const float kDefaultNearLineZ = -2.0f;
+	const float kDefaultDespawnLineZ = -15.0f;
+}
+
+EnemyCreateConfig::EnemyCreateConfig()
+	: scale(kDefaultEnemyScale),
+	  position(kDefaultEnemyPosition),
+	  color(kDefaultEnemyColor),
+	  hitPoint(kDefaultEnemyHitPoint),
+	  colliderRadius(kDefaultColliderRadius),
+	  spawnFogMargin(kDefaultSpawnFogMargin),
+	  spawnApproachSpeed(kDefaultSpawnApproachSpeed),
+	  spawnSettleDuration(kDefaultSpawnSettleDuration),
+	  forwardSpeed(kDefaultForwardSpeed),
+	  escapeHorizontalSpeed(kDefaultEscapeHorizontalSpeed),
+	  despawnHorizontalX(kDefaultDespawnHorizontalX),
+	  fadeNearDistance(kDefaultFadeNearDistance),
+	  fadeFarDistance(kDefaultFadeFarDistance),
+	  minimumAlpha(kDefaultMinimumAlpha),
+	  shotInterval(kDefaultShotInterval),
+	  burstShotInterval(kDefaultBurstShotInterval),
+	  bulletSpeed(kDefaultBulletSpeed),
+	  chargeDuration(kDefaultChargeDuration),
+	  chargeSpeed(kDefaultChargeSpeed),
+	  rushDuration(kDefaultRushDuration),
+	  maxRushDistance(kDefaultMaxRushDistance),
+	  approachDelay(kDefaultApproachDelay),
+	  approachDuration(kDefaultApproachDuration),
+	  approachStepDistance(kDefaultApproachStepDistance),
+	  nearDuration(kDefaultNearDuration),
+	  escapeSpeed(kDefaultEscapeSpeed),
+	  farLineZ(kDefaultFarLineZ),
+	  nearLineZ(kDefaultNearLineZ),
+	  despawnLineZ(kDefaultDespawnLineZ),
+	  contactDamage(kDefaultContactDamage)
+{
+}
+
 void Enemy::Initialize(const EnemyCreateConfig& config)
 {
 	deltaTime_ = 1.0f / 60.0f; // 仮の値。実際のゲームループで更新されるべ
@@ -27,7 +121,7 @@ void Enemy::Initialize(const EnemyCreateConfig& config)
 	object3d_ = std::make_unique<Object3d>();
 	object3d_->Initialize();
 	object3d_->SetModel("enemy.obj");
-	object3d_->SetEnvironmentCoefficient(0.2f);
+	object3d_->SetEnvironmentCoefficient(kEnemyEnvironmentCoefficient);
 	object3d_->SetColor(config.color);
 
 	collider_ = std::make_unique<Collider>();
@@ -66,17 +160,10 @@ void Enemy::Initialize(const EnemyCreateConfig& config)
 	slashEmitter_->SetParentHandle(particleParentHandle_);
 
 	dissolveParams_.threshold = 0.0f;
-	dissolveParams_.edgeColor = { 2.0f, 0.3f, 0.3f, 1.0f };
+	dissolveParams_.edgeColor = kEnemyDissolveEdgeColor;
 
-	PrimitiveManager::RingConfig hitCircleConfig;
-	hitCircleConfig.segments = 48;
-	hitCircleConfig.doubleSided = true;
-	hitCircleConfig.innerRadius = 0.72f;
-	hitCircleConfig.outerRadius = 1.0f;
-	hitCircleConfig.innerColor = { 1.0f, 1.0f, 1.0f, 0.35f };
-	hitCircleConfig.outerColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 	PrimitiveManager::GetInstance()->CreateRing(
-		"enemy_hit_circle_primitive", hitCircleConfig);
+		"enemy_hit_circle_primitive", kEnemyHitRingConfig);
 	ParticleManager::GetInstance()->CreateParticleGroup(
 		"enemy_hit_ring", "gradationLine.png");
 	ParticleManager::GetInstance()->SetModel(
@@ -85,7 +172,7 @@ void Enemy::Initialize(const EnemyCreateConfig& config)
 		"enemy_hit_ring", false);
 	ParticleManager::GetInstance()->SetIsBillboard("enemy_hit_ring", true);
 	ParticleManager::GetInstance()->SetScaleOverLife(
-		"enemy_hit_ring", { 0.2f, 0.2f, 0.2f }, { 2.0f, 2.0f, 2.0f });
+		"enemy_hit_ring", kEnemyHitStartScale, kEnemyHitEndScale);
 	ParticleManager::GetInstance()->SetParticleLifeTime(
 		"enemy_hit_ring", kHitCircleDuration_);
 	ParticleManager::GetInstance()->SetBlendMode(
@@ -168,7 +255,7 @@ void Enemy::Update(const float& deltaTime, const EnemyUpdateContext& context)
 	ParticleManager::GetInstance()->UpdateParticleParent(
 		particleParentHandle_, object3d_->GetWorldTransform()->GetWorldMatrix());
 	const Vector3 currentWorldPosition = GetWorldPosition();
-	if (hasWorldVelocitySample_ && deltaTime_ > 0.000001f)
+	if (hasWorldVelocitySample_ && deltaTime_ > kTimeEpsilon_)
 	{
 		worldVelocity_ = (currentWorldPosition - previousWorldPosition) / deltaTime_;
 	}
@@ -449,7 +536,8 @@ void Enemy::UpdateCameraFade()
 	const float distance = Length(GetWorldPosition() - cameraPosition);
 	const float nearDistance = std::min(fadeNearDistance_, fadeFarDistance_);
 	const float farDistance = std::max(fadeNearDistance_, fadeFarDistance_);
-	const float range = std::max(farDistance - nearDistance, 0.0001f);
+	const float range =
+		std::max(farDistance - nearDistance, kDirectionEpsilon_);
 	const float fade = std::clamp((distance - nearDistance) / range, 0.0f, 1.0f);
 	ApplyVisualColor(minimumAlpha_ + (1.0f - minimumAlpha_) * fade);
 }
@@ -487,7 +575,7 @@ const Vector3 Enemy::GetWorldRotate() const
 	// 行列からエウラー角を計算する（一般的な公式に基づく抽出）
 	// ※アークサイン等を使うため、XYZの回転順序に依存します
 	worldRotEuler.y = std::asin(-worldMatrix.m[0][2]);
-	if (std::cos(worldRotEuler.y) > 0.0001f) {
+	if (std::cos(worldRotEuler.y) > kDirectionEpsilon_) {
 		worldRotEuler.x = std::atan2(worldMatrix.m[1][2], worldMatrix.m[2][2]);
 		worldRotEuler.z = std::atan2(worldMatrix.m[0][1], worldMatrix.m[0][0]);
 	} else {

@@ -38,6 +38,8 @@ protected:
 	float GetRailFollowBlend() const override;
 
 private:
+	static constexpr float kMovementEpsilon_ = 0.0001f;
+
 	friend class BasicSmallEnemyBehavior;
 	friend class TurretSmallEnemyBehavior;
 	friend class ChargerSmallEnemyBehavior;

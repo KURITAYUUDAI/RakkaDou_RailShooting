@@ -8,6 +8,37 @@
 
 #include <algorithm>
 
+namespace
+{
+	// Camera path
+	const Vector3 kDefaultCameraStartPosition = { 0.0f, 15.0f, -12.0f };
+	const Vector3 kDefaultCameraSidePosition = { 0.0f, 0.0f, -12.0f };
+	const Vector3 kDefaultCameraFinalPosition = { 0.0f, 20.0f, 0.0f };
+	const Vector3 kDefaultCameraSideRotation = { 0.0f, 0.0f, 0.0f };
+	const Vector3 kDefaultCameraFinalRotation = { pi / 2.0f, 0.0f, 0.0f };
+
+	// Entrance timing
+	const float kDefaultFallDuration = 4.0f;
+	const float kDefaultCameraDelay = 1.5f;
+	const float kDefaultCameraMoveDuration = 0.5f;
+	const float kDefaultTitleFadeDuration = 1.5f;
+	const float kDefaultOpeningFadeDuration = 0.75f;
+}
+
+TitleEntranceConfig::TitleEntranceConfig()
+	: cameraStartPosition(kDefaultCameraStartPosition),
+	  cameraSidePosition(kDefaultCameraSidePosition),
+	  cameraFinalPosition(kDefaultCameraFinalPosition),
+	  cameraSideRotation(kDefaultCameraSideRotation),
+	  cameraFinalRotation(kDefaultCameraFinalRotation),
+	  fallDuration(kDefaultFallDuration),
+	  cameraDelay(kDefaultCameraDelay),
+	  cameraMoveDuration(kDefaultCameraMoveDuration),
+	  titleFadeDuration(kDefaultTitleFadeDuration),
+	  openingFadeDuration(kDefaultOpeningFadeDuration)
+{
+}
+
 TitleEntranceSequence::TitleEntranceSequence(
 	const TitleEntranceDependencies& dependencies,
 	const TitleEntranceConfig& config)
@@ -34,7 +65,7 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 	case State::PlayerFalling:
 	{
 		stateTimer_ += deltaTime;
-		const float duration = std::max(config_.fallDuration, 0.001f);
+		const float duration = std::max(config_.fallDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		dependencies_.player.SetTranslate(Lerp(
 			config_.playerStartPosition,
@@ -49,7 +80,7 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 			config_.cameraSideRotation);
 
 		const float fadeDuration =
-			std::max(config_.openingFadeDuration, 0.001f);
+			std::max(config_.openingFadeDuration, kMinimumDuration);
 		const float fadeProgress =
 			std::clamp(stateTimer_ / fadeDuration, 0.0f, 1.0f);
 		dependencies_.openingFadeSprite.SetColor(
@@ -83,7 +114,7 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 	{
 		stateTimer_ += deltaTime;
 		const float duration =
-			std::max(config_.cameraMoveDuration, 0.001f);
+			std::max(config_.cameraMoveDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float cameraProgress = SmoothStep01(progress);
 		SetCameraTransform(
@@ -110,7 +141,7 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 	{
 		stateTimer_ += deltaTime;
 		const float duration =
-			std::max(config_.titleFadeDuration, 0.001f);
+			std::max(config_.titleFadeDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		dependencies_.titleSprite.SetColor(
 			{ 1.0f, 1.0f, 1.0f, SmoothStep01(progress) });

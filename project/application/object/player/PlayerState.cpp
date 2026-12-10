@@ -212,7 +212,7 @@ void PlayerAvoidState::Update(Player* player, const float& deltaTime)
 	timer_ += deltaTime;
 
 	const float animationDuration =
-		std::max(player->GetAnimationDuration(), 0.001f);
+		std::max(player->GetAnimationDuration(), kAnimationDurationEpsilon);
 	const float progress = std::clamp(
 		player->GetAnimationTime() / animationDuration,
 		0.0f, 1.0f);
@@ -379,7 +379,7 @@ void PlayerMeleeAttackState::UpdateAttackDirection(Player* player)
 	Vector3 currentForward = TransformNormal(
 		{ 0.0f, 0.0f, 1.0f }, player->GetParentWorldTransform()
 			? player->GetParentWorldTransform()->GetWorldMatrix() : MakeIdentity4x4());
-	attackDirection_ = Length(currentForward) > 0.0001f
+	attackDirection_ = Length(currentForward) > kDirectionEpsilon
 		? Normalize(currentForward)
 		: Vector3{ 0.0f, 0.0f, 1.0f };
 
@@ -389,7 +389,7 @@ void PlayerMeleeAttackState::UpdateAttackDirection(Player* player)
 		const Vector3 toEnemy =
 			nearestEnemy.worldPosition - player->GetWorldPosition();
 		const float distanceToEnemy = Length(toEnemy);
-		if (distanceToEnemy > 0.0001f)
+		if (distanceToEnemy > kDirectionEpsilon)
 		{
 			attackDirection_ = Normalize(toEnemy);
 		}

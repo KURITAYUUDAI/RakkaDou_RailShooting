@@ -44,6 +44,7 @@ public:
     FT_Face GetOrLoadFace(const std::string& fontPath);
 
 private:
+	static constexpr size_t kErrorMessageBufferSize = 256;
 
     FT_Library library_ = nullptr;
     std::unordered_map<std::string, FT_Face> faces_;

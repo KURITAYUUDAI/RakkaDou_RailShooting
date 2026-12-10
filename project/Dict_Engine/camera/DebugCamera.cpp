@@ -3,10 +3,30 @@
 #include "InputManager.h"
 #include "ImGuiManager.h"
 
+namespace
+{
+	// Orbit camera defaults
+	const float kInitialRadius = 6.0f;
+	const float kInitialTheta = 0.52f;
+	const float kRotationSensitivity = 0.005f;
+
+	// Orbit camera limits
+	const float kPitchLimitRatio = 0.4999f;
+	const float kMinimumRadius = 1.0f;
+	const float kMaximumRadius = 20.0f;
+	const float kMinimumDistanceOffset = -19.0f;
+	const float kMaximumDistanceOffset = 100.0f;
+}
+
+DebugCamera::DebugCamera()
+	: radius(kInitialRadius), rotationSpeed(kRotationSensitivity)
+{
+}
+
 void DebugCamera::Initialize()
 {
 	Camera::Initialize();
-	theta = 0.52f;
+	theta = kInitialTheta;
 	phi = 0.0f;
 }
 
@@ -37,7 +57,7 @@ void DebugCamera::Update()
 		}
 
 		// ピッチを上下90°未満にクランプ
-		const float limit = 0.4999f * pi; // 約85°
+		const float limit = kPitchLimitRatio * pi;
 		theta = std::clamp(theta, -limit, limit);
 
 		ImGui::ResetMouseDragDelta(ImGuiMouseButton_Right);
@@ -47,11 +67,13 @@ void DebugCamera::Update()
 	}
 
 	LONG wheel = InputManager::GetInstance()->MouseWheel(); // 前フレームとの差分
-	radius -= wheel * 0.005f;              // 感度は 0.1f などで調整
-	radius = std::max(1.0f, std::min(radius, 20.0f)); // クランプして近づきすぎ防止
+	radius -= wheel * kRotationSensitivity;
+	radius = std::clamp(radius, kMinimumRadius, kMaximumRadius);
 	ImGui::DragFloat(
-		"Distance Offset", &distanceOffset_, 0.1f, -19.0f, 100.0f);
-	const float effectiveRadius = std::max(1.0f, radius + distanceOffset_);
+		"Distance Offset", &distanceOffset_, 0.1f,
+		kMinimumDistanceOffset, kMaximumDistanceOffset);
+	const float effectiveRadius =
+		std::max(kMinimumRadius, radius + distanceOffset_);
 
 	rotate_.x = phi;
 	rotate_.y = theta;
