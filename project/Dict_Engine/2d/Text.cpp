@@ -7,6 +7,9 @@
 #include <array>
 #include <vector>
 
+namespace Dict
+{
+
 namespace
 {
     int HexValue(char32_t c)
@@ -751,3 +754,5 @@ void Text::AppendUnderlineQuad(
         color,
         quadCount);
 }
+
+} // namespace Dict

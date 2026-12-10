@@ -18,13 +18,13 @@ void HSVAdjust::Finalize()
 {
 }
 
-std::vector<PostEffect::PassFunc> HSVAdjust::GetPasses()
+std::vector<Dict::PostEffect::PassFunc> HSVAdjust::GetPasses()
 {
 	return { [this](D3D12_CPU_DESCRIPTOR_HANDLE destRTV, uint32_t srcSRVIndex)
 		{ Pass(srcSRVIndex, destRTV); } };
 }
 
-std::vector<std::vector<PostEffect::PassBarrier>> HSVAdjust::GetBarriers()
+std::vector<std::vector<Dict::PostEffect::PassBarrier>> HSVAdjust::GetBarriers()
 {
 	return {};
 }
@@ -39,7 +39,7 @@ void HSVAdjust::Pass(
 
 void HSVAdjust::CreateConstantBuffer()
 {
-	constantBufferResource_ = DirectXBase::GetInstance()->
+	constantBufferResource_ = Dict::DirectXBase::GetInstance()->
 		CreateConstantBufferResource(sizeof(Param));
 	const HRESULT result = constantBufferResource_->Map(
 		0, nullptr, reinterpret_cast<void**>(&constantBufferMappedData_));
@@ -68,7 +68,7 @@ void HSVAdjust::RegisterPSOs()
 		parameters[1].Descriptor.ShaderRegister = 0;
 
 		D3D12_STATIC_SAMPLER_DESC sampler =
-			PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+			Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
 		sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
 		sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
 		sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -82,17 +82,17 @@ void HSVAdjust::RegisterPSOs()
 		description.Flags =
 			D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(description);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(description);
 	};
 
-	PSOManager::PSOConfig config{};
+	Dict::PSOManager::PSOConfig config{};
 	config.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
 	config.pixelShaderPath = L"resources/shaders/PostEffect/HSVAdjust.PS.hlsl";
 	config.rootSignatureGenerator = makeRootSignature;
 	config.inputLayoutGenerator = []()
 		{ return std::vector<D3D12_INPUT_ELEMENT_DESC>{}; };
 	config.depthEnable = false;
-	PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+	Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
 }
 
 void HSVAdjust::UpdateConstantBuffer()

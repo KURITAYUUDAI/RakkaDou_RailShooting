@@ -5,6 +5,9 @@
 #include <memory>
 #include <unordered_map>
 
+namespace Dict
+{
+
 class FreeTypeManager
 {
 public:
@@ -49,3 +52,5 @@ private:
     FT_Library library_ = nullptr;
     std::unordered_map<std::string, FT_Face> faces_;
 };
+
+} // namespace Dict

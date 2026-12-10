@@ -2,6 +2,9 @@
 #include "DirectXBase.h"
 #include "Model.h"
 
+namespace Dict
+{
+
 std::unique_ptr<ModelManager> ModelManager::instance_ = nullptr;
 
 ModelManager* ModelManager::GetInstance()
@@ -100,3 +103,5 @@ void ModelManager::Initialize(DirectXBase* dxBase)
 {
 	dxBase_ = dxBase;
 }
+
+} // namespace Dict

@@ -1,6 +1,9 @@
 #include "Skeleton.h"
 
 
+namespace Dict
+{
+
 SkeletonAsset CreateSkeletonAsset(const Node& rootNode)
 {
 	SkeletonAsset skeleton;
@@ -156,3 +159,5 @@ void SkeletonPose::ImGuiDebug()
 		const JointPose& jointPose = joints_[jointIndex];
 	}
 }
+
+} // namespace Dict

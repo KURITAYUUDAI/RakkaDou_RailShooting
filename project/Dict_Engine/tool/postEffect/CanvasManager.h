@@ -7,6 +7,9 @@
 #include <unordered_map>
 #include <vector>
 
+namespace Dict
+{
+
 using CanvasId = uint32_t;
 
 namespace BuiltinCanvas
@@ -82,3 +85,5 @@ private:
 	uint32_t height_ = 0;
 	bool isReady_ = false;
 };
+
+} // namespace Dict

@@ -1,5 +1,8 @@
 #pragma once
 
+namespace Dict
+{
+
 class D3DResourceLeakChecker
 {
 public:
@@ -11,3 +14,4 @@ public:
 
 };
 
+} // namespace Dict

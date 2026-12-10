@@ -2,6 +2,9 @@
 #include "CollisionManager.h"
 #include "Logger.h"
 
+namespace Dict
+{
+
 std::unique_ptr<CollisionManager> CollisionManager::instance_ = nullptr;
 
 CollisionManager* CollisionManager::GetInstance()
@@ -60,3 +63,4 @@ void CollisionManager::CheckAllCollisions()
     }
 }
 
+} // namespace Dict

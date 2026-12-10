@@ -24,7 +24,7 @@ struct EnemyRailFollowContext
 {
 	const CaveRailPath* path = nullptr;
 	float viewerDistance = 0.0f;
-	Vector3 pathWorldOffset{};
+	Dict::Vector3 pathWorldOffset{};
 };
 
 struct EnemyCreateConfig
@@ -32,9 +32,9 @@ struct EnemyCreateConfig
 	EnemyCreateConfig();
 
 	EnemyType type = EnemyType::Boss;
-	Vector3 scale{};
-	Vector3 position{};
-	Vector4 color{};
+	Dict::Vector3 scale{};
+	Dict::Vector3 position{};
+	Dict::Vector4 color{};
 	int hitPoint = 0;
 	float colliderRadius = 0.0f;
 	float spawnFogMargin = 0.0f;
@@ -65,7 +65,7 @@ struct EnemyCreateConfig
 	int contactDamage = 0;
 };
 
-class Enemy : public ICollisionObserver
+class Enemy : public Dict::ICollisionObserver
 {
 public:
 	virtual ~Enemy() { Finalize(); }
@@ -79,8 +79,8 @@ public:
 	void Finalize();
 
 	void OnCollision(
-		Collider* self, Collider* other, const CollisionContact& contact) override;
-	virtual void Damage(int damage, const Vector3& hitPosition);
+		Dict::Collider* self, Dict::Collider* other, const Dict::CollisionContact& contact) override;
+	virtual void Damage(int damage, const Dict::Vector3& hitPosition);
 
 public: // Command対応
 
@@ -94,19 +94,19 @@ public:	//外部入出力
 	const float& GetDeltaTime() const { return deltaTime_; }
 
 	// transform設定
-	const Vector3& GetScale() const { return transform_.scale; }
-	const Vector3& GetRotate() const { return transform_.rotate; }
-	const Vector3& GetTranslate() const { return transform_.translate; }
-	Vector3& GetLocalPositionReference() { return transform_.translate; }
-	const EulerTransform& GetTransform() const { return transform_; }
-	const Vector3& GetWorldVelocity() const { return worldVelocity_; }
+	const Dict::Vector3& GetScale() const { return transform_.scale; }
+	const Dict::Vector3& GetRotate() const { return transform_.rotate; }
+	const Dict::Vector3& GetTranslate() const { return transform_.translate; }
+	Dict::Vector3& GetLocalPositionReference() { return transform_.translate; }
+	const Dict::EulerTransform& GetTransform() const { return transform_; }
+	const Dict::Vector3& GetWorldVelocity() const { return worldVelocity_; }
 
-	const Vector3 GetWorldPosition() const;
-	const Vector3 GetWorldRotate() const;
+	const Dict::Vector3 GetWorldPosition() const;
+	const Dict::Vector3 GetWorldRotate() const;
 
 	// Collider設定
-	Collider* GetCollider() { return collider_.get(); }
-	virtual Collider* GetAttackCollider() { return nullptr; }
+	Dict::Collider* GetCollider() { return collider_.get(); }
+	virtual Dict::Collider* GetAttackCollider() { return nullptr; }
 	virtual bool GetIsAttackColliderActive() const { return false; }
 	virtual EnemyBattlePhase GetBattlePhase() const { return EnemyBattlePhase::Ranged; }
 	virtual bool CanReceiveMeleeApproach() const { return true; }
@@ -118,7 +118,7 @@ public:	//外部入出力
 	// HP
 	const int& GetHitPoint() const { return hitPoint_; }
 	int GetMaxHitPoint() const { return maxHitPoint_; }
-	const Vector3& GetSpawnPosition() const { return basePosition_; }
+	const Dict::Vector3& GetSpawnPosition() const { return basePosition_; }
 	// デスフラグ
 	bool GetIsDead() const { return isDead_; }
 	// システム的な削除許可フラグ
@@ -131,19 +131,19 @@ public:	//外部入出力
 	
 	// Dissolve設定
 	const float& GetThreshold() { return dissolveParams_.threshold; }
-	const Vector4& GetEdgeColor() { return dissolveParams_.edgeColor; }
+	const Dict::Vector4& GetEdgeColor() { return dissolveParams_.edgeColor; }
 
-	const Vector3& GetPlayerWorldPosition() const { return playerWorldPosition_; }
-	Vector3 GetPlayerLocalPosition() const;
+	const Dict::Vector3& GetPlayerWorldPosition() const { return playerWorldPosition_; }
+	Dict::Vector3 GetPlayerLocalPosition() const;
 
 // Setter
 
 	// transform設定
-	void SetScale(const Vector3& scale) { transform_.scale = scale; }
-	void SetRotate(const Vector3& rotate) { transform_.rotate = rotate; }
-	void SetTranslate(const Vector3& translate) { transform_.translate = translate; }
-	void SetTransform(const EulerTransform& transform) { transform_ = transform; }
-	void SetParent(WorldTransform* worldTransform);
+	void SetScale(const Dict::Vector3& scale) { transform_.scale = scale; }
+	void SetRotate(const Dict::Vector3& rotate) { transform_.rotate = rotate; }
+	void SetTranslate(const Dict::Vector3& translate) { transform_.translate = translate; }
+	void SetTransform(const Dict::EulerTransform& transform) { transform_ = transform; }
+	void SetParent(Dict::WorldTransform* worldTransform);
 	void SetRailFollowContext(const EnemyRailFollowContext& context)
 	{
 		railFollowContext_ = context;
@@ -156,7 +156,7 @@ public:	//外部入出力
 	// 描画設定
 	void SetEnvironmentTextureIndex(const uint32_t& srvIndex){ environmentTextureIndex_ = srvIndex; }
 	// イベント設定
-	void SetEventBus(EventBus* eventBus) { eventBus_ = eventBus; }
+	void SetEventBus(Dict::EventBus* eventBus) { eventBus_ = eventBus; }
 
 	// その他変数設定
 	void SetIsHPChanged(const int isHPChanged){ isHPChanged_ = isHPChanged; }
@@ -170,7 +170,7 @@ public:	//外部入出力
 
 	// Dissolve設定
 	void SetThreshold(const float threshold) { dissolveParams_.threshold = threshold; }
-	void SetEdgeColor(const Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
+	void SetEdgeColor(const Dict::Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
 
 protected:
 	virtual void InitializeSpecific(const EnemyCreateConfig& config);
@@ -184,21 +184,21 @@ protected:
 	virtual void DrawAdditionalDebug();
 	virtual void OnPlayerCollision();
 	virtual float GetRailFollowBlend() const { return 0.0f; }
-	virtual Vector3 GetVisualRotationOffset() const { return {}; }
+	virtual Dict::Vector3 GetVisualRotationOffset() const { return {}; }
 	bool IsContinuousRailFollowEnabled() const
 	{
 		return continuousRailFollowEnabled_;
 	}
 
-	Object3d* GetObject3d() { return object3d_.get(); }
-	const WorldTransform* GetParentWorldTransform() const
+	Dict::Object3d* GetObject3d() { return object3d_.get(); }
+	const Dict::WorldTransform* GetParentWorldTransform() const
 	{
 		return object3d_->GetWorldTransform()->GetParent();
 	}
 	void UpdateCameraFade();
 	void ApplyVisualColor(float alphaScale = 1.0f);
 	bool TryGetRailWorldPositionAtLogicalZ(
-		float logicalZ, Vector3& worldPosition) const;
+		float logicalZ, Dict::Vector3& worldPosition) const;
 	template<class EventType>
 	void PublishEvent(const EventType& event)
 	{
@@ -222,8 +222,8 @@ private:
 	static constexpr float kTimeEpsilon_ = 0.000001f;
 
 	void UpdateObjectTransform();
-	bool BuildRailFollowLocalMatrix(Matrix4x4& localMatrix);
-	void SpawnHitCircle(const Vector3& localHitPosition);
+	bool BuildRailFollowLocalMatrix(Dict::Matrix4x4& localMatrix);
+	void SpawnHitCircle(const Dict::Vector3& localHitPosition);
 	void BeginDeathEffect();
 
 	EnemyID enemyID_ = 0;
@@ -234,20 +234,20 @@ private:
 	int screenBossPriority_ = 0;
 
 	// イベント
-	EventBus* eventBus_ = nullptr;
+	Dict::EventBus* eventBus_ = nullptr;
 
 	float deltaTime_ = 0.0f;
 
 	std::string psoName_ = "LightingDissolve";
-	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
-	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
+	Dict::PSOManager::BlendMode blendMode_ = Dict::PSOManager::BlendMode::Normal;
+	Dict::PSOManager::FillMode fillMode_ = Dict::PSOManager::FillMode::kSolid;
 
-	std::unique_ptr<Object3d> object3d_;
-	std::unique_ptr<Collider> collider_;
+	std::unique_ptr<Dict::Object3d> object3d_;
+	std::unique_ptr<Dict::Collider> collider_;
 
-	EulerTransform transform_;
+	Dict::EulerTransform transform_;
 
-	Vector3 worldVelocity_ = { 0.0f, 0.0f, 0.0f };
+	Dict::Vector3 worldVelocity_ = { 0.0f, 0.0f, 0.0f };
 	bool hasWorldVelocitySample_ = false;
 
 	// 環境テクスチャのsrvIndex
@@ -255,8 +255,8 @@ private:
 
 	bool isDraw_ = true;
 	EnemyType enemyType_ = EnemyType::Boss;
-	Vector3 basePosition_{};
-	Vector4 baseColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
+	Dict::Vector3 basePosition_{};
+	Dict::Vector4 baseColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
 	float fadeNearDistance_ = 2.0f;
 	float fadeFarDistance_ = 7.0f;
 	float minimumAlpha_ = 0.15f;
@@ -284,14 +284,14 @@ private:
 
 	bool isHPChanged_ = false;
 
-	Vector3 playerWorldPosition_{};
+	Dict::Vector3 playerWorldPosition_{};
 	EnemyRailFollowContext railFollowContext_{};
 	bool continuousRailFollowEnabled_ = false;
 	float railSampleDistance_ = 0.0f;
-	Vector3 railCenterWorldPosition_{};
+	Dict::Vector3 railCenterWorldPosition_{};
 
-	std::unique_ptr<ParticleEmitter> slashEmitter_ = nullptr;
-	ParticleParentHandle particleParentHandle_;
+	std::unique_ptr<Dict::ParticleEmitter> slashEmitter_ = nullptr;
+	Dict::ParticleParentHandle particleParentHandle_;
 
-	DissolveParams dissolveParams_;
+	Dict::DissolveParams dissolveParams_;
 };

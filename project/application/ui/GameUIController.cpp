@@ -48,6 +48,6 @@ void GameUIController::SyncSnapshot(const GameUIFrameSnapshot& snapshot)
 	viewModel_.targetEnemyID = snapshot.isLockOn ? snapshot.targetEnemyID : 0;
 	viewModel_.targetEnemyWorldPosition = snapshot.isLockOn
 		? snapshot.targetEnemyWorldPosition
-		: Vector3{};
+		: Dict::Vector3{};
 	hasSnapshot_ = true;
 }

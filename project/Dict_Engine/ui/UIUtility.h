@@ -1,6 +1,9 @@
 #pragma once
 #include <cstdint>
 
+namespace Dict
+{
+
 enum class UILayer 
 {
     World,   // 3D空間上のUI
@@ -24,3 +27,5 @@ struct UIID
 };
 
 constexpr UIID kInvalidUIID{ 0 };
+
+} // namespace Dict

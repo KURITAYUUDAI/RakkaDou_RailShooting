@@ -4,6 +4,9 @@
 #include "PostEffectController.h"
 #include "Darken.h"
 
+namespace Dict
+{
+
 class DarkenTransition : public ITransitionTrack
 {
 public:
@@ -29,3 +32,5 @@ private:
 	PostEffectHandle handle_ = kInvalidPostEffectHandle;
 	Setting setting_;
 };
+
+} // namespace Dict

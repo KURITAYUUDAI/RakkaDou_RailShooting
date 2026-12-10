@@ -3,6 +3,9 @@
 #include "InputManager.h"
 #include "ImGuiManager.h"
 
+namespace Dict
+{
+
 namespace
 {
 	// Orbit camera defaults
@@ -111,3 +114,5 @@ void DebugCamera::Update()
 
 #endif
 }
+
+} // namespace Dict

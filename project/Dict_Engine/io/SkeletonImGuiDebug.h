@@ -5,6 +5,9 @@
 
 #include <optional>
 
+namespace Dict
+{
+
 // Displays the transform and clip-space state of a Skeleton joint connection.
 class SkeletonImGuiDebug
 {
@@ -35,3 +38,5 @@ private:
 
 	std::optional<int32_t> selectedJointIndex_;
 };
+
+} // namespace Dict

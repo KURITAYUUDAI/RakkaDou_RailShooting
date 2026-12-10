@@ -9,7 +9,7 @@ namespace
 {
 	struct BulletPreset
 	{
-		Vector3 size;
+		Dict::Vector3 size;
 		float colliderRadius;
 		int damage;
 	};
@@ -61,7 +61,7 @@ void BulletManager::Finalize()
 void BulletManager::Initialize()
 {
 	// PSOの設定
-	PSOManager::PSOConfig config{};
+	Dict::PSOManager::PSOConfig config{};
 	config.vertexShaderPath = L"resources/shaders/Object3d/Object3d.VS.hlsl";
 	config.pixelShaderPath = L"resources/shaders/Object3d/Object3d.PS.hlsl";
 
@@ -70,7 +70,7 @@ void BulletManager::Initialize()
 		std::vector<D3D12_ROOT_PARAMETER> rootParameters;
 		std::vector<D3D12_STATIC_SAMPLER_DESC> staticSamplerDescs;
 		D3D12_STATIC_SAMPLER_DESC sampler{};
-		sampler = PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+		sampler = Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
 
 		staticSamplerDescs.push_back(sampler);
 		D3D12_DESCRIPTOR_RANGE descriptorRange[1]{};
@@ -123,7 +123,7 @@ void BulletManager::Initialize()
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 	config.inputLayoutGenerator = [](){
@@ -141,15 +141,15 @@ void BulletManager::Initialize()
 	config.depthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
 	config.depthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
 
-	PSOManager::GetInstance()->RegisterPSOConfig(psoName_, config);
+	Dict::PSOManager::GetInstance()->RegisterPSOConfig(psoName_, config);
 
-	ModelManager::GetInstance()->LoadModel("playerBullet", "playerBullet.obj");
-	ModelManager::GetInstance()->LoadModel("enemyBullet", "enemyBullet.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("playerBullet", "playerBullet.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("enemyBullet", "enemyBullet.obj");
 }
 
 void BulletManager::Update(const float& deltaTime)
 {
-	deltaTime_ = DeltaTimeManager::GetInstance()->GetDeltaTime(DeltaTimeGroup::World);
+	deltaTime_ = Dict::DeltaTimeManager::GetInstance()->GetDeltaTime(Dict::DeltaTimeGroup::World);
 
 #ifdef _DEBUG
 	ImGui::Begin("Bullet Manager");
@@ -163,7 +163,7 @@ void BulletManager::Update(const float& deltaTime)
 	{
 		// 弾の種類（Player / Enemy）を判定
 		std::string bulletType = 
-			((bullet->GetCollider()->GetAttribute() & static_cast<uint32_t>(CollisionAttribute::PlayerAttack)) 
+			((bullet->GetCollider()->GetAttribute() & static_cast<uint32_t>(Dict::CollisionAttribute::PlayerAttack)) 
 				!= 0 ? "PlayerAttack" : "EnemyAttack");
 		
 		// 折りたたみヘッダー（クリックで開閉）
@@ -171,15 +171,15 @@ void BulletManager::Update(const float& deltaTime)
 		if (ImGui::CollapsingHeader(label.c_str()))
 		{
 			// 座標と回転の取得
-			Vector3 translation = bullet->GetTranslation();
-			Vector3 rotation = bullet->GetRotation();
+			Dict::Vector3 translation = bullet->GetTranslation();
+			Dict::Vector3 rotation = bullet->GetRotation();
 
 			// Text で現在の値を表示するだけ（見るだけ！）
 			ImGui::Text("Translate : X:%.2f, Y:%.2f, Z:%.2f", translation.x, translation.y, translation.z);
 			ImGui::Text("Rotate    : X:%.2f, Y:%.2f, Z:%.2f", rotation.x, rotation.y, rotation.z);
 
 			// 速度もついでに見られるように
-			Vector3 velocity = bullet->GetVelocity();
+			Dict::Vector3 velocity = bullet->GetVelocity();
 			ImGui::Text("Velocity  : X:%.2f, Y:%.2f, Z:%.2f", velocity.x, velocity.y, velocity.z);
 
 			// デスタイマーも
@@ -206,14 +206,14 @@ void BulletManager::Update(const float& deltaTime)
 
 void BulletManager::Draw()
 {
-	auto psoSet = PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
+	auto psoSet = Dict::PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
 
 	// パイプラインステートとルートシグネチャをセット
-	DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
-	DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
 
 	// 形状を設定。PS0に設定しているものとはまた別。同じものを設定すると考えておけば良い
-	DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Dict::DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	for (auto& bullet : bullets_)
 	{
@@ -223,7 +223,7 @@ void BulletManager::Draw()
 }
 
 void BulletManager::CreatePlayerBullet(
-	const Vector3& position, const Vector3& velocity, const WorldTransform* parent)
+	const Dict::Vector3& position, const Dict::Vector3& velocity, const Dict::WorldTransform* parent)
 {
 	if (bullets_.size() >= kMaxBullet)
 	{
@@ -241,7 +241,7 @@ void BulletManager::CreatePlayerBullet(
 }
 
 void BulletManager::CreateChargedPlayerBullet(
-	const Vector3& position, const Vector3& velocity, const WorldTransform* parent)
+	const Dict::Vector3& position, const Dict::Vector3& velocity, const Dict::WorldTransform* parent)
 {
 	if (bullets_.size() >= kMaxBullet)
 	{
@@ -255,7 +255,7 @@ void BulletManager::CreateChargedPlayerBullet(
 }
 
 void BulletManager::CreateCounterBullet(
-	const Vector3& position, const Vector3& velocity, const WorldTransform* parent)
+	const Dict::Vector3& position, const Dict::Vector3& velocity, const Dict::WorldTransform* parent)
 {
 	if (bullets_.size() >= kMaxBullet)
 	{
@@ -269,8 +269,8 @@ void BulletManager::CreateCounterBullet(
 }
 
 void BulletManager::CreateEnemyBullet(
-	const Vector3& localPosition, const Vector3& localVelocity,
-	const WorldTransform* parent)
+	const Dict::Vector3& localPosition, const Dict::Vector3& localVelocity,
+	const Dict::WorldTransform* parent)
 {
 	if (bullets_.size() >= kMaxBullet)
 	{
@@ -288,8 +288,8 @@ void BulletManager::CreateEnemyBullet(
 }
 
 void BulletManager::CreateSmallEnemyBullet(
-	const Vector3& localPosition, const Vector3& localVelocity,
-	const WorldTransform* parent)
+	const Dict::Vector3& localPosition, const Dict::Vector3& localVelocity,
+	const Dict::WorldTransform* parent)
 {
 	if (bullets_.size() >= kMaxBullet)
 	{

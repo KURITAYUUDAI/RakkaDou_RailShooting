@@ -9,11 +9,11 @@
 
 struct RailFrame
 {
-	Vector3 position{};
-	Vector3 tangent{ 0.0f, -1.0f, 0.0f };
-	Vector3 normal{ 1.0f, 0.0f, 0.0f };
-	Vector3 binormal{ 0.0f, 0.0f, 1.0f };
-	Quaternion rotation{ 0.0f, 0.0f, 0.0f, 1.0f };
+	Dict::Vector3 position{};
+	Dict::Vector3 tangent{ 0.0f, -1.0f, 0.0f };
+	Dict::Vector3 normal{ 1.0f, 0.0f, 0.0f };
+	Dict::Vector3 binormal{ 0.0f, 0.0f, 1.0f };
+	Dict::Quaternion rotation{ 0.0f, 0.0f, 0.0f, 1.0f };
 };
 
 enum class CrystalSpacingMode
@@ -45,9 +45,9 @@ struct CaveCrystalSettings
 
 struct CaveStageSettings
 {
-	std::vector<Vector3> entryControlPoints;
-	std::vector<Vector3> repeatControlPoints;
-	Vector3 repeatOffset{ 0.0f, -2400.0f, 0.0f };
+	std::vector<Dict::Vector3> entryControlPoints;
+	std::vector<Dict::Vector3> repeatControlPoints;
+	Dict::Vector3 repeatOffset{ 0.0f, -2400.0f, 0.0f };
 	uint32_t samplesPerSection = 64;
 	CaveFieldSettings field;
 	CaveCrystalSettings crystal;
@@ -62,7 +62,7 @@ public:
 	bool Initialize(const std::string& configPath = "Field/cave_stage.json");
 	void Initialize(const CaveStageSettings& settings);
 
-	Vector3 GetPosition(float distance) const;
+	Dict::Vector3 GetPosition(float distance) const;
 	RailFrame GetFrame(float distance) const;
 	bool IsUnderground(float distance) const;
 	float GetTotalEntryLength() const { return entryTable_.length; }
@@ -73,11 +73,11 @@ private:
 	struct PathSample
 	{
 		float distance = 0.0f;
-		Vector3 position{};
-		Vector3 tangent{ 0.0f, -1.0f, 0.0f };
-		Vector3 normal{ 1.0f, 0.0f, 0.0f };
-		Vector3 binormal{ 0.0f, 0.0f, 1.0f };
-		Quaternion rotation{ 0.0f, 0.0f, 0.0f, 1.0f };
+		Dict::Vector3 position{};
+		Dict::Vector3 tangent{ 0.0f, -1.0f, 0.0f };
+		Dict::Vector3 normal{ 1.0f, 0.0f, 0.0f };
+		Dict::Vector3 binormal{ 0.0f, 0.0f, 1.0f };
+		Dict::Quaternion rotation{ 0.0f, 0.0f, 0.0f, 1.0f };
 	};
 
 	struct PathTable
@@ -87,12 +87,12 @@ private:
 	};
 
 	PathTable BuildTable(
-		const std::vector<Vector3>& controlPoints,
-		const Vector3& initialNormal,
+		const std::vector<Dict::Vector3>& controlPoints,
+		const Dict::Vector3& initialNormal,
 		bool closeFrameSeam) const;
 	RailFrame SampleTable(const PathTable& table, float distance) const;
-	static Quaternion MakeRailRotation(
-		const Vector3& tangent, const Vector3& normal, const Vector3& binormal);
+	static Dict::Quaternion MakeRailRotation(
+		const Dict::Vector3& tangent, const Dict::Vector3& normal, const Dict::Vector3& binormal);
 
 	CaveStageSettings settings_ = CaveStageSettings::CreateDefault();
 	PathTable entryTable_;

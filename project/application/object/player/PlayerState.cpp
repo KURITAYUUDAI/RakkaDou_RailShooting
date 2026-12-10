@@ -9,8 +9,8 @@ namespace
 {
 	struct MeleeComboParameter
 	{
-		Vector3 windupPosition;
-		Vector3 attackEndPosition;
+		Dict::Vector3 windupPosition;
+		Dict::Vector3 attackEndPosition;
 	};
 
 	constexpr std::array<MeleeComboParameter, 3> kMeleeComboParameters = {{
@@ -31,8 +31,8 @@ namespace
 
 void IPlayerState::FireShot(
 	Player* player,
-	const Vector3& bulletPosition,
-	const Vector3& bulletVelocity)
+	const Dict::Vector3& bulletPosition,
+	const Dict::Vector3& bulletVelocity)
 {
 	player->FireStandardShot(bulletPosition, bulletVelocity);
 }
@@ -174,7 +174,7 @@ void PlayerAvoidState::Initialize(Player* player)
 {
 	if (inputDirection_.x != 0.0f && inputDirection_.y != 0.0f)
 	{
-		Vector3 currentVelocity = player->GetVelocity();
+		Dict::Vector3 currentVelocity = player->GetVelocity();
 		if (currentVelocity.x != 0.0f || currentVelocity.y != 0.0f)
 		{
 			// 入力方向に回避速度を加算
@@ -192,11 +192,11 @@ void PlayerAvoidState::Initialize(Player* player)
 
 	if (inputDirection_.x != 0.0f || inputDirection_.y != 0.0f)
 	{
-		avoidDirection_ = Normalize(avoidDirection_);
+		avoidDirection_ = Dict::Normalize(avoidDirection_);
 	}
 	else
 	{
-		avoidDirection_ = Normalize(Vector3{1.0f, 0.0f, 0.0f});
+		avoidDirection_ = Dict::Normalize(Dict::Vector3{1.0f, 0.0f, 0.0f});
 	}
 
 	player->PlayAvoidAnimation(avoidDirection_.x < 0.0f);
@@ -217,7 +217,7 @@ void PlayerAvoidState::Update(Player* player, const float& deltaTime)
 		player->GetAnimationTime() / animationDuration,
 		0.0f, 1.0f);
 
-	float oneRotation = 2.0f * pi;
+	float oneRotation = 2.0f * Dict::pi;
 	float currentRoll = 0.0f;
 
 	if (avoidDirection_.x < 0.0f) 
@@ -229,7 +229,7 @@ void PlayerAvoidState::Update(Player* player, const float& deltaTime)
 		currentRoll = -progress * oneRotation;  // 右回転
 	}
 
-	Vector3 currentRotate = player->GetRotate();
+	Dict::Vector3 currentRotate = player->GetRotate();
 	currentRotate.z = currentRoll;
 	player->SetRotate(currentRotate);
 
@@ -247,7 +247,7 @@ void PlayerAvoidState::Update(Player* player, const float& deltaTime)
 	if (player->GetIsAnimationFinished() ||
 		player->GetAnimationDuration() <= 0.0f)
 	{
-		player->SetRotate(Vector3(0.0f, 0.0f, 0.0f));
+		player->SetRotate(Dict::Vector3(0.0f, 0.0f, 0.0f));
 		player->ChangeState(std::make_unique<PlayerIdleState>());
 		return;
 	}
@@ -260,7 +260,7 @@ void PlayerAvoidState::Draw(Player* player)
 
 void PlayerAvoidState::Finalize(Player * player)
 {
-	player->SetRotate(Vector3(0.0f, 0.0f, 0.0f));
+	player->SetRotate(Dict::Vector3(0.0f, 0.0f, 0.0f));
 	player->SetIsHit(true);
 	player->SetJustAvoidAccept(false);
 }
@@ -273,7 +273,7 @@ void PlayerJustAvoidState::Initialize(Player* player)
 	justAvoidDarken_->SetSetting(setting);
 	justAvoidDarken_->Play();
 
-	player->SetRotate(Vector3(0.0f, 0.0f, 0.0f));
+	player->SetRotate(Dict::Vector3(0.0f, 0.0f, 0.0f));
 	player->SetIsHit(false);
 	player->SetJustAvoidAccept(false);
 }
@@ -291,7 +291,7 @@ void PlayerJustAvoidState::Update(Player* player, const float& deltaTime)
 		float progress = timer_ / duration_;
 		if (progress > 1.0f) progress = 1.0f;
 
-		float oneRotation = 2.0f * pi;
+		float oneRotation = 2.0f * Dict::pi;
 		float currentRoll = 0.0f;
 
 		if (avoidDirection_.x < 0.0f)
@@ -302,7 +302,7 @@ void PlayerJustAvoidState::Update(Player* player, const float& deltaTime)
 			currentRoll = -progress * oneRotation;  // 右回転
 		}
 
-		Vector3 currentRotate = player->GetRotate();
+		Dict::Vector3 currentRotate = player->GetRotate();
 		currentRotate.y = currentRoll;
 		player->SetRotate(currentRotate);
 
@@ -329,7 +329,7 @@ void PlayerJustAvoidState::Update(Player* player, const float& deltaTime)
 
 	if (timer_ >= waitDuration_ || isCounter_)
 	{
-		player->SetRotate(Vector3(0.0f, 0.0f, 0.0f));
+		player->SetRotate(Dict::Vector3(0.0f, 0.0f, 0.0f));
 		//player->StopJustAvoid(0.05f);
 		/*player->ClearLockOn();*/
 		player->ChangeState(std::make_unique<PlayerIdleState>());
@@ -348,8 +348,8 @@ void PlayerJustAvoidState::Finalize(Player * player)
 
 void PlayerJustAvoidState::FireShot(
 	Player* player,
-	const Vector3& bulletPosition,
-	const Vector3& bulletVelocity)
+	const Dict::Vector3& bulletPosition,
+	const Dict::Vector3& bulletVelocity)
 {
 	player->FireCounterShot(bulletPosition, bulletVelocity);
 }
@@ -376,22 +376,22 @@ void PlayerMeleeAttackState::BeginAttack(Player* player)
 void PlayerMeleeAttackState::UpdateAttackDirection(Player* player)
 {
 
-	Vector3 currentForward = TransformNormal(
+	Dict::Vector3 currentForward = Dict::TransformNormal(
 		{ 0.0f, 0.0f, 1.0f }, player->GetParentWorldTransform()
-			? player->GetParentWorldTransform()->GetWorldMatrix() : MakeIdentity4x4());
-	attackDirection_ = Length(currentForward) > kDirectionEpsilon
-		? Normalize(currentForward)
-		: Vector3{ 0.0f, 0.0f, 1.0f };
+			? player->GetParentWorldTransform()->GetWorldMatrix() : Dict::MakeIdentity4x4());
+	attackDirection_ = Dict::Length(currentForward) > kDirectionEpsilon
+		? Dict::Normalize(currentForward)
+		: Dict::Vector3{ 0.0f, 0.0f, 1.0f };
 
 	EnemyTargetInfo nearestEnemy{};
 	if (player->TryGetNearestEnemyTarget(nearestEnemy))
 	{
-		const Vector3 toEnemy =
+		const Dict::Vector3 toEnemy =
 			nearestEnemy.worldPosition - player->GetWorldPosition();
-		const float distanceToEnemy = Length(toEnemy);
+		const float distanceToEnemy = Dict::Length(toEnemy);
 		if (distanceToEnemy > kDirectionEpsilon)
 		{
-			attackDirection_ = Normalize(toEnemy);
+			attackDirection_ = Dict::Normalize(toEnemy);
 		}
 	}
 
@@ -402,8 +402,8 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 {
 	IInputHandler* handler = player->GetInputHandler();
 	const MeleeComboParameter& combo = GetMeleeComboParameter(comboIndex_);
-	const Vector3& windupPosition = combo.windupPosition;
-	const Vector3& attackEndPosition = combo.attackEndPosition;
+	const Dict::Vector3& windupPosition = combo.windupPosition;
+	const Dict::Vector3& attackEndPosition = combo.attackEndPosition;
 	timer_ += deltaTime;
 
 	const float animationTime = player->GetAnimationTime();
@@ -422,7 +422,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 				0.0f, 1.0f)
 			: 1.0f;
 
-		player->SetMeleeHandTranslate(Lerp(
+		player->SetMeleeHandTranslate(Dict::Lerp(
 			kRestPosition_,
 			windupPosition,
 			windupProgress));
@@ -458,7 +458,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 				0.0f, 1.0f)
 			: 1.0f;
 
-		player->SetMeleeHandTranslate(Lerp(
+		player->SetMeleeHandTranslate(Dict::Lerp(
 			windupPosition,
 			attackEndPosition,
 			attackProgress));
@@ -483,7 +483,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 	{
 		timer_ += deltaTime;
 
-		player->SetMeleeHandTranslate(Lerp(
+		player->SetMeleeHandTranslate(Dict::Lerp(
 			attackEndPosition,
 			kRestPosition_,
 			std::clamp(
@@ -524,7 +524,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 		const float thrust =
 			1.0f - std::abs(progress * 2.0f - 1.0f);
 
-		player->SetMeleeHandTranslate(Lerp(
+		player->SetMeleeHandTranslate(Dict::Lerp(
 			kRestPosition_,
 			attackEndPosition,
 			thrust));
@@ -602,8 +602,8 @@ void PlayerCounterMeleeState::Update(Player* player, const float& deltaTime)
 	timer_ += deltaTime;
 	const float progress = std::min(timer_ / kApproachDuration_, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
-	const Vector3 targetPosition = GetTargetLocalPosition(player);
-	player->SetTranslate(Lerp(startPosition_, targetPosition, smoothProgress));
+	const Dict::Vector3 targetPosition = GetTargetLocalPosition(player);
+	player->SetTranslate(Dict::Lerp(startPosition_, targetPosition, smoothProgress));
 
 	if (progress >= 1.0f)
 	{
@@ -621,18 +621,18 @@ void PlayerCounterMeleeState::Finalize(Player* player)
 	player->SetVelocity({ 0.0f, 0.0f, 0.0f });
 }
 
-Vector3 PlayerCounterMeleeState::GetTargetLocalPosition(Player* player) const
+Dict::Vector3 PlayerCounterMeleeState::GetTargetLocalPosition(Player* player) const
 {
-	Vector3 targetPosition = player->GetWorldPosition();
+	Dict::Vector3 targetPosition = player->GetWorldPosition();
 	EnemyTargetInfo nearestEnemy{};
 	if (player->TryGetNearestEnemyTarget(nearestEnemy))
 	{
 		targetPosition = nearestEnemy.worldPosition;
 	}
-	if (const WorldTransform* parent = player->GetParentWorldTransform())
+	if (const Dict::WorldTransform* parent = player->GetParentWorldTransform())
 	{
-		targetPosition = TransformPosition(
-			targetPosition, Inverse(parent->GetWorldMatrix()));
+		targetPosition = Dict::TransformPosition(
+			targetPosition, Dict::Inverse(parent->GetWorldMatrix()));
 	}
 
 	// カウンター接近は通常移動と同じ画面平面上だけで行う。

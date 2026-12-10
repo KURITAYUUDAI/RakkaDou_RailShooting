@@ -18,11 +18,11 @@ void ResultScene::Initialize()
 	const char* textureOptions[] = { "Checker", "monsterBall" };
 
 	// シーン初期化始め
-	camera_ = std::make_unique<Camera>();
+	camera_ = std::make_unique<Dict::Camera>();
 	camera_->Initialize();
 	/*camera_->SetRotate({ pi / 3.0f, pi, 0.0f });
 	camera_->SetTranslate({ 0.0f, 9.0f, 5.0f });*/
-	camera_->SetRotate({ 0.0f, pi, 0.0f });
+	camera_->SetRotate({ 0.0f, Dict::pi, 0.0f });
 	camera_->SetTranslate({ 0.0f, 0.0f, 15.0f });
 
 
@@ -46,21 +46,21 @@ void ResultScene::Initialize()
 	skyBox_->Initialize();
 	skyBox_->SetCamera(camera_.get());
 
-	LightManager::GetInstance()->Initialize();
-	LightManager::GetInstance()->SetDirectionalLightColor({ 1.0f, 1.0f, 1.0f, 1.0f });
-	LightManager::GetInstance()->SetDirectionalLightDirection(
-		Normalize(Vector3{ 0.0f, -1.0f, -1.0f }));
-	LightManager::GetInstance()->SetDirectionalLightIntensity(1.0f);
+	Dict::LightManager::GetInstance()->Initialize();
+	Dict::LightManager::GetInstance()->SetDirectionalLightColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	Dict::LightManager::GetInstance()->SetDirectionalLightDirection(
+		Dict::Normalize(Dict::Vector3{ 0.0f, -1.0f, -1.0f }));
+	Dict::LightManager::GetInstance()->SetDirectionalLightIntensity(1.0f);
 
-	sprites_.push_back(SpriteUtility::Create(
-		"title.png", Vector2{ 100.0f, 100.0f }));
+	sprites_.push_back(Dict::SpriteUtility::Create(
+		"title.png", Dict::Vector2{ 100.0f, 100.0f }));
 
 
 
-	ModelManager::GetInstance()->LoadModel("", "plane.obj");
-	ModelManager::GetInstance()->LoadModel("", "axis.obj");
-	PrimitiveManager::GetInstance()->Initialize();
-	PrimitiveManager::GetInstance()->CreateBox("box_primitive");
+	Dict::ModelManager::GetInstance()->LoadModel("", "plane.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("", "axis.obj");
+	Dict::PrimitiveManager::GetInstance()->Initialize();
+	Dict::PrimitiveManager::GetInstance()->CreateBox("box_primitive");
 
 	//for (size_t i = 0; i < 3; i++)
 	//{
@@ -76,7 +76,7 @@ void ResultScene::Initialize()
 	particleManager_->CreateParticleGroup("circle", "circle.png");
 
 
-	AABB  aabb;
+	Dict::AABB  aabb;
 	aabb.max = { 1.0f, 1.0f, 1.0f };
 	aabb.min = { -1.0f, -1.0f, -1.0f };
 	particleManager_->CreateAccelerationField({ 5.0f, 0.0f, 0.0f }, aabb);
@@ -84,16 +84,16 @@ void ResultScene::Initialize()
 
 	for (size_t i = 0; i < 1; i++)
 	{
-		std::unique_ptr<ParticleEmitter> emitter = std::make_unique<ParticleEmitter>();
-		EulerTransform transform = { {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
+		std::unique_ptr<Dict::ParticleEmitter> emitter = std::make_unique<Dict::ParticleEmitter>();
+		Dict::EulerTransform transform = { {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
 		emitter->Initialize("circle", transform, 3, 0.2f);
 		emitters_.push_back(std::move(emitter));
 	}
 
-	FreeTypeManager::GetInstance()->Initialize();
-	TextManager::GetInstance()->Initialize();
+	Dict::FreeTypeManager::GetInstance()->Initialize();
+	Dict::TextManager::GetInstance()->Initialize();
 
-	keyboardConfirmPromptText_ = std::make_unique<Text>();
+	keyboardConfirmPromptText_ = std::make_unique<Dict::Text>();
 	keyboardConfirmPromptText_->Initialize(
 		"fonts/x8y12pxTheStrongGamer.ttf", 48,
 		inputMapping_->GetBindingLabel(
@@ -101,7 +101,7 @@ void ResultScene::Initialize()
 	keyboardConfirmPromptText_->SetPosition({ 20.0f, 540.0f });
 	keyboardConfirmPromptText_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 
-	controllerConfirmPromptText_ = std::make_unique<Text>();
+	controllerConfirmPromptText_ = std::make_unique<Dict::Text>();
 	controllerConfirmPromptText_->Initialize(
 		"fonts/x8y12pxTheStrongGamer.ttf", 48,
 		inputMapping_->GetBindingLabel(
@@ -111,8 +111,8 @@ void ResultScene::Initialize()
 
 	// シーン初期化終わり
 
-	SoundManager::GetInstance()->SoundLoadFile("", "Alarm01.wav");
-	SoundManager::GetInstance()->SoundLoadFile("", "test.mp3");
+	Dict::SoundManager::GetInstance()->SoundLoadFile("", "Alarm01.wav");
+	Dict::SoundManager::GetInstance()->SoundLoadFile("", "test.mp3");
 }
 
 void ResultScene::Finalize()
@@ -127,13 +127,13 @@ void ResultScene::Finalize()
 		keyboardConfirmPromptText_->Finalize();
 		keyboardConfirmPromptText_.reset();
 	}
-	FontManager::GetInstance()->Finalize();
-	TextManager::GetInstance()->Finalize();
-	FreeTypeManager::GetInstance()->Finalize();
+	Dict::FontManager::GetInstance()->Finalize();
+	Dict::TextManager::GetInstance()->Finalize();
+	Dict::FreeTypeManager::GetInstance()->Finalize();
 
 	for (auto it = emitters_.begin(); it != emitters_.end(); ++it)
 	{
-		std::unique_ptr<ParticleEmitter> emitter = std::move(*it);
+		std::unique_ptr<Dict::ParticleEmitter> emitter = std::move(*it);
 		emitter.reset();
 
 	}
@@ -142,14 +142,14 @@ void ResultScene::Finalize()
 
 	for (auto it = object3ds_.begin(); it != object3ds_.end(); ++it)
 	{
-		std::unique_ptr<Object3d> object3d = std::move(*it);
+		std::unique_ptr<Dict::Object3d> object3d = std::move(*it);
 		object3d.reset();
 	}
 	object3ds_.clear();
 
 	for (auto it = sprites_.begin(); it != sprites_.end(); ++it)
 	{
-		std::unique_ptr<Sprite> sprite = std::move(*it);
+		std::unique_ptr<Dict::Sprite> sprite = std::move(*it);
 		sprite.reset();
 	}
 	sprites_.clear();
@@ -163,7 +163,7 @@ void ResultScene::Finalize()
 	camera_->Finalize();
 	camera_.reset();
 
-	LightManager::GetInstance()->Finalize();
+	Dict::LightManager::GetInstance()->Finalize();
 	cameraManager_->Finalize();
 	//PostEffectManager::GetInstance()->Clear();
 }
@@ -191,7 +191,7 @@ void ResultScene::Update(const float& deltaTime)
 		return;
 	}
 
-	WorldTransform::AdvanceFrame();
+	Dict::WorldTransform::AdvanceFrame();
 
 #ifdef USE_IMGUI
 
@@ -200,7 +200,7 @@ void ResultScene::Update(const float& deltaTime)
 
 	ImGui::Begin("Setting");
 	ImGui::SetWindowSize("Sprite Setting", { 500.0f, 100.0f });
-	Vector2 spritePos = sprites_[0]->GetPosition();
+	Dict::Vector2 spritePos = sprites_[0]->GetPosition();
 	if (ImGui::DragFloat2("pos", &spritePos.x, 1.0f, 0.0f, 0.0f, "%05.1f"))
 	{
 		sprites_[0]->SetPosition(spritePos);
@@ -215,11 +215,11 @@ void ResultScene::Update(const float& deltaTime)
 	
 	for (size_t i = 0; i < object3ds_.size(); ++i)
 	{
-		Vector3 scale = object3ds_[i]->GetScale();
+		Dict::Vector3 scale = object3ds_[i]->GetScale();
 		ImGui::InputFloat3(("scale" + std::to_string(i)).c_str(), &scale.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
-		Vector3 rotate = object3ds_[i]->GetRotate();
+		Dict::Vector3 rotate = object3ds_[i]->GetRotate();
 		ImGui::InputFloat3(("rotate" + std::to_string(i)).c_str(), &rotate.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
-		Vector3 translate = object3ds_[i]->GetTranslate();
+		Dict::Vector3 translate = object3ds_[i]->GetTranslate();
 		ImGui::InputFloat3(("translate" + std::to_string(i)).c_str(), &translate.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
 
 	}
@@ -229,27 +229,27 @@ void ResultScene::Update(const float& deltaTime)
 	ImGui::Begin("LightSetting");
 
 	/*int32_t enableLighting = object3ds_[0]->GetEnableLighting();*/
-	Vector4 directionLightColor = LightManager::GetInstance()->GetDirectionalLightColor();
-	Vector3 directionLightDirection = LightManager::GetInstance()->GetDirectionalLightDirection();
-	float directionLightIntensity = LightManager::GetInstance()->GetDirectionalLightIntensity();
+	Dict::Vector4 directionLightColor = Dict::LightManager::GetInstance()->GetDirectionalLightColor();
+	Dict::Vector3 directionLightDirection = Dict::LightManager::GetInstance()->GetDirectionalLightDirection();
+	float directionLightIntensity = Dict::LightManager::GetInstance()->GetDirectionalLightIntensity();
 	/*if (ImGui::Checkbox("EnableLighting", (bool*)&enableLighting))
 	{
 		object3ds_[0]->SetEnableLighting(enableLighting);
 	}*/
 	if (ImGui::ColorEdit4("LightColor", &directionLightColor.x))
 	{
-		LightManager::GetInstance()->SetDirectionalLightColor(directionLightColor);
+		Dict::LightManager::GetInstance()->SetDirectionalLightColor(directionLightColor);
 	}
 	if (ImGui::DragFloat3("LightDirection", &directionLightDirection.x, 0.01f))
 	{
-		LightManager::GetInstance()->SetDirectionalLightDirection(Normalize(directionLightDirection));
+		Dict::LightManager::GetInstance()->SetDirectionalLightDirection(Dict::Normalize(directionLightDirection));
 	}
 	if (ImGui::DragFloat("LightIntensity", &directionLightIntensity, 0.01f))
 	{
-		LightManager::GetInstance()->SetDirectionalLightIntensity(directionLightIntensity);
+		Dict::LightManager::GetInstance()->SetDirectionalLightIntensity(directionLightIntensity);
 	}
 
-	Vector3 cameraPos = cameraManager_->GetCameraWorldPosition();
+	Dict::Vector3 cameraPos = cameraManager_->GetCameraWorldPosition();
 	ImGui::InputFloat3("CameraData", &cameraPos.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
 
 	ImGui::End();
@@ -280,7 +280,7 @@ void ResultScene::Update(const float& deltaTime)
 
 	for (auto it = sprites_.begin(); it != sprites_.end(); ++it)
 	{
-		Sprite* sprite = it->get();
+		Dict::Sprite* sprite = it->get();
 		sprite->Update();
 	}
 
@@ -292,7 +292,7 @@ void ResultScene::Update(const float& deltaTime)
 
 	for (auto it = emitters_.begin(); it != emitters_.end(); ++it)
 	{
-		ParticleEmitter* emitter = it->get();
+		Dict::ParticleEmitter* emitter = it->get();
 		emitter->Update(deltaTime);
 	}
 
@@ -308,9 +308,9 @@ void ResultScene::Update(const float& deltaTime)
 void ResultScene::FinishFadeIn()
 {}
 
-void ResultScene::Draw(CanvasId canvasId)
+void ResultScene::Draw(Dict::CanvasId canvasId)
 {
-	if (canvasId != BuiltinCanvas::World)
+	if (canvasId != Dict::BuiltinCanvas::World)
 	{
 		return;
 	}
@@ -352,11 +352,11 @@ void ResultScene::Draw(CanvasId canvasId)
 
 	if (inputManager_->TriggerKey(DIK_0))
 	{
-		SoundManager::GetInstance()->SoundPlayWave("Alarm01.wav");
+		Dict::SoundManager::GetInstance()->SoundPlayWave("Alarm01.wav");
 	}
 	if (inputManager_->TriggerKey(DIK_1))
 	{
-		SoundManager::GetInstance()->SoundPlayWave("test.mp3");
+		Dict::SoundManager::GetInstance()->SoundPlayWave("test.mp3");
 
 	}
 }

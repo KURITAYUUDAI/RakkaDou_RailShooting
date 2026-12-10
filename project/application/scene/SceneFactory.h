@@ -2,7 +2,7 @@
 
 #include "AbstractSceneFactory.h"
 
-class SceneFactory : public AbstractSceneFactory
+class SceneFactory : public Dict::AbstractSceneFactory
 {
 public:
 	/// <summary>
@@ -10,7 +10,7 @@ public:
 	/// </summary>
 	/// <param name="sceneName">シーン名</param>
 	/// <returns>生成したシーン</returns>
-	std::unique_ptr<BaseScene> CreateScene(const std::string& sceneName) override;
+	std::unique_ptr<Dict::BaseScene> CreateScene(const std::string& sceneName) override;
 
 };
 

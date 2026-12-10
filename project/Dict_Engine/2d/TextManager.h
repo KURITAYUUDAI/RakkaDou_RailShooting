@@ -4,6 +4,9 @@
 
 #include <memory>
 
+namespace Dict
+{
+
 class TextManager
 {
 public:
@@ -52,3 +55,4 @@ private:
     PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
 };
 
+} // namespace Dict

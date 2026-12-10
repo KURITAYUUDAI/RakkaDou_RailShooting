@@ -5,6 +5,9 @@
 #include "Camera.h"
 #include "DebugCamera.h"
 
+namespace Dict
+{
+
 class ICameraController;
 
 class CameraManager
@@ -148,3 +151,4 @@ private:
 	ProjectionInverse* projectionInverseData_ = nullptr;
 };
 
+} // namespace Dict

@@ -6,7 +6,7 @@
 #include "SkyBox.h"
 #include "AnimationTest.h"
 
-class TestScene : public BaseScene
+class TestScene : public Dict::BaseScene
 {
 public:
 
@@ -18,37 +18,37 @@ public:
 
 	void FinishFadeIn() override;
 
-	void Draw(CanvasId canvasId) override;
+	void Draw(Dict::CanvasId canvasId) override;
 
 private:
 
-	std::vector<std::unique_ptr<Sprite>> sprites_;
+	std::vector<std::unique_ptr<Dict::Sprite>> sprites_;
 
-	std::vector<std::unique_ptr<Object3d>> object3ds_;
+	std::vector<std::unique_ptr<Dict::Object3d>> object3ds_;
 
-	std::list<std::unique_ptr<ParticleEmitter>> emitters_;
-	ParticleParentHandle movingBoxParticleParent_;
+	std::list<std::unique_ptr<Dict::ParticleEmitter>> emitters_;
+	Dict::ParticleParentHandle movingBoxParticleParent_;
 
 
 private:
 
 	// テクスチャマネージャー
-	TextureManager* textureManager_ = TextureManager::GetInstance();
+	Dict::TextureManager* textureManager_ = Dict::TextureManager::GetInstance();
 
 	// パーティクルマネージャー
-	ParticleManager* particleManager_ = ParticleManager::GetInstance();
+	Dict::ParticleManager* particleManager_ = Dict::ParticleManager::GetInstance();
 
 	// インプットマネージャー
-	InputManager* inputManager_ = InputManager::GetInstance();
+	Dict::InputManager* inputManager_ = Dict::InputManager::GetInstance();
 
 	// スプライトマネージャー
-	SpriteManager* spriteManager_ = SpriteManager::GetInstance();
+	Dict::SpriteManager* spriteManager_ = Dict::SpriteManager::GetInstance();
 
 	// 3Dオブジェクトマネージャー
-	Object3dManager* object3dManager_ = Object3dManager::GetInstance();
+	Dict::Object3dManager* object3dManager_ = Dict::Object3dManager::GetInstance();
 
 	// カメラマネージャー
-	CameraManager* cameraManager_ = CameraManager::GetInstance();
+	Dict::CameraManager* cameraManager_ = Dict::CameraManager::GetInstance();
 
 private:
 
@@ -58,7 +58,7 @@ private:
 	float boxAnimationTime_ = 0.0f;
 
 	// カメラ
-	std::unique_ptr<Camera> camera_ = nullptr;
+	std::unique_ptr<Dict::Camera> camera_ = nullptr;
 	// 背景
 	std::unique_ptr<SkyBox> skyBox_ = nullptr;
 
@@ -67,6 +67,6 @@ private:
 	bool isDebugCamera_ = false;
 	std::unique_ptr<DefaultCameraController> defaultCameraController_ = nullptr;
 
-	Vector2 mousePosition_ = { 0.0f, 0.0f };
+	Dict::Vector2 mousePosition_ = { 0.0f, 0.0f };
 };
 

@@ -1,5 +1,8 @@
 #include "ICameraController.h"
 
+namespace Dict
+{
+
 Vector3 ICameraController::GetWorldPosition()
 {
 	Matrix4x4 worldMatrix = worldTransform_.GetWorldMatrix();
@@ -13,3 +16,5 @@ Vector3 ICameraController::GetWorldPosition()
 
 	return worldPos;
 }
+
+} // namespace Dict

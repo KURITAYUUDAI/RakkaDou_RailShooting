@@ -6,6 +6,9 @@
 #include <algorithm>
 #include <cmath>
 
+namespace Dict
+{
+
 namespace
 {
     // Font atlas layout
@@ -404,3 +407,5 @@ bool FontManager::CreateFontAtlasSRV(FontAtlas & atlas)
 
     return true;
 }
+
+} // namespace Dict

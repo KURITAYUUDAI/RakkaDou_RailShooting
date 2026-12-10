@@ -4,6 +4,9 @@
 #include <WindowsAPI.h>
 #include "ResourcePath.h"
 
+namespace Dict
+{
+
 std::unique_ptr<JSONManager> JSONManager::instance_ = nullptr;
 
 using json = nlohmann::json;
@@ -313,3 +316,5 @@ bool JSONManager::TryGetString(const std::string& groupName, const std::string& 
 
     return false;
 }
+
+} // namespace Dict

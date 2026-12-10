@@ -2,6 +2,9 @@
 #include "MeshSkin.h"
 #include "SrvManager.h"
 
+namespace Dict
+{
+
 MeshSkinBinding CreateMeshSkinBinding(const SkeletonAsset& skeletonAsset, const MeshGeometry& mesh)
 {
     MeshSkinBinding binding;
@@ -194,3 +197,5 @@ void MeshSkin::TransitionOutputVertex(D3D12_RESOURCE_STATES nextState)
 
     outputVertexState_ = nextState;
 }
+
+} // namespace Dict

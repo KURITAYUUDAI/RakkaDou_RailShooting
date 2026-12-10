@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-class EventBus;
+namespace Dict { class EventBus; }
 class RailCameraController;
 class SkyBox;
 class Terrain;
@@ -17,7 +17,7 @@ struct EnemyStageDependencies
 	RailCameraController& railCamera;
 	Terrain& terrain;
 	SkyBox& skyBox;
-	EventBus& eventBus;
+	Dict::EventBus& eventBus;
 };
 
 struct EnemyStageDirectorConfig

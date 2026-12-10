@@ -3,6 +3,9 @@
 #include "DirectXBase.h"
 #include "ParticleManager.h"
 
+namespace Dict
+{
+
 class ParticleEmitter
 {
 public:
@@ -53,3 +56,4 @@ private:
 	ParticleParentHandle parentHandle_;
 };
 
+} // namespace Dict

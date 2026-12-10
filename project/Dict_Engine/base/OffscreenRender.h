@@ -5,6 +5,9 @@
 #include "myMath.h"
 #include "StringUtility.h"
 
+namespace Dict
+{
+
 class OffscreenRender
 {
 public:
@@ -70,3 +73,4 @@ private:
 
 };
 
+} // namespace Dict

@@ -16,7 +16,7 @@ public:
 
         float returnRate = 0.20f;
 
-        Vector4 darkColor = { 0.0f, 0.0f, 0.0f, 1.0f };
+        Dict::Vector4 darkColor = { 0.0f, 0.0f, 0.0f, 1.0f };
     };
 
 private:
@@ -30,7 +30,7 @@ private:
     };
 
 public:
-    explicit JustAvoidDarken(PostEffectController* controller)
+    explicit JustAvoidDarken(Dict::PostEffectController* controller)
         : controller_(controller)
     {}
 
@@ -51,8 +51,8 @@ private:
     float ApplyIntensity(float progress) const;
 
 private:
-    PostEffectController* controller_ = nullptr;
-    PostEffectHandle handle_ = kInvalidPostEffectHandle;
+    Dict::PostEffectController* controller_ = nullptr;
+    Dict::PostEffectHandle handle_ = Dict::kInvalidPostEffectHandle;
 
     Setting setting_;
 

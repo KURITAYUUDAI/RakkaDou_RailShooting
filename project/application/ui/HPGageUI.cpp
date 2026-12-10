@@ -13,7 +13,7 @@ namespace
 
 	struct HPGageDirectionSetting
 	{
-		Vector2 anchor;
+		Dict::Vector2 anchor;
 		FillAxis fillAxis;
 	};
 
@@ -52,10 +52,10 @@ void HPGageUI::Initialize()
 	fillSprite_->SetSize({ 300.0f, 32.0f });
 	fillSprite_->SetColor({ 0.0f, 1.0f, 1.0f, 1.0f });*/
 
-	backSprite_ = std::make_unique<Sprite>();
+	backSprite_ = std::make_unique<Dict::Sprite>();
 	backSprite_->Initialize(config_.backTexturePath);
 
-	fillSprite_ = std::make_unique<Sprite>();
+	fillSprite_ = std::make_unique<Dict::Sprite>();
 	fillSprite_->Initialize(config_.fillTexturePath);
 
 	ApplySprites();
@@ -93,7 +93,7 @@ void HPGageUI::Update(const GameUIViewModel & viewModel, const float& deltaTime)
 	}
 	if (positionGetter_)
 	{
-		Vector2 position = positionGetter_(viewModel);
+		Dict::Vector2 position = positionGetter_(viewModel);
 		config_.backPos = position;
 		config_.fillPos = position;
 		backSprite_->SetPosition(position);
@@ -177,7 +177,7 @@ void HPGageUI::ApplyDirectionAnchor()
 
 void HPGageUI::UpdateFillSprite()
 {
-	Vector2 size = config_.fillSize;
+	Dict::Vector2 size = config_.fillSize;
 	const HPGageDirectionSetting& setting =
 		GetDirectionSetting(config_.direction);
 

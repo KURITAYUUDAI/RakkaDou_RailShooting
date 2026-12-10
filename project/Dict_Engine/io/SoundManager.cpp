@@ -2,6 +2,9 @@
 #include "StringUtility.h"
 #include "ResourcePath.h"
 
+namespace Dict
+{
+
 std::unique_ptr<SoundManager> SoundManager::instance_ = nullptr;
 
 const uint32_t SoundManager::kMaSoundCount = 32;
@@ -176,3 +179,5 @@ void SoundManager::SoundPlayWave(const char* filename)
 	result = pSourceVoice->SubmitSourceBuffer(&buf);
 	result = pSourceVoice->Start();
 }
+
+} // namespace Dict

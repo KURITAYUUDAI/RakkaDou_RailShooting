@@ -2,6 +2,9 @@
 #include "ParticleManager.h"
 #include "time/DeltaTimeManager.h"
 
+namespace Dict
+{
+
 void ParticleEmitter::Initialize(const std::string& name, const EulerTransform& transform, 
 	const uint32_t& count, const float& frequency)
 {
@@ -51,3 +54,4 @@ void ParticleEmitter::EmitSlash(
 		name_, transform_.translate, count_, parentHandle_, color, length, lifeTime);
 }
 
+} // namespace Dict

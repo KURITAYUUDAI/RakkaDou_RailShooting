@@ -2,7 +2,7 @@
 #include "UIControllerBase.h"
 #include "GamePlayUIUtility.h"
 
-class GameUIController : public UIControllerBase
+class GameUIController : public Dict::UIControllerBase
 {
 public:
    

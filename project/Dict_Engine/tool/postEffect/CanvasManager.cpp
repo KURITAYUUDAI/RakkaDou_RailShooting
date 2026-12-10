@@ -7,6 +7,9 @@
 #include <algorithm>
 #include <cassert>
 
+namespace Dict
+{
+
 std::unique_ptr<CanvasManager> CanvasManager::instance_ = nullptr;
 
 CanvasManager* CanvasManager::GetInstance()
@@ -225,3 +228,5 @@ void CanvasManager::CreateCompositeTexture()
 		compositeResource_.Get(), &srvDesc,
 		srvManager->GetCPUDescriptorHandle(compositeSRVIndex_));
 }
+
+} // namespace Dict

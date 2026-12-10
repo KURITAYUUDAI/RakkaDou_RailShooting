@@ -8,6 +8,9 @@
 #include <memory>
 #include <string>
 
+namespace Dict
+{
+
 struct RenderCanvasDesc
 {
 	std::string name;
@@ -81,3 +84,5 @@ private:
 	PostEffectChain* chain_ = nullptr;
 	bool isReady_ = false;
 };
+
+} // namespace Dict

@@ -2,6 +2,9 @@
 #include <Windows.h>
 #include <string>
 
+namespace Dict
+{
+
 namespace Logger
 {
 	void Log(const std::string& message)
@@ -9,3 +12,5 @@ namespace Logger
 		OutputDebugStringA(message.c_str());
 	}
 }
+
+} // namespace Dict

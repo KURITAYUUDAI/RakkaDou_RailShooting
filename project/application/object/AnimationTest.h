@@ -29,45 +29,45 @@ public: // 外部入出力
 
 	// セッター
 	void SetPsoName(const std::string& psoName){ psoName_ = psoName; }
-	void SetBlendMode(const PSOManager::BlendMode& blendMode){ blendMode_ = blendMode; }
-	void SetFillMode(const PSOManager::FillMode& fillMode){ fillMode_ = fillMode; }
+	void SetBlendMode(const Dict::PSOManager::BlendMode& blendMode){ blendMode_ = blendMode; }
+	void SetFillMode(const Dict::PSOManager::FillMode& fillMode){ fillMode_ = fillMode; }
 	
-	void SetScale(const Vector3& scale){ transform_.scale = scale; }
-	void SetRotate(const Vector3& rotate){ transform_.rotate = rotate; }
-	void SetTranslate(const Vector3& translate){ transform_.translate = translate; }
+	void SetScale(const Dict::Vector3& scale){ transform_.scale = scale; }
+	void SetRotate(const Dict::Vector3& rotate){ transform_.rotate = rotate; }
+	void SetTranslate(const Dict::Vector3& translate){ transform_.translate = translate; }
 
 	void SetEnvironmentTextureIndex(const uint32_t& index) { environmentTextureIndex_ = index; }
 
 	void SetThreshold(const float threshold) { dissolveParams_.threshold = threshold; }
-	void SetEdgeColor(const Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
+	void SetEdgeColor(const Dict::Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
 
 	// ゲッター
 	const std::string& GetPsoName() const { return psoName_; }
-	const PSOManager::BlendMode& GetBlendMode() const { return blendMode_; }
-	const PSOManager::FillMode& GetFillMode() const { return fillMode_; }
+	const Dict::PSOManager::BlendMode& GetBlendMode() const { return blendMode_; }
+	const Dict::PSOManager::FillMode& GetFillMode() const { return fillMode_; }
 
-	const Vector3& GetScale() const { return transform_.scale; }
-	const Vector3& GetRotate() const { return transform_.rotate; }
-	const Vector3& GetTranslate() const { return transform_.translate; }
+	const Dict::Vector3& GetScale() const { return transform_.scale; }
+	const Dict::Vector3& GetRotate() const { return transform_.rotate; }
+	const Dict::Vector3& GetTranslate() const { return transform_.translate; }
 
 	const float& GetThreshold() { return dissolveParams_.threshold; }
-	const Vector4& GetEdgeColor() { return dissolveParams_.edgeColor; }
+	const Dict::Vector4& GetEdgeColor() { return dissolveParams_.edgeColor; }
 
 
 private:
 
 	std::string psoName_ = "Environment";
-	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
-	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
+	Dict::PSOManager::BlendMode blendMode_ = Dict::PSOManager::BlendMode::Normal;
+	Dict::PSOManager::FillMode fillMode_ = Dict::PSOManager::FillMode::kSolid;
 
 	std::string computePsoName_ = "Skinning";
 
-	std::shared_ptr<const AnimatedModelAsset> animatedModelAsset_;
-	std::unique_ptr<AnimatedObject3d> animatedObject3d_;
+	std::shared_ptr<const Dict::AnimatedModelAsset> animatedModelAsset_;
+	std::unique_ptr<Dict::AnimatedObject3d> animatedObject3d_;
 
 	uint32_t environmentTextureIndex_ = 0;
 
-	DissolveParams dissolveParams_;
+	Dict::DissolveParams dissolveParams_;
 
 	//AnimationSet animationSet_;
 	//AnimationPlayer animationPlayer_;
@@ -78,6 +78,6 @@ private:
 	//std::vector<std::optional<MeshSkinBinding>> skinBindings_;
 	//std::vector<std::unique_ptr<MeshSkin>> meshSkins_;
 
-	EulerTransform transform_;
+	Dict::EulerTransform transform_;
 };
 

@@ -4,6 +4,9 @@
 #include <string>
 #include <memory>
 
+namespace Dict
+{
+
 class AbstractSceneFactory
 {
 public:
@@ -15,3 +18,4 @@ public:
 		 
 };
 
+} // namespace Dict

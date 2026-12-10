@@ -11,6 +11,9 @@
 
 #include <optional>
 
+namespace Dict
+{
+
 /// <summary>
 /// ポストエフェクトを一括管理するシングルトンマネージャー
 ///
@@ -207,4 +210,4 @@ private:
     bool isReady_ = false;
 };
 
-
+} // namespace Dict

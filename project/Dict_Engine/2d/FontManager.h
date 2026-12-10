@@ -9,6 +9,9 @@
 #include <vector>
 #include "freetype/FreeTypeManager.h"
 
+namespace Dict
+{
+
 struct FontKey
 {
     std::string path;
@@ -130,3 +133,4 @@ private:
     std::unordered_map<FontKey, std::unique_ptr<FontAtlas>, FontKeyHash> atlases_;
 };
 
+} // namespace Dict

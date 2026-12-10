@@ -18,7 +18,7 @@ InputMapping* InputMapping::GetInstance()
 	if (!instance_)
 	{
 		instance_ = std::make_unique<InputMapping>(
-			ConstructorKey{}, InputManager::GetInstance());
+			ConstructorKey{}, Dict::InputManager::GetInstance());
 	}
 	return instance_.get();
 }
@@ -29,7 +29,7 @@ void InputMapping::Finalize()
 }
 
 InputMapping::InputMapping(
-	ConstructorKey, InputManager* inputManager)
+	ConstructorKey, Dict::InputManager* inputManager)
 	: inputManager_(inputManager)
 {
 }
@@ -145,7 +145,7 @@ bool InputMapping::IsTriggered(InputAction action) const
 		});
 }
 
-Vector2 InputMapping::GetAxis(InputAction action) const
+Dict::Vector2 InputMapping::GetAxis(InputAction action) const
 {
 	const Axis2DBinding* binding = FindAxisBinding(action);
 	if (!binding)

@@ -1,6 +1,9 @@
 #include "StringUtility.h"
 #include <Windows.h>
 
+namespace Dict
+{
+
 namespace StringUtility
 {
 	std::wstring ConvertString(const std::string& str)
@@ -33,3 +36,5 @@ namespace StringUtility
 		return result;
 	}
 }
+
+} // namespace Dict

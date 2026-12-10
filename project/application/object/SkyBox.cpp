@@ -10,7 +10,7 @@
 void SkyBox::Initialize()
 {
 	// PSOの設定
-	PSOManager::PSOConfig config{};
+	Dict::PSOManager::PSOConfig config{};
 	config.vertexShaderPath = L"resources/shaders/SkyBox/SkyBox.VS.hlsl";
 	config.pixelShaderPath = L"resources/shaders/SkyBox/SkyBox.PS.hlsl";
 
@@ -19,7 +19,7 @@ void SkyBox::Initialize()
 		std::vector<D3D12_ROOT_PARAMETER> rootParameters;
 		std::vector<D3D12_STATIC_SAMPLER_DESC> staticSamplerDescs;
 		D3D12_STATIC_SAMPLER_DESC sampler{};
-		sampler = PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+		sampler = Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
 
 		staticSamplerDescs.push_back(sampler);
 		D3D12_DESCRIPTOR_RANGE descriptorRange[1]{};
@@ -73,7 +73,7 @@ void SkyBox::Initialize()
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 	config.inputLayoutGenerator = [](){
@@ -90,14 +90,14 @@ void SkyBox::Initialize()
 	config.depthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 	config.depthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
 
-	PSOManager::GetInstance()->RegisterPSOConfig(psoName_, config);
+	Dict::PSOManager::GetInstance()->RegisterPSOConfig(psoName_, config);
 
-	modelData_ = std::make_unique<ModelData>(CreateSkyBox());
-	material_ = std::make_unique<MaterialInstance>();
+	modelData_ = std::make_unique<Dict::ModelData>(CreateSkyBox());
+	material_ = std::make_unique<Dict::MaterialInstance>();
 	material_->Initialize();
 	material_->SetMaterialAsset(modelData_->materialAssets[0]);
 
-	TextureManager::GetInstance()->LoadTexture("kloofendal_48d_partly_cloudy_puresky_2k.dds");
+	Dict::TextureManager::GetInstance()->LoadTexture("kloofendal_48d_partly_cloudy_puresky_2k.dds");
 	material_->SetTexture("kloofendal_48d_partly_cloudy_puresky_2k.dds");
 	
 		
@@ -114,36 +114,36 @@ void SkyBox::Update()
 {
 	// 無限遠背景として、カメラが高高度へ移動しても常に立方体の中心に置く。
 	worldTransform_.SetTranslate(
-		CameraManager::GetInstance()->GetMainCamera()->GetTranslate());
+		Dict::CameraManager::GetInstance()->GetMainCamera()->GetTranslate());
 	worldTransform_.UpdateMatrix();
-	worldTransform_.TransferMatrix(CameraManager::GetInstance()->GetMainCamera()->GetViewProjectionMatrix());
+	worldTransform_.TransferMatrix(Dict::CameraManager::GetInstance()->GetMainCamera()->GetViewProjectionMatrix());
 }
 
 void SkyBox::Draw()
 {
-	auto psoSet = PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
+	auto psoSet = Dict::PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
 
 	// パイプラインステートとルートシグネチャをセット
-	DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
-	DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
 
 	// 形状を設定。PS0に設定しているものとはまた別。同じものを設定すると考えておけば良い
-	DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Dict::DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 
 	// wvp用のCBufferの場所を設定
 	worldTransform_.SetCBufferTransformationResource(1);
 	// VertexBufferViewを設定
-	DirectXBase::GetInstance()->GetCommandList()->IASetVertexBuffers(0, 1, &modelData_->meshes[0].vertexBufferView);	// VBVを設定
+	Dict::DirectXBase::GetInstance()->GetCommandList()->IASetVertexBuffers(0, 1, &modelData_->meshes[0].vertexBufferView);	// VBVを設定
 	// IndexBufferViewを設定
-	DirectXBase::GetInstance()->GetCommandList()->IASetIndexBuffer(&modelData_->meshes[0].indexBufferView);
+	Dict::DirectXBase::GetInstance()->GetCommandList()->IASetIndexBuffer(&modelData_->meshes[0].indexBufferView);
 	// マテリアルのCBufferの場所を設定
 	material_->Draw(0, 2);
 	// 距離フォグ用CBufferの場所を設定
-	DistanceFogManager::GetInstance()->SetCBufferResource(3);
+	Dict::DistanceFogManager::GetInstance()->SetCBufferResource(3);
 
 	// 描画
-	DirectXBase::GetInstance()->GetCommandList()->DrawIndexedInstanced(36, 1, 0, 0, 0);
+	Dict::DirectXBase::GetInstance()->GetCommandList()->DrawIndexedInstanced(36, 1, 0, 0, 0);
 
 }
 
@@ -160,8 +160,8 @@ uint32_t SkyBox::GetEnvironmentTextureIndex() const
 void SkyBox::CreateVertexResource()
 {
 	// VertexResourceを作成する。
-	modelData_->meshes[0].vertexResource = DirectXBase::GetInstance()->
-		CreateBufferResource(sizeof(VertexData) * modelData_->meshes[0].vertices.size());
+	modelData_->meshes[0].vertexResource = Dict::DirectXBase::GetInstance()->
+		CreateBufferResource(sizeof(Dict::VertexData) * modelData_->meshes[0].vertices.size());
 
 	assert(modelData_->meshes[0].vertexResource && "CreateBufferResource failed");
 
@@ -169,22 +169,22 @@ void SkyBox::CreateVertexResource()
 	// リソースの先頭のアドレスから使う
 	modelData_->meshes[0].vertexBufferView.BufferLocation = modelData_->meshes[0].vertexResource->GetGPUVirtualAddress();
 	// 使用するリソースのサイズは頂点のサイズ
-	modelData_->meshes[0].vertexBufferView.SizeInBytes = UINT(sizeof(VertexData) * modelData_->meshes[0].vertices.size());
+	modelData_->meshes[0].vertexBufferView.SizeInBytes = UINT(sizeof(Dict::VertexData) * modelData_->meshes[0].vertices.size());
 	// 1頂点当たりのサイズ
-	modelData_->meshes[0].vertexBufferView.StrideInBytes = sizeof(VertexData);
+	modelData_->meshes[0].vertexBufferView.StrideInBytes = sizeof(Dict::VertexData);
 
 	// VertexResourceにデータを書き込むためのアドレスを取得してVertexDataに割り当てる
 	modelData_->meshes[0].vertexResource->Map(0, nullptr, reinterpret_cast<void**>(&modelData_->meshes[0].vertexData));
 	// 頂点データをコピーする
 	std::memcpy(modelData_->meshes[0].vertexData, modelData_->meshes[0].vertices.data(), 
-		sizeof(VertexData) * modelData_->meshes[0].vertices.size());
+		sizeof(Dict::VertexData) * modelData_->meshes[0].vertices.size());
 }
 
 
 void SkyBox::CreateIndexResource()
 {
 	// IndexBufferResourceを作成する。uint32_t 36個分のサイズを用意する
-	modelData_->meshes[0].indexResource = DirectXBase::GetInstance()->CreateBufferResource(sizeof(uint32_t) * 36);
+	modelData_->meshes[0].indexResource = Dict::DirectXBase::GetInstance()->CreateBufferResource(sizeof(uint32_t) * 36);
 	// IndexBufferResourceにデータを書き込むためのアドレスを取得してindexDataに割り当てる
 	modelData_->meshes[0].indexResource->Map(0, nullptr, reinterpret_cast<void**>(&modelData_->meshes[0].indexData));
 
@@ -205,20 +205,20 @@ void SkyBox::CreateIndexResource()
 
 
 
-ModelData SkyBox::CreateSkyBox()
+Dict::ModelData SkyBox::CreateSkyBox()
 {
 	// 1. 中で必要となる変数の宣言
-	ModelData modelData; //メッシュデータ
+	Dict::ModelData modelData; //メッシュデータ
 
 
 
-	std::vector<VertexData> vertexData;
+	std::vector<Dict::VertexData> vertexData;
 	vertexData.resize(24);
 
 	
 
 	// CubeのVaretxを作っておく(xが横、yが縦、zが奥行)
-	std::vector<Vector4> cubeVertex =
+	std::vector<Dict::Vector4> cubeVertex =
 	{
 		//　正面から見て右側、XZ平面
 		{  1.0f,  1.0f,  1.0f, 1.0f }, // 0
@@ -297,19 +297,19 @@ ModelData SkyBox::CreateSkyBox()
 	indexData[30] = 20; indexData[31] = 21; indexData[32] = 22;
 	indexData[33] = 22; indexData[34] = 21; indexData[35] = 23;
 
-	MeshGeometry newMesh;
+	Dict::MeshGeometry newMesh;
 	newMesh.vertices = vertexData;
 	newMesh.indices = indexData;
 
 	modelData.meshes.push_back(newMesh);
 	
-	Material newMaterial;
-	newMaterial.color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
+	Dict::Material newMaterial;
+	newMaterial.color = Dict::Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
 	newMaterial.enableLighting = true;
 	newMaterial.shininess = 10.0f;
-	newMaterial.uvTransform = MakeIdentity4x4();
+	newMaterial.uvTransform = Dict::MakeIdentity4x4();
 
-	MaterialAsset newAsset;
+	Dict::MaterialAsset newAsset;
 	newAsset.name = "skyBox";
 	newAsset.material  = newMaterial;
 	newAsset.textureFilePath = "";

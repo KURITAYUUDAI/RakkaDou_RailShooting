@@ -3,6 +3,9 @@
 #include "Collider.h"
 #include <memory>
 
+namespace Dict
+{
+
 class CollisionManager
 {
 public:
@@ -44,3 +47,4 @@ private:
 	std::list<Collider*> colliders_;
 };
 
+} // namespace Dict

@@ -1,6 +1,9 @@
 #include "SceneTransition.h"
 #include <algorithm>
 
+namespace Dict
+{
+
 class ISceneTransitionState
 {
 public:
@@ -214,3 +217,5 @@ void SceneTransition::Finish()
 	onFinish_ = nullptr;
     track_.reset();
 }
+
+} // namespace Dict

@@ -8,13 +8,13 @@
 #include "Text.h"
 #include "application/command/input/InputMapping.h"
 
-class GamePlaySceneUI : public SceneUIBase
+class GamePlaySceneUI : public Dict::SceneUIBase
 {
 public:
     void Initialize() override;
     void Finalize() override;
     void Update(float deltaTime) override;
-    void DrawLayer(const UILayer& layer) override;
+    void DrawLayer(const Dict::UILayer& layer) override;
     void SyncSnapshot(const GameUIFrameSnapshot& snapshot);
 
     void SetIsVisible(bool visible) override
@@ -29,7 +29,7 @@ private:
     void SyncScreenBossHPGage();
     void SyncOverHeadEnemyHPGages();
     void SyncLockOnUI();
-    Vector2 ProjectWorldToScreen(const Vector3& worldPosition) const;
+    Dict::Vector2 ProjectWorldToScreen(const Dict::Vector3& worldPosition) const;
 
     const EnemyHPViewModel* FindScreenBossTarget() const;
 
@@ -37,17 +37,17 @@ private:
 
     float deltaTime_ = 0.0f;
 
-    std::unique_ptr<UIManager<GameUIViewModel>> uiManager_;
+    std::unique_ptr<Dict::UIManager<GameUIViewModel>> uiManager_;
     std::unique_ptr<GameUIController> gameUIController_;
 	InputMapping* inputMapping_ = InputMapping::GetInstance();
-    std::unique_ptr<Text> keyboardControlText_;
-    std::unique_ptr<Text> controllerControlText_;
+    std::unique_ptr<Dict::Text> keyboardControlText_;
+    std::unique_ptr<Dict::Text> controllerControlText_;
     bool isVisible_ = true;
 
-    UIID screenBossHPGageUIID_ = kInvalidUIID;
+    Dict::UIID screenBossHPGageUIID_ = Dict::kInvalidUIID;
     EnemyID screenBossEnemyID_ = 0;
 
-    std::unordered_map<EnemyID, UIID> overHeadHPGageUIIDs_;
-    UIID lockOnUIID_ = kInvalidUIID;
+    std::unordered_map<EnemyID, Dict::UIID> overHeadHPGageUIIDs_;
+    Dict::UIID lockOnUIID_ = Dict::kInvalidUIID;
 };
 

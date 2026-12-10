@@ -1,5 +1,8 @@
 #include "UavManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<UavManager> UavManager::instance_ = nullptr;
 
 const uint32_t UavManager::kMaxUAVCount = 512;
@@ -78,3 +81,5 @@ void UavManager::SetComputeRootDescriptorTable(UINT RootParameterIndex, uint32_t
 {
 	DirectXBase::GetInstance()->GetCommandList()->SetComputeRootDescriptorTable(RootParameterIndex, GetGPUDescriptorHandle(uavIndex));
 }
+
+} // namespace Dict

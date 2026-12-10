@@ -4,6 +4,9 @@
 #include "Model.h"
 #include "ModelUtility.h"
 
+namespace Dict
+{
+
 std::unique_ptr<PrimitiveManager> PrimitiveManager::instance_ = nullptr;
 
 PrimitiveManager* PrimitiveManager::GetInstance()
@@ -531,6 +534,4 @@ float PrimitiveManager::ApplyFlipV(float v, float scaleV, bool flipV)
 //	return std::clamp(alpha, 0.0f, 1.0f);
 //	};
 
-
-
-
+} // namespace Dict

@@ -4,6 +4,9 @@
 #include <array>
 #include <cassert>
 
+namespace Dict
+{
+
 namespace
 {
 	struct BlendSetting
@@ -805,3 +808,4 @@ void PSOManager::CreateComputePipeLineState(const std::string& name)
 	computePSODatas_[name] = std::move(psoData);
 }
 
+} // namespace Dict

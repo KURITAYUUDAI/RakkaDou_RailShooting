@@ -7,6 +7,9 @@
 #include <algorithm>
 #include <cmath>
 
+namespace Dict
+{
+
 namespace
 {
 	// Camera shake tuning
@@ -293,3 +296,4 @@ void CameraManager::CreateProjectionInverseResource()
 	projectionInverseData_->projectionInverse = MakeIdentity4x4();
 }
 
+} // namespace Dict

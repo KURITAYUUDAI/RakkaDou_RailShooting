@@ -20,8 +20,8 @@ public:
 	virtual void Finalize(Player* player) = 0;
 	virtual void FireShot(
 		Player* player,
-		const Vector3& bulletPosition,
-		const Vector3& bulletVelocity);
+		const Dict::Vector3& bulletPosition,
+		const Dict::Vector3& bulletVelocity);
 };
 
 class PlayerIdleState : public IPlayerState
@@ -65,7 +65,7 @@ private:
 	AttackPhase phase_ = AttackPhase::Windup;
 	float timer_ = 0.0f;
 	uint32_t comboIndex_ = 0;
-	Vector3 attackDirection_{ 0.0f, 0.0f, 1.0f };
+	Dict::Vector3 attackDirection_{ 0.0f, 0.0f, 1.0f };
 
 	static constexpr float kWindupDuration_ = 10.0f / 24.0f;
 	static constexpr float kAttackDuration_ = 1.0f / 24.0f;
@@ -78,7 +78,7 @@ private:
 	static constexpr float kFollowUpDuration_ = 0.24f;
 	static constexpr float kFollowUpAttackDuration_ = 0.08f;
 	static constexpr float kComboInputDuration_ = 0.60f;
-	static constexpr Vector3 kRestPosition_ = { 0.8f, 0.0f, 0.5f };
+	static constexpr Dict::Vector3 kRestPosition_ = { 0.8f, 0.0f, 0.5f };
 };
 
 class PlayerCounterMeleeState : public IPlayerState
@@ -90,10 +90,10 @@ public:
 	void Finalize(Player* player) override;
 
 private:
-	Vector3 GetTargetLocalPosition(Player* player) const;
+	Dict::Vector3 GetTargetLocalPosition(Player* player) const;
 
 	float timer_ = 0.0f;
-	Vector3 startPosition_{};
+	Dict::Vector3 startPosition_{};
 	bool isApproachFinished_ = false;
 
 	static constexpr float kApproachDuration_ = 0.22f;
@@ -123,7 +123,7 @@ class PlayerAvoidState : public IPlayerState
 {
 public:
 
-	PlayerAvoidState(const Vector2& direction) : inputDirection_(direction) {}
+	PlayerAvoidState(const Dict::Vector2& direction) : inputDirection_(direction) {}
 	
 	void Initialize(Player* player) override;
 	void Update(Player* player, const float& deltaTime) override;
@@ -134,8 +134,8 @@ private:
 	float timer_ = 0.0f;
 	float justDuration_ = 0.3f;
 
-	Vector3 avoidDirection_ = { 0.0f, 0.0f, 0.0f };
-	Vector2 inputDirection_ = { 0.0f, 0.0f };
+	Dict::Vector3 avoidDirection_ = { 0.0f, 0.0f, 0.0f };
+	Dict::Vector2 inputDirection_ = { 0.0f, 0.0f };
 	float avoidSpeed_ = 25.0f; // 回避の速度
 
 };
@@ -144,7 +144,7 @@ class PlayerJustAvoidState : public IPlayerState
 {
 public:
 	PlayerJustAvoidState(
-		const Vector3& direction, JustAvoidDarken* justAvoidDarken) 
+		const Dict::Vector3& direction, JustAvoidDarken* justAvoidDarken) 
 		: avoidDirection_(direction), justAvoidDarken_(justAvoidDarken) {}
 
 	void Initialize(Player* player) override;
@@ -153,15 +153,15 @@ public:
 	void Finalize(Player* player) override;
 	void FireShot(
 		Player* player,
-		const Vector3& bulletPosition,
-		const Vector3& bulletVelocity) override;
+		const Dict::Vector3& bulletPosition,
+		const Dict::Vector3& bulletVelocity) override;
 
 private:
 	float timer_ = 0.0f;
 	float duration_ = 0.5f;
 	float waitDuration_ = 1.0f;
 
-	Vector3 avoidDirection_ = { 0.0f, 0.0f, 0.0f };
+	Dict::Vector3 avoidDirection_ = { 0.0f, 0.0f, 0.0f };
 	float avoidSpeed_ = 15.0f; // 回避の速度
 
 	bool isCounter_ = false;

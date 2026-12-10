@@ -38,7 +38,7 @@ namespace
 		kBossDefeatedFlashHoldDuration + kBossDefeatedFlashFadeDuration;
 	constexpr int32_t kBossDefeatedFlashPriority = 1000;
 
-	Vector3 CalculateGameplayCameraForwardOffset(const Vector3& playerLocalPosition)
+	Dict::Vector3 CalculateGameplayCameraForwardOffset(const Dict::Vector3& playerLocalPosition)
 	{
 		return {
 			-playerLocalPosition.x,
@@ -61,7 +61,7 @@ void GamePlayScene::Initialize()
 	inputMapping_->SetContext(InputContext::Gameplay);
 	const StageEntryConfig defaultEntryConfig{};
 
-	camera_ = std::make_unique<Camera>();
+	camera_ = std::make_unique<Dict::Camera>();
 	camera_->Initialize();
 
 	// Textureを読んで転送する
@@ -134,14 +134,14 @@ void GamePlayScene::Initialize()
 	lightManager_->SetSpotLightCosAngle(0, std::cosf(pi / 3.0f));
 	lightManager_->SetSpotLightCosFalloff(0, std::cosf(pi / 4.0f));*/
 
-	auto* distanceFog = DistanceFogManager::GetInstance();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	distanceFog->SetStartDistance(20.0f);
 	distanceFog->SetEndDistance(500.0f);
 	distanceFog->SetColor({ 0.005f, 0.008f, 0.015f, 1.0f });
 	distanceFog->SetEnabled(true);
 
-	sprites_.push_back(SpriteUtility::Create(
-		"monsterBall.png", Vector2{ 100.0f, 100.0f }));
+	sprites_.push_back(Dict::SpriteUtility::Create(
+		"monsterBall.png", Dict::Vector2{ 100.0f, 100.0f }));
 
 	modelManager_->LoadModel("", "plane.obj");
 	modelManager_->LoadModel("", "axis.obj");
@@ -149,7 +149,7 @@ void GamePlayScene::Initialize()
 	modelManager_->LoadModel("", "multiMaterial.obj");
 	for (size_t i = 0; i < 1; i++)
 	{
-		std::unique_ptr<Object3d> newObject3d = std::make_unique<Object3d>();
+		std::unique_ptr<Dict::Object3d> newObject3d = std::make_unique<Dict::Object3d>();
 		newObject3d->Initialize();
 		newObject3d->SetModel("plane.obj");
 		object3ds_.push_back(std::move(newObject3d));
@@ -164,8 +164,8 @@ void GamePlayScene::Initialize()
 	particleManager_->SetModel("slash", "plane.obj");
 	particleManager_->SetIsMoveAccelerationField("slash", false);
 
-	PrimitiveManager::GetInstance()->Initialize();
-	PrimitiveManager::RingConfig ringConfig;
+	Dict::PrimitiveManager::GetInstance()->Initialize();
+	Dict::PrimitiveManager::RingConfig ringConfig;
 	ringConfig.segments = 32;
 	ringConfig.innerRadius = 0.0f;
 	ringConfig.outerRadius = 1.5f;
@@ -173,8 +173,8 @@ void GamePlayScene::Initialize()
 	ringConfig.outerColor = {0.0f, 0.5f, 0.0f, 1.0f};
 	ringConfig.uvScaleU = 2.0f;
 	ringConfig.uvScaleV = 0.1f;
-	ringConfig.startAngle = 1.0f / 5.0f * pi;
-	ringConfig.endAngle = 9.0f / 5.0f * pi;
+	ringConfig.startAngle = 1.0f / 5.0f * Dict::pi;
+	ringConfig.endAngle = 9.0f / 5.0f * Dict::pi;
 	ringConfig.radiusPoints = 
 	{
 		{ 0.0f, 0.5f, 0.5f },   // 開始：inner=0.2, outer=1.0
@@ -183,14 +183,14 @@ void GamePlayScene::Initialize()
 	};
 	ringConfig.alphaFade.startFadeRange = 0.15f;
 	ringConfig.alphaFade.endFadeRange = 0.15f;
-	PrimitiveManager::GetInstance()->CreateRing("ring_primitive", ringConfig);
+	Dict::PrimitiveManager::GetInstance()->CreateRing("ring_primitive", ringConfig);
 	
 	particleManager_->CreateParticleGroup("ring", "gradationLine.png");
 	particleManager_->SetModel("ring", "ring_primitive");
 	particleManager_->SetIsMoveAccelerationField("ring", false);
 	particleManager_->SetIsBillboard("ring", false);
 
-	PrimitiveManager::CylinderConfig cylinderConfig;
+	Dict::PrimitiveManager::CylinderConfig cylinderConfig;
 	cylinderConfig.segments = 32;
 	cylinderConfig.stacks = 32;
 	cylinderConfig.height = 3.0f;
@@ -210,16 +210,16 @@ void GamePlayScene::Initialize()
 	cylinderConfig.uvScaleU = 2.0f;
 	cylinderConfig.uvScaleV = 1.0f;
 	cylinderConfig.startAngle = 0.0f;
-	cylinderConfig.endAngle = 2.0f * pi;
+	cylinderConfig.endAngle = 2.0f * Dict::pi;
 	cylinderConfig.alphaFade.startFadeRange = 0.15f;
 	cylinderConfig.alphaFade.endFadeRange = 0.15f;
-	PrimitiveManager::GetInstance()->CreateCylinder("cylinder_primitive", cylinderConfig);
+	Dict::PrimitiveManager::GetInstance()->CreateCylinder("cylinder_primitive", cylinderConfig);
 	particleManager_->CreateParticleGroup("cylinder", "uvChecker.png");
 	particleManager_->SetModel("cylinder", "cylinder_primitive");
 	particleManager_->SetIsMoveAccelerationField("cylinder", false);
 	particleManager_->SetIsBillboard("cylinder", false);
 
-	AABB  aabb;
+	Dict::AABB  aabb;
 	aabb.max = { 1.0f, 1.0f, 1.0f };
 	aabb.min = { -1.0f, -1.0f, -1.0f };
 	particleManager_->CreateAccelerationField({ 5.0f, 0.0f, 0.0f }, aabb);
@@ -262,15 +262,15 @@ void GamePlayScene::Initialize()
 
 	BulletManager::GetInstance()->Initialize();
 
-	slashEmitter_ = std::make_unique<ParticleEmitter>();
+	slashEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	slashEmitter_->Initialize("slash", 
 		{ {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} }, 3, 0.2f);
 
-	ringEmitter_ = std::make_unique<ParticleEmitter>();
+	ringEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	ringEmitter_->Initialize("ring", 
 		{ {1.0f, 2.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} }, 1, 0.2f);
 
-	cylinderEmitter_ = std::make_unique<ParticleEmitter>();
+	cylinderEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	cylinderEmitter_->Initialize("cylinder",
 		{ {1.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} }, 1, 0.2f);
 
@@ -284,10 +284,10 @@ void GamePlayScene::Initialize()
 	soundManager_->SoundLoadFile("", "Alarm01.wav");
 	soundManager_->SoundLoadFile("", "test.mp3");
 
-	FreeTypeManager::GetInstance()->Initialize();
-	TextManager::GetInstance()->Initialize();
+	Dict::FreeTypeManager::GetInstance()->Initialize();
+	Dict::TextManager::GetInstance()->Initialize();
 
-	eventBus_ = std::make_unique<EventBus>();
+	eventBus_ = std::make_unique<Dict::EventBus>();
 	eventSubscriber_.Initialize(eventBus_.get());
 	eventSubscriber_.Subscribe<BossDefeatedSequenceStartedEvent>(
 		[this](const BossDefeatedSequenceStartedEvent& event)
@@ -299,11 +299,11 @@ void GamePlayScene::Initialize()
 			}
 
 			auto* controller = SceneManager::GetInstance()->GetPostEffectController();
-			const PostEffectHandle handle = controller->Emit<Darken>(
-				BuiltinCanvas::Final,
+			const Dict::PostEffectHandle handle = controller->Emit<Dict::Darken>(
+				Dict::BuiltinCanvas::Final,
 				"Darken",
 				kBossDefeatedFlashDuration,
-				[](Darken& flash, float, float elapsedTime)
+				[](Dict::Darken& flash, float, float elapsedTime)
 				{
 					float intensity = kBossDefeatedFlashIntensity;
 					if (elapsedTime > kBossDefeatedFlashHoldDuration)
@@ -321,9 +321,9 @@ void GamePlayScene::Initialize()
 
 			// EventBusのDispatchはPostEffectController::Updateより後なので、
 			// 発行された最初の描画フレームから白0.7を適用する。
-			controller->Edit<Darken>(
+			controller->Edit<Dict::Darken>(
 				handle,
-				[](Darken& flash)
+				[](Dict::Darken& flash)
 				{
 					flash.SetDarkColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 					flash.SetIntensity(kBossDefeatedFlashIntensity);
@@ -367,7 +367,7 @@ void GamePlayScene::Initialize()
 	isPaused_ = false;
 
 
-	stageTitleText_ = std::make_unique<Text>();
+	stageTitleText_ = std::make_unique<Dict::Text>();
 	stageTitleText_->Initialize(
 		"fonts/x8y12pxTheStrongGamer.ttf", 64, U"STAGE 1");
 	stageTitleText_->SetPosition({ 491.0f, 240.0f });
@@ -444,7 +444,7 @@ void GamePlayScene::FinishActiveSequence(SequenceCompletionAction action)
 		return;
 	}
 
-	if (SceneManager::GetInstance()->GetSceneTransition().GetState() == SceneTransition::SceneTransitionState::Idle)
+	if (SceneManager::GetInstance()->GetSceneTransition().GetState() == Dict::SceneTransition::SceneTransitionState::Idle)
 	{
 		SceneManager::GetInstance()->SetSceneRequest("TITLE");
 	}
@@ -523,7 +523,7 @@ void GamePlayScene::Finalize()
 	eventSubscriber_.Finalize();
 
 	SceneManager::GetInstance()->GetPostEffectController()->Cancel(bloomHandle_);
-	DistanceFogManager::GetInstance()->SetEnabled(false);
+	Dict::DistanceFogManager::GetInstance()->SetEnabled(false);
 
 	if (pauseMenu_)
 	{
@@ -540,9 +540,9 @@ void GamePlayScene::Finalize()
 		stageTitleText_->Finalize();
 		stageTitleText_.reset();
 	}
-	FontManager::GetInstance()->Finalize();
-	TextManager::GetInstance()->Finalize();
-	FreeTypeManager::GetInstance()->Finalize();
+	Dict::FontManager::GetInstance()->Finalize();
+	Dict::TextManager::GetInstance()->Finalize();
+	Dict::FreeTypeManager::GetInstance()->Finalize();
 
 	player_->SetEnemyQueryProvider(nullptr);
 	enemyStageDirector_.reset();
@@ -581,7 +581,7 @@ void GamePlayScene::Update(const float& deltaTime)
 
 	const bool isTransitionIdle =
 		SceneManager::GetInstance()->GetSceneTransition().GetState() ==
-		SceneTransition::SceneTransitionState::Idle;
+		Dict::SceneTransition::SceneTransitionState::Idle;
 
 	if (isTransitionIdle && inputManager_->TriggerKey(DIK_F1))
 	{
@@ -625,7 +625,7 @@ void GamePlayScene::Update(const float& deltaTime)
 		policy = GetCurrentPolicy();
 	}
 
-	WorldTransform::AdvanceFrame();
+	Dict::WorldTransform::AdvanceFrame();
 	if (policy.stageProgression == StageProgression::Frozen)
 	{
 		lightManager_->Update();
@@ -686,19 +686,19 @@ void GamePlayScene::Update(const float& deltaTime)
 
 	for (auto it = sprites_.begin(); it != sprites_.end(); ++it)
 	{
-		Sprite* sprite = it->get();
+		Dict::Sprite* sprite = it->get();
 		sprite->Update();
 	}
 
 	for (auto it = object3ds_.begin(); it != object3ds_.end(); ++it)
 	{
-		Object3d* object3d = it->get();
+		Dict::Object3d* object3d = it->get();
 		object3d->Update();
 	}
 
 	for (auto it = emitters_.begin(); it != emitters_.end(); ++it)
 	{
-		ParticleEmitter* emitter = it->get();
+		Dict::ParticleEmitter* emitter = it->get();
 		//emitter->Update(deltaTime);
 	}
 
@@ -865,7 +865,7 @@ void GamePlayScene::UpdateGameplayDebugUI()
 
 	ImGui::Begin("Setting");
 	ImGui::SetWindowSize("Sprite Setting", { 500.0f, 100.0f });
-	Vector2 spritePos = sprites_[0]->GetPosition();
+	Dict::Vector2 spritePos = sprites_[0]->GetPosition();
 	if (ImGui::DragFloat2("pos", &spritePos.x, 1.0f, 0.0f, 0.0f, "%05.1f"))
 	{
 		sprites_[0]->SetPosition(spritePos);
@@ -881,11 +881,11 @@ void GamePlayScene::UpdateGameplayDebugUI()
 	ImGui::End();
 
 	ImGui::Begin("DistanceFogSetting");
-	auto* distanceFog = DistanceFogManager::GetInstance();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	bool fogEnabled = distanceFog->IsEnabled();
 	float fogStart = distanceFog->GetStartDistance();
 	float fogEnd = distanceFog->GetEndDistance();
-	Vector4 fogColor = distanceFog->GetColor();
+	Dict::Vector4 fogColor = distanceFog->GetColor();
 	if (ImGui::Checkbox("EnableDistanceFog", &fogEnabled))
 	{
 		distanceFog->SetEnabled(fogEnabled);
@@ -910,7 +910,7 @@ void GamePlayScene::UpdateGameplayDebugUI()
 	{
 		object3ds_[0]->SetEnableLighting(enableLighting);
 	}
-	Vector3 cameraPos = cameraManager_->GetCameraWorldPosition();
+	Dict::Vector3 cameraPos = cameraManager_->GetCameraWorldPosition();
 	ImGui::InputFloat3(
 		"CameraData", &cameraPos.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
 	ImGui::End();
@@ -934,15 +934,15 @@ void GamePlayScene::FinishFadeIn()
 	}
 }
 
-void GamePlayScene::Draw(CanvasId canvasId)
+void GamePlayScene::Draw(Dict::CanvasId canvasId)
 {
 	const SequencePolicy policy = GetCurrentPolicy();
 
-	if (canvasId == BuiltinCanvas::UI)
+	if (canvasId == Dict::BuiltinCanvas::UI)
 	{
 		if (policy.hud == HudVisibility::Visible)
 		{
-			sceneUI_->DrawLayer(UILayer::Screen);
+			sceneUI_->DrawLayer(Dict::UILayer::Screen);
 		}
 		if (activeSequence_)
 		{
@@ -1019,8 +1019,8 @@ void GamePlayScene::Draw(CanvasId canvasId)
 
 	if (policy.hud == HudVisibility::Visible)
 	{
-		sceneUI_->DrawLayer(UILayer::World);
-		sceneUI_->DrawLayer(UILayer::Overlay);
+		sceneUI_->DrawLayer(Dict::UILayer::World);
+		sceneUI_->DrawLayer(Dict::UILayer::Overlay);
 	}
 	if (!activeSequence_)
 	{

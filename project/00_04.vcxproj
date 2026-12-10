@@ -171,7 +171,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="application\command\GameSceneCommand.cpp" />
     <ClCompile Include="application\object\bullet\BulletManager.cpp" />
     <ClCompile Include="application\object\bullet\Bullet.cpp" />
-    <ClCompile Include="application\tool\postEffect\Darken.cpp" />
+    <ClCompile Include="Dict_Engine\tool\postEffect\Darken.cpp" />
     <ClCompile Include="application\tool\postEffect\Vignette.cpp" />
     <ClCompile Include="application\tool\postEffect\HSVAdjust.cpp" />
     <ClCompile Include="Dict_Engine\3d\Animation\AnimationMemo.cpp" />
@@ -226,7 +226,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="application\object\enemy\EnemyStageConfig.cpp" />
 	<ClCompile Include="application\object\enemy\EnemyStageDirector.cpp" />
     <ClCompile Include="application\ui\LockOnUI.cpp" />
-    <ClCompile Include="application\tool\postEffect\Dissolve.cpp" />
+    <ClCompile Include="Dict_Engine\tool\postEffect\Dissolve.cpp" />
     <ClCompile Include="Dict_Engine\tool\effect\DissolveManager.cpp" />
     <ClCompile Include="Dict_Engine\scene\DissolveTransition.cpp" />
     <ClCompile Include="Dict_Engine\scene\DarkenTransition.cpp" />
@@ -554,7 +554,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="application\object\enemy\EnemyUtility.h" />
     <ClInclude Include="application\object\player\PlayerEvent.h" />
     <ClInclude Include="application\ui\GamePlayUIUtility.h" />
-    <ClInclude Include="application\tool\postEffect\Darken.h" />
+    <ClInclude Include="Dict_Engine\tool\postEffect\Darken.h" />
     <ClInclude Include="application\tool\postEffect\Vignette.h" />
     <ClInclude Include="application\tool\postEffect\HSVAdjust.h" />
     <ClInclude Include="Dict_Engine\3d\Animation\AnimationMemo.h" />
@@ -654,7 +654,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
 	<ClInclude Include="application\object\enemy\EnemyStageDirector.h" />
     <ClInclude Include="application\ui\LockOnUI.h" />
     <ClInclude Include="application\tool\postEffect\RadialBlur.h" />
-    <ClInclude Include="application\tool\postEffect\Dissolve.h" />
+    <ClInclude Include="Dict_Engine\tool\postEffect\Dissolve.h" />
     <ClInclude Include="Dict_Engine\tool\effect\DissolveManager.h" />
     <ClInclude Include="application\tool\postEffect\Random.h" />
     <ClInclude Include="Dict_Engine\tool\time\DeltaTimeManager.h" />

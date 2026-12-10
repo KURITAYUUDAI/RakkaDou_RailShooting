@@ -1,6 +1,9 @@
 #pragma once
 #include "PostEffect.h"
-#include "../tool/effect/DissolveUtility.h"
+#include "../effect/DissolveUtility.h"
+
+namespace Dict
+{
 
 class Dissolve : public PostEffect
 {
@@ -41,3 +44,4 @@ private:
 	const std::string kPsoName_ = "Dissolve";
 };
 
+} // namespace Dict

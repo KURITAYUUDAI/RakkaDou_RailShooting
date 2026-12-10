@@ -47,7 +47,7 @@ struct EnemyHPViewModel
 
     HPViewModel hitPoint;
 
-    Vector3 worldPosition{};
+    Dict::Vector3 worldPosition{};
     bool isVisible = true;
 
     EnemyHPGageDisplayType displayType = EnemyHPGageDisplayType::None;
@@ -59,7 +59,7 @@ struct EnemyUIFrameSnapshot
 {
     EnemyID enemyID = 0;
     HPFrameSnapshot hitPoint;
-    Vector3 worldPosition{};
+    Dict::Vector3 worldPosition{};
     bool isVisible = false;
     EnemyHPGageDisplayType displayType = EnemyHPGageDisplayType::None;
     int screenBossPriority = 0;
@@ -71,7 +71,7 @@ struct GameUIFrameSnapshot
     std::vector<EnemyUIFrameSnapshot> enemies;
     bool isLockOn = false;
     EnemyID targetEnemyID = 0;
-    Vector3 targetEnemyWorldPosition{};
+    Dict::Vector3 targetEnemyWorldPosition{};
 };
 
 struct GameUIViewModel
@@ -80,7 +80,7 @@ struct GameUIViewModel
 
     std::vector<EnemyHPViewModel> enemyHitPoints;
 
-    Vector3 targetEnemyWorldPosition;
+    Dict::Vector3 targetEnemyWorldPosition;
 	EnemyID targetEnemyID = 0;
     bool isLockOn = false;
 

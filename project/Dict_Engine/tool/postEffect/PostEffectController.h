@@ -13,6 +13,9 @@
 #include "CanvasManager.h"
 #include "Logger.h"
 
+namespace Dict
+{
+
 struct PostEffectHandle
 {
     uint32_t value = 0;
@@ -245,3 +248,5 @@ EffectType* PostEffectController::Get(PostEffectHandle handle)
 
     return dynamic_cast<EffectType*>(active->effect);
 }
+
+} // namespace Dict

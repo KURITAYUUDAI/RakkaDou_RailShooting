@@ -2,6 +2,9 @@
 #include <random>
 #include <memory>
 
+namespace Dict
+{
+
 class SeedManager
 {
 public:
@@ -51,3 +54,4 @@ private:
 
 };
 
+} // namespace Dict

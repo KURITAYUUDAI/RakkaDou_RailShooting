@@ -2,6 +2,9 @@
 #include "myMath.h"
 #include "WorldTransform.h"
 
+namespace Dict
+{
+
 class Camera;
 
 class ICameraController
@@ -29,3 +32,4 @@ protected:
 
 };
 
+} // namespace Dict

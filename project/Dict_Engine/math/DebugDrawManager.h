@@ -5,6 +5,9 @@
 #include <vector>
 #include <memory>
 
+namespace Dict
+{
+
 class DebugDrawManager
 {
 public:
@@ -98,3 +101,4 @@ private:
 	bool collisionDebugDrawEnabled_ = true;
 };
 
+} // namespace Dict

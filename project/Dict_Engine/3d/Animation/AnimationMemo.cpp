@@ -14,6 +14,9 @@
 
 
 
+namespace Dict::Legacy
+{
+
 SkinCluster CreateSkinCluster(const SkeletonAsset& skeletonAsset,
 	const MeshGeometry& mesh, const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>& descriptorHeap)
 {
@@ -101,3 +104,5 @@ void UpdateSkinCluster(SkinCluster& skinCluster, const SkeletonPose& skeletonPos
 			Transpose(Inverse(skinCluster.mappedPalette[jointIndex].skeletonSpaceMatrix));
 	}
 }
+
+} // namespace Dict::Legacy

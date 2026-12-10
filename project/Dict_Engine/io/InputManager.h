@@ -16,6 +16,9 @@
 
 #include <memory>
 
+namespace Dict
+{
+
 class InputManager
 {
 public:
@@ -103,5 +106,4 @@ private:
 
 };
 
-
-
+} // namespace Dict

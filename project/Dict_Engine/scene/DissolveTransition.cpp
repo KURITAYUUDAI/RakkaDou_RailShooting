@@ -1,5 +1,8 @@
 #include "DissolveTransition.h"
 
+namespace Dict
+{
+
 void DissolveTransition::Begin(TransitionPhase phase)
 {
     //if (handle_ == kInvalidPostEffectHandle)
@@ -110,3 +113,5 @@ void DissolveTransition::Cancel()
         handle_ = kInvalidPostEffectHandle;
     }
 }
+
+} // namespace Dict

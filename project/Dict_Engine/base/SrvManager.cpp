@@ -1,5 +1,8 @@
 #include "SrvManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<SrvManager> SrvManager::instance_ = nullptr;
 
 const uint32_t SrvManager::kMaxSRVCount = 512;
@@ -161,3 +164,5 @@ void SrvManager::SetComputeRootDescriptorTable(UINT rootParameterIndex, uint32_t
 
 	DirectXBase::GetInstance()->GetCommandList()->SetComputeRootDescriptorTable(rootParameterIndex, GetGPUDescriptorHandle(uavIndex));
 }
+
+} // namespace Dict

@@ -30,8 +30,6 @@
 #include <dxcapi.h>
 #pragma comment(lib, "dxcompiler.lib")
 #include <DirectXMath.h>
-using namespace DirectX;
-
 #include "myMath.h"
 
 #include <fstream>
@@ -75,9 +73,6 @@ using namespace DirectX;
 #include "ImGuiManager.h"
 #include "SoundManager.h"
 
-#include "SceneManager.h"
-#include "SceneFactory.h"
-
 #include "PSOManager.h"
 #include "OffscreenRender.h"
 
@@ -88,12 +83,15 @@ using namespace DirectX;
 #include "ChronoManager.h"
 #include "time/DeltaTimeManager.h"
 
+namespace Dict
+{
+
 // ゲーム全体
-class Dict_Framework
+class Framework
 {
 public:
 
-	virtual ~Dict_Framework() = default;
+	virtual ~Framework() = default;
 
 	// 初期化
 	virtual void Initialize();
@@ -175,8 +173,6 @@ protected:
 	InputManager* inputManager_ = InputManager::GetInstance();
 
 	// シーンマネージャー
-	SceneManager* sceneManager_ = SceneManager::GetInstance();
-
 	// ディゾルブマネージャー
 	DissolveManager* dissolveManager_ = DissolveManager::GetInstance();
 
@@ -194,3 +190,4 @@ private:
 
 };
 
+} // namespace Dict

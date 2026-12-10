@@ -2,6 +2,9 @@
 #include "myMath.h"
 #include "DebugDrawManager.h"
 
+namespace Dict
+{
+
 struct SplineSample
 {
     float distance; // 始点からの累積距離
@@ -13,3 +16,5 @@ Vector3 CatmullRom(const Vector3& p0, const Vector3& p1, const Vector3& p2, cons
 Vector3 GetSplinePosition(const std::vector<Vector3>& controlPoints, float globalT);
 
 Vector3 GetLoopSplinePosition(const std::vector<Vector3>& controlPoints, float globalT);
+
+} // namespace Dict

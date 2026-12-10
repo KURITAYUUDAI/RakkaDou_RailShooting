@@ -6,6 +6,9 @@
 
 #include <cassert>
 
+namespace Dict
+{
+
 void RenderCanvas::Initialize(
 	uint32_t width,
 	uint32_t height,
@@ -130,3 +133,5 @@ void RenderCanvas::CreateRenderTexture(
 		resource.Get(), &srvDesc,
 		srvManager->GetCPUDescriptorHandle(srvIndex));
 }
+
+} // namespace Dict

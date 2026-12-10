@@ -9,6 +9,9 @@
 #include <string>
 #include <vector>
 
+namespace Dict
+{
+
 /// <summary>
 /// 1つの描画面へ適用するPostEffectの並びと中間バッファを所有する。
 /// 出力先をSwapChainへ固定しないため、RenderCanvasごとに独立して保持できる。
@@ -104,3 +107,5 @@ private:
 	static constexpr const char* kPassthroughPsoName_ =
 		"PostEffectPassthrough";
 };
+
+} // namespace Dict

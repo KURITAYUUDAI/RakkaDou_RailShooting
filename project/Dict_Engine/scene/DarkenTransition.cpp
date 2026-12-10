@@ -2,6 +2,9 @@
 
 #include <algorithm>
 
+namespace Dict
+{
+
 void DarkenTransition::Begin(TransitionPhase phase)
 {
 	if (!controller_)
@@ -95,3 +98,5 @@ void DarkenTransition::Cancel()
 		handle_ = kInvalidPostEffectHandle;
 	}
 }
+
+} // namespace Dict

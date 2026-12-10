@@ -2,6 +2,9 @@
 #include <string>
 #include <filesystem>
 
+namespace Dict
+{
+
 class ResourcePath
 {
 public:
@@ -11,3 +14,5 @@ public:
 
     static std::string MakeString(const std::string& relativePath);
 };
+
+} // namespace Dict

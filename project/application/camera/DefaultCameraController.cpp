@@ -5,7 +5,7 @@
 namespace
 {
 	// Initial camera transform
-	const Vector3 kDefaultCameraPosition = { 0.0f, 0.0f, -15.0f };
+	const Dict::Vector3 kDefaultCameraPosition = { 0.0f, 0.0f, -15.0f };
 }
 
 void DefaultCameraController::Initialize()
@@ -17,7 +17,7 @@ void DefaultCameraController::Initialize()
 	worldTransform_.SetTranslate(kDefaultCameraPosition);
 }
 
-void DefaultCameraController::Update(Camera* mainCamera, const float& deltaTime)
+void DefaultCameraController::Update(Dict::Camera* mainCamera, const float& deltaTime)
 {
 	if (!mainCamera) return;
 
@@ -32,7 +32,7 @@ void DefaultCameraController::Finalize()
 
 }
 
-void DefaultCameraController::DrawDebugUI(const Camera* mainCamera, bool& isDebugCamera)
+void DefaultCameraController::DrawDebugUI(const Dict::Camera* mainCamera, bool& isDebugCamera)
 {
 	worldTransform_.TransferMatrix(mainCamera->GetViewProjectionMatrix());
 

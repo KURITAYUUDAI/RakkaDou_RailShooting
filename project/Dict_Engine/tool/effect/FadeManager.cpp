@@ -1,6 +1,9 @@
 #define NOMINMAX
 #include "FadeManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<FadeManager> FadeManager::instance_ = nullptr;
 
 FadeManager* FadeManager::GetInstance()
@@ -131,3 +134,5 @@ bool FadeManager::IsFinished(FadeType fadeType)
 
 	return true;
 }
+
+} // namespace Dict

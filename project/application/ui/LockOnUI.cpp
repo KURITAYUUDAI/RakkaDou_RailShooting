@@ -3,19 +3,19 @@
 namespace
 {
 	// Lock-on marker layout
-	const Vector2 kLockOnMarkerSize = { 200.0f, 200.0f };
-	const Vector2 kLockOnMarkerAnchor = { 0.5f, 0.5f };
-	const Vector4 kLockOnMarkerColor = { 1.0f, 1.0f, 0.0f, 1.0f };
+	const Dict::Vector2 kLockOnMarkerSize = { 200.0f, 200.0f };
+	const Dict::Vector2 kLockOnMarkerAnchor = { 0.5f, 0.5f };
+	const Dict::Vector4 kLockOnMarkerColor = { 1.0f, 1.0f, 0.0f, 1.0f };
 }
 
 void LockOnUI::Initialize()
 {
-	lockOnSprite_ = std::make_unique<Sprite>();
+	lockOnSprite_ = std::make_unique<Dict::Sprite>();
 	lockOnSprite_->Initialize("lockOn.png");
     lockOnSprite_->SetSize(kLockOnMarkerSize);
     lockOnSprite_->SetColor(kLockOnMarkerColor);
     lockOnSprite_->SetAnchorPoint(kLockOnMarkerAnchor);
-    lockOnSprite_->SetBlendMode(PSOManager::BlendMode::Add);
+    lockOnSprite_->SetBlendMode(Dict::PSOManager::BlendMode::Add);
     lockOnSprite_->Update();
 }
 
@@ -37,7 +37,7 @@ void LockOnUI::Update(const GameUIViewModel & viewModel, const float& deltaTime)
     isVisible_ = true;
 
     // 座標の更新
-    Vector2 position = positionGetter_(viewModel);
+    Dict::Vector2 position = positionGetter_(viewModel);
     lockOnSprite_->SetPosition(position);
 
     lockOnSprite_->Update();

@@ -3,6 +3,9 @@
 #include "UIUtility.h"
 #include "UIManager.h"
 
+namespace Dict
+{
+
 class SceneUIBase
 {
 public:
@@ -13,3 +16,5 @@ public:
 	virtual void DrawLayer(const UILayer& layer) = 0;
 	virtual void SetIsVisible(bool visible) = 0;
 };
+
+} // namespace Dict

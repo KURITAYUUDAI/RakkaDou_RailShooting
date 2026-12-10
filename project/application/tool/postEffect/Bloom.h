@@ -1,14 +1,14 @@
 #pragma once
 #include "PostEffect.h"
 
-class Bloom : public PostEffect
+class Bloom : public Dict::PostEffect
 {
 public:
     struct BlurParams
     {
         float sigma = 5.0f;
         int kernelRadius = 16;
-        Vector2 texelSize;
+        Dict::Vector2 texelSize;
     };
 
 public:

@@ -2,6 +2,9 @@
 #include "AnimationUtility.h"
 #include "Skeleton.h"
 
+namespace Dict
+{
+
 inline constexpr uint32_t kNumMaxInfluence = 4;
 inline constexpr uint32_t kSkinningThreadGroupSize = 1024;
 struct VertexInfluence
@@ -75,3 +78,4 @@ private:
     uint32_t vertexSize_ = 0;
 };
 
+} // namespace Dict

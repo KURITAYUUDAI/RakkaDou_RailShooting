@@ -20,7 +20,7 @@ void TitleScene::Initialize()
 	inputMapping_->SetContext(InputContext::Title);
 	TitleEntranceConfig entranceConfig{};
 
-	camera_ = std::make_unique<Camera>();
+	camera_ = std::make_unique<Dict::Camera>();
 	camera_->Initialize();
 
 	// Textureを読んで転送する
@@ -69,7 +69,7 @@ void TitleScene::Initialize()
 	lightManager_->SetDirectionalLightDirection({ 0.0f, -1.0f, 0.0f });
 	lightManager_->SetDirectionalLightIntensity(1.0f);
 
-	auto* distanceFog = DistanceFogManager::GetInstance();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	distanceFog->SetStartDistance(20.0f);
 	distanceFog->SetEndDistance(260.0f);
 	distanceFog->SetColor({ 0.005f, 0.008f, 0.015f, 1.0f });
@@ -83,8 +83,8 @@ void TitleScene::Initialize()
 	terrain_->Initialize(Terrain::Mode::TitleCave);
 	terrain_->SetCaveSpeed(kTitleCaveSpeed_);
 
-	sprites_.push_back(SpriteUtility::Create(
-		"title.png", Vector2{ 640.0f, 200.0f }));
+	sprites_.push_back(Dict::SpriteUtility::Create(
+		"title.png", Dict::Vector2{ 640.0f, 200.0f }));
 	sprites_[0]->SetColor({ 1.0f, 1.0f, 1.0f, 0.0f });
 
 
@@ -95,7 +95,7 @@ void TitleScene::Initialize()
 
 	// Skyboxをフォグ対象外にしたまま、視線の先をフォグ色の面で塞ぐ。
 	// 姿勢と大きさは毎フレーム、カメラと視錐台に合わせて更新する。
-	caveFogEndPlane_ = std::make_unique<Object3d>();
+	caveFogEndPlane_ = std::make_unique<Dict::Object3d>();
 	caveFogEndPlane_->Initialize();
 	caveFogEndPlane_->SetModel("plane.obj");
 	caveFogEndPlane_->SetEnableLighting(false);
@@ -105,7 +105,7 @@ void TitleScene::Initialize()
 
 	for (size_t i = 0; i < 1; i++)
 	{
-		std::unique_ptr<Object3d> newObject3d = std::make_unique<Object3d>();
+		std::unique_ptr<Dict::Object3d> newObject3d = std::make_unique<Dict::Object3d>();
 		newObject3d->Initialize();
 		newObject3d->SetModel("plane.obj");
 		object3ds_.push_back(std::move(newObject3d));
@@ -133,24 +133,24 @@ void TitleScene::Initialize()
 		emitters_.push_back(std::move(emitter));
 	}*/
 
-	openingFadeSprite_ = std::make_unique<Sprite>();
+	openingFadeSprite_ = std::make_unique<Dict::Sprite>();
 	openingFadeSprite_->Initialize("white1x1.png");
 	openingFadeSprite_->SetSize({
-		static_cast<float>(WindowsAPI::kClientWidth),
-		static_cast<float>(WindowsAPI::kClientHeight) });
+		static_cast<float>(Dict::WindowsAPI::kClientWidth),
+		static_cast<float>(Dict::WindowsAPI::kClientHeight) });
 	openingFadeSprite_->SetColor({ 0.0f, 0.0f, 0.0f, 1.0f });
 
-	PrimitiveManager::GetInstance()->Initialize();
-	PrimitiveManager::GetInstance()->CreateBox("title_wind_line_box");
+	Dict::PrimitiveManager::GetInstance()->Initialize();
+	Dict::PrimitiveManager::GetInstance()->CreateBox("title_wind_line_box");
 	particleManager_->CreateParticleGroup(kWindLineGroup_, "white1x1.png");
 	particleManager_->SetModel(kWindLineGroup_, "title_wind_line_box");
 	particleManager_->SetIsMoveAccelerationField(kWindLineGroup_, false);
 	particleManager_->SetIsBillboard(kWindLineGroup_, false);
 	particleManager_->SetBlendMode(
-		kWindLineGroup_, PSOManager::BlendMode::Normal);
+		kWindLineGroup_, Dict::PSOManager::BlendMode::Normal);
 	windLineEmitAccumulator_ = 0.0f;
 
-	PrimitiveManager::RingConfig ringConfig;
+	Dict::PrimitiveManager::RingConfig ringConfig;
 	ringConfig.segments = 48;
 	ringConfig.doubleSided = true;
 	ringConfig.innerRadius = 1.5f;
@@ -160,8 +160,8 @@ void TitleScene::Initialize()
 	ringConfig.uvScaleU = 2.0f;
 	ringConfig.uvScaleV = 0.1f;
 	ringConfig.startAngle = 0.0f;
-	ringConfig.endAngle = 2.0f * pi;
-	PrimitiveManager::GetInstance()->CreateRing("title_shockwave", ringConfig);
+	ringConfig.endAngle = 2.0f * Dict::pi;
+	Dict::PrimitiveManager::GetInstance()->CreateRing("title_shockwave", ringConfig);
 
 	particleManager_->CreateParticleGroup("title_shockwave", "gradationLine.png");
 	particleManager_->SetModel("title_shockwave", "title_shockwave");
@@ -171,11 +171,11 @@ void TitleScene::Initialize()
 		"title_shockwave", { 0.75f, 0.75f, 0.75f }, { 8.0f, 8.0f, 8.0f });
 	particleManager_->SetParticleLifeTime("title_shockwave", 0.5f);
 
-	ringEmitter_ = std::make_unique<ParticleEmitter>();
+	ringEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	ringEmitter_->Initialize("title_shockwave",
 		{ {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} }, 1, 0.2f);
 
-	PrimitiveManager::CylinderConfig cylinderConfig;
+	Dict::PrimitiveManager::CylinderConfig cylinderConfig;
 	cylinderConfig.segments = 32;
 	cylinderConfig.stacks = 32;
 	cylinderConfig.height = 3.0f;
@@ -195,23 +195,23 @@ void TitleScene::Initialize()
 	cylinderConfig.uvScaleU = 2.0f;
 	cylinderConfig.uvScaleV = 1.0f;
 	cylinderConfig.startAngle = 0.0f;
-	cylinderConfig.endAngle = 2.0f * pi;
+	cylinderConfig.endAngle = 2.0f * Dict::pi;
 	cylinderConfig.alphaFade.startFadeRange = 0.15f;
 	cylinderConfig.alphaFade.endFadeRange = 0.15f;
-	PrimitiveManager::GetInstance()->CreateCylinder("cylinder_primitive", cylinderConfig);
+	Dict::PrimitiveManager::GetInstance()->CreateCylinder("cylinder_primitive", cylinderConfig);
 
 	particleManager_->CreateParticleGroup("cylinder", "uvChecker.png");
 	particleManager_->SetModel("cylinder", "cylinder_primitive");
 	particleManager_->SetIsMoveAccelerationField("cylinder", false);
 	particleManager_->SetIsBillboard("cylinder", false);
 
-	cylinderEmitter_ = std::make_unique<ParticleEmitter>();
+	cylinderEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	cylinderEmitter_->Initialize("cylinder",
 		{ {1.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} }, 1, 0.2f);
 
 
 
-	PSOManager::GetInstance()->RegisterEnvironmentPSO();
+	Dict::PSOManager::GetInstance()->RegisterEnvironmentPSO();
 
 	player_ = std::make_unique<Player>();
 	player_->Initialize(Player::Mode::TitleFalling);
@@ -235,13 +235,13 @@ void TitleScene::Initialize()
 
 	// シーン初期化終わり
 
-	SoundManager::GetInstance()->SoundLoadFile("", "Alarm01.wav");
-	SoundManager::GetInstance()->SoundLoadFile("", "test.mp3");
+	Dict::SoundManager::GetInstance()->SoundLoadFile("", "Alarm01.wav");
+	Dict::SoundManager::GetInstance()->SoundLoadFile("", "test.mp3");
 
-	FreeTypeManager::GetInstance()->Initialize();
-	TextManager::GetInstance()->Initialize();
+	Dict::FreeTypeManager::GetInstance()->Initialize();
+	Dict::TextManager::GetInstance()->Initialize();
 
-	keyboardPromptText_ = std::make_unique<Text>();
+	keyboardPromptText_ = std::make_unique<Dict::Text>();
 	keyboardPromptText_->Initialize(
 		"fonts/x8y12pxTheStrongGamer.ttf", 48,
 		inputMapping_->GetBindingLabel(
@@ -249,7 +249,7 @@ void TitleScene::Initialize()
 	keyboardPromptText_->SetPosition({ 562.0f, 580.0f });
 	keyboardPromptText_->SetColor({ 0.9f, 0.9f, 0.9f, 1.0f });
 
-	controllerPromptText_ = std::make_unique<Text>();
+	controllerPromptText_ = std::make_unique<Dict::Text>();
 	controllerPromptText_->Initialize(
 		"fonts/x8y12pxTheStrongGamer.ttf", 48,
 		inputMapping_->GetBindingLabel(
@@ -278,7 +278,7 @@ void TitleScene::Finalize()
 	}
 
 	// 次のシーンへタイトル専用フォグを持ち越さない。
-	DistanceFogManager::GetInstance()->SetEnabled(false);
+	Dict::DistanceFogManager::GetInstance()->SetEnabled(false);
 
 	if (player_)
 	{
@@ -299,7 +299,7 @@ void TitleScene::Finalize()
 
 	for (auto it = emitters_.begin(); it != emitters_.end(); ++it)
 	{
-		std::unique_ptr<ParticleEmitter> emitter = std::move(*it);
+		std::unique_ptr<Dict::ParticleEmitter> emitter = std::move(*it);
 		emitter.reset();
 
 	}
@@ -308,14 +308,14 @@ void TitleScene::Finalize()
 
 	for (auto it = object3ds_.begin(); it != object3ds_.end(); ++it)
 	{
-		std::unique_ptr<Object3d> object3d = std::move(*it);
+		std::unique_ptr<Dict::Object3d> object3d = std::move(*it);
 		object3d.reset();
 	}
 	object3ds_.clear();
 
 	for (auto it = sprites_.begin(); it != sprites_.end(); ++it)
 	{
-		std::unique_ptr<Sprite> sprite = std::move(*it);
+		std::unique_ptr<Dict::Sprite> sprite = std::move(*it);
 		sprite.reset();
 	}
 	sprites_.clear();
@@ -327,9 +327,9 @@ void TitleScene::Finalize()
 	cameraManager_->Finalize();
 	debugManager_->Finalize();
 
-	FreeTypeManager::GetInstance()->Finalize();
-	FontManager::GetInstance()->Finalize();
-	TextManager::GetInstance()->Finalize();
+	Dict::FreeTypeManager::GetInstance()->Finalize();
+	Dict::FontManager::GetInstance()->Finalize();
+	Dict::TextManager::GetInstance()->Finalize();
 	//PostEffectManager::GetInstance()->Clear();
 }
 
@@ -349,7 +349,7 @@ void TitleScene::Update(const float& deltaTime)
 		return;
 	}
 
-	WorldTransform::AdvanceFrame();
+	Dict::WorldTransform::AdvanceFrame();
 	bool skippedEntranceThisFrame = false;
 	if (!entranceSequence_->IsComplete() &&
 		exitSequenceState_ == ExitSequenceState::WaitingForInput &&
@@ -375,7 +375,7 @@ void TitleScene::Update(const float& deltaTime)
 
 	ImGui::Begin("Setting");
 	ImGui::SetWindowSize("Sprite Setting", { 500.0f, 100.0f });
-	Vector2 spritePos = sprites_[0]->GetPosition();
+	Dict::Vector2 spritePos = sprites_[0]->GetPosition();
 	if (ImGui::DragFloat2("pos", &spritePos.x, 1.0f, 0.0f, 0.0f, "%05.1f"))
 	{
 		sprites_[0]->SetPosition(spritePos);
@@ -386,11 +386,11 @@ void TitleScene::Update(const float& deltaTime)
 	ImGui::End();
 
 	ImGui::Begin("DistanceFogSetting");
-	auto* distanceFog = DistanceFogManager::GetInstance();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	bool fogEnabled = distanceFog->IsEnabled();
 	float fogStart = distanceFog->GetStartDistance();
 	float fogEnd = distanceFog->GetEndDistance();
-	Vector4 fogColor = distanceFog->GetColor();
+	Dict::Vector4 fogColor = distanceFog->GetColor();
 
 	if (ImGui::Checkbox("EnableDistanceFog", &fogEnabled))
 	{
@@ -444,27 +444,27 @@ void TitleScene::Update(const float& deltaTime)
 	ImGui::Begin("LightSetting");
 
 	int32_t enableLighting = object3ds_[0]->GetEnableLighting();
-	Vector4 directionLightColor = LightManager::GetInstance()->GetDirectionalLightColor();
-	Vector3 directionLightDirection = LightManager::GetInstance()->GetDirectionalLightDirection();
-	float directionLightIntensity = LightManager::GetInstance()->GetDirectionalLightIntensity();
+	Dict::Vector4 directionLightColor = Dict::LightManager::GetInstance()->GetDirectionalLightColor();
+	Dict::Vector3 directionLightDirection = Dict::LightManager::GetInstance()->GetDirectionalLightDirection();
+	float directionLightIntensity = Dict::LightManager::GetInstance()->GetDirectionalLightIntensity();
 	if (ImGui::Checkbox("EnableLighting", (bool*)&enableLighting))
 	{
 		object3ds_[0]->SetEnableLighting(enableLighting);
 	}
 	if (ImGui::ColorEdit4("LightColor", &directionLightColor.x))
 	{
-		LightManager::GetInstance()->SetDirectionalLightColor(directionLightColor);
+		Dict::LightManager::GetInstance()->SetDirectionalLightColor(directionLightColor);
 	}
 	if (ImGui::DragFloat3("LightDirection", &directionLightDirection.x, 0.01f))
 	{
-		LightManager::GetInstance()->SetDirectionalLightDirection(Normalize(directionLightDirection));
+		Dict::LightManager::GetInstance()->SetDirectionalLightDirection(Dict::Normalize(directionLightDirection));
 	}
 	if (ImGui::DragFloat("LightIntensity", &directionLightIntensity, 0.01f))
 	{
-		LightManager::GetInstance()->SetDirectionalLightIntensity(directionLightIntensity);
+		Dict::LightManager::GetInstance()->SetDirectionalLightIntensity(directionLightIntensity);
 	}
 
-	Vector3 cameraPos = CameraManager::GetInstance()->GetCameraWorldPosition();
+	Dict::Vector3 cameraPos = Dict::CameraManager::GetInstance()->GetCameraWorldPosition();
 	ImGui::InputFloat3("CameraData", &cameraPos.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
 
 	ImGui::End();
@@ -506,13 +506,13 @@ void TitleScene::Update(const float& deltaTime)
 
 	for (auto it = sprites_.begin(); it != sprites_.end(); ++it)
 	{
-		Sprite* sprite = it->get();
+		Dict::Sprite* sprite = it->get();
 		sprite->Update();
 	}
 
 	for (auto it = object3ds_.begin(); it != object3ds_.end(); ++it)
 	{
-		Object3d* object3d = it->get();
+		Dict::Object3d* object3d = it->get();
 		object3d->Update();
 	}
 
@@ -553,9 +553,9 @@ void TitleScene::UpdateCaveFogEndPlane()
 		return;
 	}
 
-	auto* distanceFog = DistanceFogManager::GetInstance();
-	Camera* camera = cameraManager_->GetMainCamera();
-	const Vector3 cameraPosition = camera->GetTranslate();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
+	Dict::Camera* camera = cameraManager_->GetMainCamera();
+	const Dict::Vector3 cameraPosition = camera->GetTranslate();
 	const float fogEndDistance = distanceFog->GetEndDistance();
 	const float planeDistance =
 		std::max(fogEndDistance - caveFogEndPlaneOffset_, 0.001f);
@@ -563,9 +563,9 @@ void TitleScene::UpdateCaveFogEndPlane()
 	const float halfHeight =
 		std::tan(camera->GetFovY() * 0.5f) * planeDistance * kCoverageMargin;
 	const float halfWidth = halfHeight * camera->GetAspectRatio();
-	const Quaternion faceCameraRotation = Multiply(
+	const Dict::Quaternion faceCameraRotation = Dict::Multiply(
 		camera->GetRotateQuat(),
-		MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, pi));
+		Dict::MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, Dict::pi));
 
 	caveFogEndPlane_->SetScale(
 		{ std::max(caveFogEndPlaneScale_, halfWidth),
@@ -581,12 +581,12 @@ void TitleScene::UpdateWindLines(float deltaTime)
 {
 	windLineEmitAccumulator_ += kWindLineEmitRate_ * deltaTime;
 
-	auto* random = SeedManager::GetInstance();
+	auto* random = Dict::SeedManager::GetInstance();
 	while (windLineEmitAccumulator_ >= 1.0f)
 	{
 		windLineEmitAccumulator_ -= 1.0f;
 
-		const float angle = random->GenerateFloat(0.0f, 2.0f * pi);
+		const float angle = random->GenerateFloat(0.0f, 2.0f * Dict::pi);
 		const float radius = random->GenerateFloat(
 			kWindLineMinRadius_, kWindLineMaxRadius_);
 		const float depth = random->GenerateFloat(
@@ -594,9 +594,9 @@ void TitleScene::UpdateWindLines(float deltaTime)
 		const float width = random->GenerateFloat(0.035f, 0.10f);
 		const float length = random->GenerateFloat(
 			kWindLineMinLength_, kWindLineMaxLength_);
-		const Vector3 playerPosition = player_->GetWorldPosition();
+		const Dict::Vector3 playerPosition = player_->GetWorldPosition();
 
-		EulerTransform transform{};
+		Dict::EulerTransform transform{};
 		transform.scale = { width, length, width };
 		transform.rotate = { 0.0f, 0.0f, 0.0f };
 		transform.translate =
@@ -636,7 +636,7 @@ void TitleScene::UpdateExitSequence(float deltaTime)
 		const float fadeDuration =
 			titleFadeOutDuration_ > 0.001f ? titleFadeOutDuration_ : 0.001f;
 		const float progress = std::clamp(exitSequenceTimer_ / fadeDuration, 0.0f, 1.0f);
-		const float titleAlpha = 1.0f - SmoothStep01(progress);
+		const float titleAlpha = 1.0f - Dict::SmoothStep01(progress);
 		sprites_[0]->SetColor({ 1.0f, 1.0f, 1.0f, titleAlpha });
 
 		if (progress >= 1.0f)
@@ -660,7 +660,7 @@ void TitleScene::UpdateExitSequence(float deltaTime)
 		const float easedProgress = progress * progress;
 		UpdateExitBlur(easedProgress);
 
-		Vector3 playerPosition = exitStartPlayerPosition_;
+		Dict::Vector3 playerPosition = exitStartPlayerPosition_;
 		playerPosition.y -= exitMoveDistance_ * easedProgress;
 		player_->SetTranslate(playerPosition);
 
@@ -728,13 +728,13 @@ void TitleScene::UpdateExitBlur(float progress)
 
 void TitleScene::StopExitBlur()
 {
-	if (exitBlurHandle_ == kInvalidPostEffectHandle)
+	if (exitBlurHandle_ == Dict::kInvalidPostEffectHandle)
 	{
 		return;
 	}
 
 	SceneManager::GetInstance()->GetPostEffectController()->Cancel(exitBlurHandle_);
-	exitBlurHandle_ = kInvalidPostEffectHandle;
+	exitBlurHandle_ = Dict::kInvalidPostEffectHandle;
 }
 
 void TitleScene::FinishFadeIn()
@@ -742,9 +742,9 @@ void TitleScene::FinishFadeIn()
 	
 }
 
-void TitleScene::Draw(CanvasId canvasId)
+void TitleScene::Draw(Dict::CanvasId canvasId)
 {
-	if (canvasId != BuiltinCanvas::World)
+	if (canvasId != Dict::BuiltinCanvas::World)
 	{
 		return;
 	}
@@ -789,11 +789,11 @@ void TitleScene::Draw(CanvasId canvasId)
 
 	if (inputManager_->TriggerKey(DIK_0))
 	{
-		SoundManager::GetInstance()->SoundPlayWave("Alarm01.wav");
+		Dict::SoundManager::GetInstance()->SoundPlayWave("Alarm01.wav");
 	}
 	if (inputManager_->TriggerKey(DIK_1))
 	{
-		SoundManager::GetInstance()->SoundPlayWave("test.mp3");
+		Dict::SoundManager::GetInstance()->SoundPlayWave("test.mp3");
 
 	}
 

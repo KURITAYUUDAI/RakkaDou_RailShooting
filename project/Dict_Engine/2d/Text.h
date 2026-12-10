@@ -6,6 +6,9 @@
 #include <string>
 #include <vector>
 
+namespace Dict
+{
+
 class Text
 {
 public:
@@ -157,3 +160,4 @@ private:
     std::vector<StyledCharacter> styledCharacters_;
 };
 
+} // namespace Dict

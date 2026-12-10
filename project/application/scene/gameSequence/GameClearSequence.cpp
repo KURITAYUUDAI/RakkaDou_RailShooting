@@ -13,7 +13,7 @@
 namespace
 {
 	// Sequence movement and timing
-	const Vector3 kDefaultPlayerTargetPosition = { 0.0f, -1.7f, -7.5f };
+	const Dict::Vector3 kDefaultPlayerTargetPosition = { 0.0f, -1.7f, -7.5f };
 	const float kDefaultRepositionDuration = 1.0f;
 	const float kDefaultTextDuration = 2.0f;
 	const float kDefaultDiveDuration = 1.0f;
@@ -26,8 +26,8 @@ namespace
 	// Clear text layout
 	const char* const kClearFontPath = "fonts/x8y12pxTheStrongGamer.ttf";
 	const uint32_t kClearFontSize = 64;
-	const Vector2 kClearTextAnchor = { 0.5f, 0.5f };
-	const Vector2 kClearTextPosition = { 640.0f, 240.0f };
+	const Dict::Vector2 kClearTextAnchor = { 0.5f, 0.5f };
+	const Dict::Vector2 kClearTextPosition = { 640.0f, 240.0f };
 }
 
 GameClearConfig::GameClearConfig()
@@ -65,7 +65,7 @@ void GameClearSequence::Start()
 	stateTimer_ = 0.0f;
 	playerStartPosition_ = dependencies_.player.GetTranslate();
 
-	clearText_ = std::make_unique<Text>();
+	clearText_ = std::make_unique<Dict::Text>();
 	clearText_->Initialize(
 		kClearFontPath, kClearFontSize, U"STAGE CLEAR");
 	clearText_->SetAnchorPoint(kClearTextAnchor);
@@ -78,7 +78,7 @@ void GameClearSequence::Start()
 
 void GameClearSequence::InitializeAssets()
 {
-	PrimitiveManager::RingConfig shockwaveConfig;
+	Dict::PrimitiveManager::RingConfig shockwaveConfig;
 	shockwaveConfig.segments = 48;
 	shockwaveConfig.doubleSided = true;
 	shockwaveConfig.innerRadius = 1.5f;
@@ -88,11 +88,11 @@ void GameClearSequence::InitializeAssets()
 	shockwaveConfig.uvScaleU = 2.0f;
 	shockwaveConfig.uvScaleV = 0.1f;
 	shockwaveConfig.startAngle = 0.0f;
-	shockwaveConfig.endAngle = 2.0f * pi;
-	PrimitiveManager::GetInstance()->CreateRing(
+	shockwaveConfig.endAngle = 2.0f * Dict::pi;
+	Dict::PrimitiveManager::GetInstance()->CreateRing(
 		"stage_clear_shockwave", shockwaveConfig);
 
-	auto* particleManager = ParticleManager::GetInstance();
+	auto* particleManager = Dict::ParticleManager::GetInstance();
 	particleManager->CreateParticleGroup(
 		"stage_clear_shockwave", "gradationLine.png");
 	particleManager->SetModel(
@@ -105,7 +105,7 @@ void GameClearSequence::InitializeAssets()
 		{ 0.75f, 0.75f, 0.75f }, { 8.0f, 8.0f, 8.0f });
 	particleManager->SetParticleLifeTime("stage_clear_shockwave", 0.5f);
 
-	shockwaveEmitter_ = std::make_unique<ParticleEmitter>();
+	shockwaveEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	shockwaveEmitter_->Initialize(
 		"stage_clear_shockwave",
 		{ {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} },
@@ -122,9 +122,9 @@ SequenceStatus GameClearSequence::Update(float deltaTime)
 		const float duration =
 			std::max(config_.repositionDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
-		dependencies_.player.SetTranslate(Lerp(
+		dependencies_.player.SetTranslate(Dict::Lerp(
 			playerStartPosition_, config_.playerTargetPosition,
-			SmoothStep01(progress)));
+			Dict::SmoothStep01(progress)));
 		if (progress >= 1.0f)
 		{
 			dependencies_.player.SetTranslate(config_.playerTargetPosition);
@@ -150,7 +150,7 @@ SequenceStatus GameClearSequence::Update(float deltaTime)
 		const float duration = std::max(config_.diveDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float easedProgress = progress * progress;
-		Vector3 playerPosition = diveStartPosition_;
+		Dict::Vector3 playerPosition = diveStartPosition_;
 		playerPosition.z += config_.diveDistance * easedProgress;
 		dependencies_.player.SetTranslate(playerPosition);
 		UpdateBlur(easedProgress);
@@ -268,5 +268,5 @@ void GameClearSequence::StopBlur()
 	}
 
 	dependencies_.postEffects.Cancel(blurHandle_);
-	blurHandle_ = kInvalidPostEffectHandle;
+	blurHandle_ = Dict::kInvalidPostEffectHandle;
 }

@@ -1,7 +1,10 @@
 #define NOMINMAX
 #include "Framework.h"
 
-void Dict_Framework::Initialize()
+namespace Dict
+{
+
+void Framework::Initialize()
 {
 	// main関数の先頭でCOMの初期化を行う
 	CoInitializeEx(0, COINIT_MULTITHREADED);
@@ -103,7 +106,7 @@ void Dict_Framework::Initialize()
 	inputManager_->Initialize(winAPI_.get());
 }
 
-void Dict_Framework::Finalize()
+void Framework::Finalize()
 {
 	// CanvasはPostEffectChainとGPU Descriptorを所有するため、
 	// PostEffectManager / SrvManager / DirectXBaseより先に解放する。
@@ -172,7 +175,7 @@ void Dict_Framework::Finalize()
 	
 }
 
-void Dict_Framework::Update()
+void Framework::Update()
 {
 	if (winAPI_->ProcessMessage())
 	{
@@ -188,7 +191,7 @@ void Dict_Framework::Update()
 	inputManager_->Update();
 }
 
-void Dict_Framework::Run()
+void Framework::Run()
 {
 	// ゲームの初期化
 	Initialize();
@@ -218,7 +221,7 @@ void Dict_Framework::Run()
 }
 
 
-LONG WINAPI Dict_Framework::ExportDump(EXCEPTION_POINTERS* exception)
+LONG WINAPI Framework::ExportDump(EXCEPTION_POINTERS* exception)
 {
 	// 時刻を取得して、時刻を名前に入れたファイルを作成、Dumpsディレクトリ以下に出力
 	SYSTEMTIME time;
@@ -241,3 +244,5 @@ LONG WINAPI Dict_Framework::ExportDump(EXCEPTION_POINTERS* exception)
 	// 他に関連付けられているSEH例外ハンドラがあれば実行。通常はプロセスを終了する
 	return EXCEPTION_EXECUTE_HANDLER;
 }
+
+} // namespace Dict

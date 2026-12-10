@@ -72,7 +72,7 @@ private:
 	friend class EnemyRecoveryPhase;
 
 	void ChangePhase(BossEnemy* enemy, EnemyBattlePhase phase);
-	Vector3 GetHorizontalTrackingTarget(BossEnemy* enemy) const;
+	Dict::Vector3 GetHorizontalTrackingTarget(BossEnemy* enemy) const;
 
 	EnemyBattlePhase phase_ = EnemyBattlePhase::MoveToRanged;
 	std::unique_ptr<IEnemyBossBattlePhase> phaseBehavior_;
@@ -81,12 +81,12 @@ private:
 	bool shotAnimationReleased_ = false;
 	bool shotIdleAnimationStarted_ = false;
 	bool recoveryAnimationReleased_ = false;
-	Vector3 stageStartPosition_{};
-	Vector3 rangedPosition_{};
-	Vector3 closePosition_{};
-	Vector3 phaseStartPosition_{};
-	Vector3 handStartPosition_{};
-	Vector3 trackedPlayerPosition_{};
+	Dict::Vector3 stageStartPosition_{};
+	Dict::Vector3 rangedPosition_{};
+	Dict::Vector3 closePosition_{};
+	Dict::Vector3 phaseStartPosition_{};
+	Dict::Vector3 handStartPosition_{};
+	Dict::Vector3 trackedPlayerPosition_{};
 
 	static constexpr float kRangedDuration_ = 8.0f;
 	static constexpr float kShotInterval_ = 1.0f;
@@ -100,9 +100,9 @@ private:
 	// 接近中は攻撃中より遅く追従させ、Playerの移動に少し遅れて左右へ動かす。
 	static constexpr float kApproachHomingSpeed_ = 4.0f;
 	static constexpr float kCloseAttackHomingSpeed_ = 8.0f;
-	static constexpr Vector3 kRangedOffset_ = { 0.0f, 0.0f, 20.0f };
+	static constexpr Dict::Vector3 kRangedOffset_ = { 0.0f, 0.0f, 20.0f };
 	// 2倍サイズの腕先だけがPlayer付近へ届く距離で止まり、モデルのめり込みを防ぐ。
-	static constexpr Vector3 kCloseOffset_ = { 0.0f, 0.0f, 6.0f };
+	static constexpr Dict::Vector3 kCloseOffset_ = { 0.0f, 0.0f, 6.0f };
 };
 
 class EnemyShotState : public IEnemyState
@@ -151,10 +151,10 @@ private:
 	void ChangePhase(BossEnemy* enemy, AttackPhase phase);
 	std::unique_ptr<IEnemyAttackPhase> phaseBehavior_;
 
-	Vector3 beforePosition_ = { 0.0f, 0.0f, 0.0f };
-	Vector3 approachPosition_ = { 0.0f, 0.0f, 20.0f };
-	Vector3 handPosition_ = { 0.0f, 0.0f, 0.0f };
-	Vector3 homingPosition_ = { 0.0f, 0.0f, 0.0f };
+	Dict::Vector3 beforePosition_ = { 0.0f, 0.0f, 0.0f };
+	Dict::Vector3 approachPosition_ = { 0.0f, 0.0f, 20.0f };
+	Dict::Vector3 handPosition_ = { 0.0f, 0.0f, 0.0f };
+	Dict::Vector3 homingPosition_ = { 0.0f, 0.0f, 0.0f };
 
 	float timer_ = 0.0f;
 	float duration_ = 0.5f;

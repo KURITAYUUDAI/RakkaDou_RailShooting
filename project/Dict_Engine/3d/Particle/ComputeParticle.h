@@ -12,6 +12,9 @@
 
 #include <limits>
 
+namespace Dict
+{
+
 class Model;
 class Camera;
 
@@ -157,3 +160,5 @@ private:
 
 	static constexpr const char* kPsoName = "EmitParticle";
 };
+
+} // namespace Dict

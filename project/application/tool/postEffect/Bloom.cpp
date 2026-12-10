@@ -19,7 +19,7 @@ void Bloom::Finalize()
     
 }
 
-std::vector<PostEffect::PassFunc> Bloom::GetPasses()
+std::vector<Dict::PostEffect::PassFunc> Bloom::GetPasses()
 {
     // thisキャプチャでメンバ関数を関数オブジェクトとして返す
     return 
@@ -36,7 +36,7 @@ std::vector<PostEffect::PassFunc> Bloom::GetPasses()
     };
 }
 
-std::vector<std::vector<PostEffect::PassBarrier>> Bloom::GetBarriers()
+std::vector<std::vector<Dict::PostEffect::PassBarrier>> Bloom::GetBarriers()
 {
     return {};
 }
@@ -59,8 +59,8 @@ void Bloom::PassBlurH(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 
 void Bloom::PassComposite(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
-    auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
-    auto* srvManager = SrvManager::GetInstance();
+    auto* cmdList = Dict::DirectXBase::GetInstance()->GetCommandList();
+    auto* srvManager = Dict::SrvManager::GetInstance();
 
     BeginFullscreenPass(destRTV, srcSRVIndex, kPsoNameComposite_);
     cmdList->SetGraphicsRootConstantBufferView(
@@ -73,7 +73,7 @@ void Bloom::PassComposite(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE dest
 void Bloom::CreateConstantBuffer()
 {
     // 定数バッファの作成
-    auto* dxBase = DirectXBase::GetInstance();
+    auto* dxBase = Dict::DirectXBase::GetInstance();
     constantBufferResource_ = dxBase->CreateConstantBufferResource(sizeof(BlurParams));
     constantBufferResource_->Map(0, nullptr, reinterpret_cast<void**>(&constantBufferMappedData_));
 
@@ -99,7 +99,7 @@ void Bloom::RegisterPSOs()
 
         // バイリニア + クランプ（線形サンプリング最適化に必須）
         D3D12_STATIC_SAMPLER_DESC sampler =
-            PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+            Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
         sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -112,20 +112,20 @@ void Bloom::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(sigDesc);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(sigDesc);
         };
 
     auto makeInputLayout = [](){
         return std::vector<D3D12_INPUT_ELEMENT_DESC>{};
         };
 
-    PSOManager::PSOConfig configExtract{};
+    Dict::PSOManager::PSOConfig configExtract{};
     configExtract.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     configExtract.pixelShaderPath = L"resources/shaders/PostEffect/BloomExtract.PS.hlsl";
     configExtract.rootSignatureGenerator = makeRootSignatureExtract;
     configExtract.inputLayoutGenerator = makeInputLayout;
     configExtract.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameExtract_, configExtract);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameExtract_, configExtract);
 
 
     auto makeRootSignatureBlur = []() -> ComPtr<ID3D12RootSignature>{
@@ -148,7 +148,7 @@ void Bloom::RegisterPSOs()
 
         // バイリニア + クランプ（線形サンプリング最適化に必須）
         D3D12_STATIC_SAMPLER_DESC sampler =
-            PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+            Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
         sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -161,17 +161,17 @@ void Bloom::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(
 			sigDesc, "BloomBlur");
         };
 
-    PSOManager::PSOConfig configBlurH{};
+    Dict::PSOManager::PSOConfig configBlurH{};
     configBlurH.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     configBlurH.pixelShaderPath = L"resources/shaders/PostEffect/GaussianBlurH.PS.hlsl";
     configBlurH.rootSignatureGenerator = makeRootSignatureBlur;
     configBlurH.inputLayoutGenerator = makeInputLayout;
     configBlurH.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameBlurH_, configBlurH);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameBlurH_, configBlurH);
 
 
     auto makeRootSignatureComposite = []() -> ComPtr<ID3D12RootSignature>{
@@ -205,7 +205,7 @@ void Bloom::RegisterPSOs()
 
         // バイリニア + クランプ（線形サンプリング最適化に必須）
         D3D12_STATIC_SAMPLER_DESC sampler =
-            PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+            Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
         sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -218,16 +218,16 @@ void Bloom::RegisterPSOs()
         signatureDesc.pStaticSamplers = &sampler;
         signatureDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(signatureDesc);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(signatureDesc);
         };
 
-    PSOManager::PSOConfig configComposite{};
+    Dict::PSOManager::PSOConfig configComposite{};
     configComposite.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     configComposite.pixelShaderPath = L"resources/shaders/PostEffect/BloomComposite.PS.hlsl";
     configComposite.rootSignatureGenerator = makeRootSignatureComposite;
     configComposite.inputLayoutGenerator = makeInputLayout;
     configComposite.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameComposite_, configComposite);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameComposite_, configComposite);
     
 }
 

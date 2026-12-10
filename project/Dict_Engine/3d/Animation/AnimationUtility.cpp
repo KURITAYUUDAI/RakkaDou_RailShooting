@@ -11,6 +11,9 @@
 #include "ImGuiManager.h"
 #include "SrvManager.h"
 
+namespace Dict
+{
+
 Animation LoadAnimationFile(const std::string& directoryPath, const std::string& filename)
 {
 	Animation animation;	// 今回作るアニメーション
@@ -155,7 +158,4 @@ Matrix4x4 PlayAnimation(
 	return localMatrix;
 }
 
-
-
-
-
+} // namespace Dict

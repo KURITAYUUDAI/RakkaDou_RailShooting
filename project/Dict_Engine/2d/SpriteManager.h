@@ -2,6 +2,9 @@
 #include "DirectXBase.h"
 #include "PSOManager.h"
 
+namespace Dict
+{
+
 class SpriteManager
 {
 public:
@@ -72,3 +75,4 @@ private:
 
 };
 
+} // namespace Dict

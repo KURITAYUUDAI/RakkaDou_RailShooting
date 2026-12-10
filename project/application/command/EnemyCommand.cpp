@@ -4,7 +4,7 @@
 
 void EnemyMoveCommand::Execute(BossEnemy* enemy)
 {
-    Vector2 direction = aiHandler_->GetDirection();
+    Dict::Vector2 direction = aiHandler_->GetDirection();
     if (direction.x == 0.0f && direction.y == 0.0f)
     {
         enemy->Decelerate(); // 入力なし → 減速

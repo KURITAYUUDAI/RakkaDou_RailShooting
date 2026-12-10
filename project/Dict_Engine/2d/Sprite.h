@@ -5,6 +5,9 @@
 #include "WorldTransform.h"
 #include "PSOManager.h"
 
+namespace Dict
+{
+
 class Sprite
 {
 public:
@@ -159,3 +162,5 @@ private:	// 静的変数
 	// テクスチャファイルパス
 	std::string textureFilePath_ = "";
 };
+
+} // namespace Dict

@@ -3,6 +3,9 @@
 #include <memory>
 #include <queue>
 
+namespace Dict
+{
+
 // SRV管理
 class SrvManager
 {
@@ -105,3 +108,4 @@ private:
 
 };
 
+} // namespace Dict

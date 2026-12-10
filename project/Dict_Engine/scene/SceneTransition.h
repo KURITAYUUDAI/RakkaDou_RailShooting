@@ -3,6 +3,9 @@
 #include <memory>
 #include "TransitionTrack.h"
 
+namespace Dict
+{
+
 class ISceneTransitionState;
 class SceneTransitionIdleState;
 class SceneTransitionFadeOutState;
@@ -60,3 +63,4 @@ private:
 	std::function<void()> onFinish_;
 };
 
+} // namespace Dict

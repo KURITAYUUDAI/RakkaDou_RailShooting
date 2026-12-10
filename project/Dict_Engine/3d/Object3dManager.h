@@ -2,6 +2,9 @@
 #include "DirectXBase.h"
 #include "PSOManager.h"
 
+namespace Dict
+{
+
 class Camera;
 
 class Object3dManager
@@ -75,3 +78,4 @@ private:
 
 };
 
+} // namespace Dict

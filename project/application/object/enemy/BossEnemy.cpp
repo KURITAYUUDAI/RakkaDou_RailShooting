@@ -20,8 +20,8 @@ namespace
 	// Boss melee tuning
 	const float kBossAttackColliderRadius = 2.0f;
 	const int kBossAttackDamage = 1;
-	const Vector3 kBossHandRotation = { -40.0f / 180.0f * pi, 0.0f, 0.0f };
-	const Vector3 kBossHandPosition = { -2.5f, 0.0f, 0.0f };
+	const Dict::Vector3 kBossHandRotation = { -40.0f / 180.0f * Dict::pi, 0.0f, 0.0f };
+	const Dict::Vector3 kBossHandPosition = { -2.5f, 0.0f, 0.0f };
 
 	// Boss damage feedback
 	const float kDefeatShakeDuration = 0.45f;
@@ -45,8 +45,8 @@ void BossEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 	defeatedRailTravelDistance_ = 0.0f;
 
 	animatedModelAsset_ =
-		CreateAnimatedModelAsset("enemy", "BossEnemy.gltf");
-	animatedObject_ = std::make_unique<AnimatedObject3d>();
+		Dict::CreateAnimatedModelAsset("enemy", "BossEnemy.gltf");
+	animatedObject_ = std::make_unique<Dict::AnimatedObject3d>();
 	animatedObject_->Initialize(animatedModelAsset_);
 	animatedObject_->SetParent(GetObject3d()->GetWorldTransform());
 	animatedObject_->SetPsoName("LightingDissolve");
@@ -63,16 +63,16 @@ void BossEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 		meleeSocketJointIndex_ = socketJoint->second;
 	}
 
-	colliderAttack_ = std::make_unique<Collider>();
+	colliderAttack_ = std::make_unique<Dict::Collider>();
 	colliderAttack_->SetOwner(this);
 	colliderAttack_->SetOnCollision(
-		[this](Collider* self, Collider* other, const CollisionContact& contact)
+		[this](Dict::Collider* self, Dict::Collider* other, const Dict::CollisionContact& contact)
 		{
 			OnCollision(self, other, contact);
 		});
 	colliderAttack_->SetRadius(kBossAttackColliderRadius);
-	colliderAttack_->SetAttribute(CollisionAttribute::EnemyAttack);
-	colliderAttack_->SetMask(CollisionAttribute::Enemy);
+	colliderAttack_->SetAttribute(Dict::CollisionAttribute::EnemyAttack);
+	colliderAttack_->SetMask(Dict::CollisionAttribute::Enemy);
 	colliderAttack_->SetDamage(kBossAttackDamage);
 
 	rightHandTransform_.scale = { 1.0f, 1.0f, 1.0f };
@@ -95,7 +95,7 @@ void BossEnemy::UpdateBehavior(const float& deltaTime)
 	SetTranslate(GetTranslate() + velocity_ * deltaTime);
 }
 
-void BossEnemy::Damage(int damage, const Vector3& hitPosition)
+void BossEnemy::Damage(int damage, const Dict::Vector3& hitPosition)
 {
 	const int previousHitPoint = GetHitPoint();
 	Enemy::Damage(damage, hitPosition);
@@ -106,13 +106,13 @@ void BossEnemy::Damage(int damage, const Vector3& hitPosition)
 
 	if (GetIsDead())
 	{
-		CameraManager::GetInstance()->StartShake(
+		Dict::CameraManager::GetInstance()->StartShake(
 			kDefeatShakeDuration, kDefeatShakeMagnitude);
 		return;
 	}
 
 	StartDamageReaction();
-	CameraManager::GetInstance()->StartShake(
+	Dict::CameraManager::GetInstance()->StartShake(
 		kDamageShakeDuration, kDamageShakeMagnitude);
 }
 
@@ -178,11 +178,11 @@ void BossEnemy::UpdateAttackColliderFromJoint()
 		return;
 	}
 
-	const SkeletonPose& pose = animatedObject_->GetSkeletonPose();
-	const Matrix4x4 socketWorldMatrix =
+	const Dict::SkeletonPose& pose = animatedObject_->GetSkeletonPose();
+	const Dict::Matrix4x4 socketWorldMatrix =
 		pose.GetJoint(static_cast<uint32_t>(meleeSocketJointIndex_)).skeletonSpaceMatrix *
 		animatedObject_->GetWorldTransform()->GetWorldMatrix();
-	colliderAttack_->SetWorldPosition(TransformPosition({}, socketWorldMatrix));
+	colliderAttack_->SetWorldPosition(Dict::TransformPosition({}, socketWorldMatrix));
 }
 
 void BossEnemy::StartDefeatedSequence()
@@ -205,15 +205,15 @@ void BossEnemy::StartDefeatedSequence()
 	defeatedVisualRotation_ = {};
 	defeatedAngularSpeed_ = 0.0f;
 
-	const Vector3 cameraPosition =
-		CameraManager::GetInstance()->GetCameraWorldPosition();
+	const Dict::Vector3 cameraPosition =
+		Dict::CameraManager::GetInstance()->GetCameraWorldPosition();
 	defeatedFogEndDistance_ =
-		DistanceFogManager::GetInstance()->GetEndDistance() + kDefeatedFogMargin_;
+		Dict::DistanceFogManager::GetInstance()->GetEndDistance() + kDefeatedFogMargin_;
 	defeatedRailStartZ_ = GetTranslate().z;
 	defeatedRailTravelDistance_ = 0.0f;
 	defeatedRailTargetTravelDistance_ = 0.0f;
 
-	Vector3 sampledWorldPosition{};
+	Dict::Vector3 sampledWorldPosition{};
 	for (float travelDistance = 0.0f;
 		travelDistance <= kDefeatedRailSearchLimit_;
 		travelDistance += kDefeatedRailSearchStep_)
@@ -223,7 +223,7 @@ void BossEnemy::StartDefeatedSequence()
 		{
 			break;
 		}
-		if (Length(sampledWorldPosition - cameraPosition) >= defeatedFogEndDistance_)
+		if (Dict::Length(sampledWorldPosition - cameraPosition) >= defeatedFogEndDistance_)
 		{
 			defeatedRailTargetTravelDistance_ = travelDistance;
 			break;
@@ -233,7 +233,7 @@ void BossEnemy::StartDefeatedSequence()
 	if (defeatedRailTargetTravelDistance_ <= 0.0f)
 	{
 		const float currentCameraDistance =
-			Length(GetWorldPosition() - cameraPosition);
+			Dict::Length(GetWorldPosition() - cameraPosition);
 		defeatedRailTargetTravelDistance_ =
 			defeatedFogEndDistance_ + currentCameraDistance;
 	}
@@ -262,7 +262,7 @@ void BossEnemy::UpdateDefeatedSequence(float deltaTime)
 	defeatedRailTravelDistance_ = std::min(
 		defeatedRailTravelDistance_ + defeatedRailAdvanceSpeed_ * deltaTime,
 		defeatedRailTargetTravelDistance_);
-	Vector3 position = GetTranslate();
+	Dict::Vector3 position = GetTranslate();
 	position.z = defeatedRailStartZ_ + defeatedRailTravelDistance_;
 	SetTranslate(position);
 	const float accelerationProgress = std::clamp(
@@ -289,7 +289,7 @@ float BossEnemy::GetRailFollowBlend() const
 	return IsDeathEffectActive() ? 1.0f : 0.0f;
 }
 
-Vector3 BossEnemy::GetVisualRotationOffset() const
+Dict::Vector3 BossEnemy::GetVisualRotationOffset() const
 {
 	if (IsDeathEffectActive())
 	{
@@ -307,7 +307,7 @@ void BossEnemy::UpdateDebugUI()
 #ifdef _DEBUG
 	if (animatedObject_)
 	{
-		MaterialInstance* material = animatedObject_->GetMaterial(0);
+		Dict::MaterialInstance* material = animatedObject_->GetMaterial(0);
 		float environmentCoefficient = material->GetEnvironmentCoefficient();
 		if (ImGui::SliderFloat(
 			"Environment Coefficient##BossEnemy",
@@ -371,7 +371,7 @@ void BossEnemy::PlayAnimation(const std::string& name, bool isLoop)
 }
 
 void BossEnemy::SetAnimationRangeFrames(
-	float startFrame, float endFrame, AnimationRangeMode mode)
+	float startFrame, float endFrame, Dict::AnimationRangeMode mode)
 {
 	if (animatedObject_)
 	{
@@ -429,11 +429,11 @@ void BossEnemy::Shot()
 
 void BossEnemy::FireProjectile()
 {
-	Vector3 bulletDirection = { 0.0f, 0.0f, -1.0f };
-	const Vector3 toPlayer = GetPlayerLocalPosition() - GetTranslate();
-	if (Length(toPlayer) > kDirectionEpsilon_)
+	Dict::Vector3 bulletDirection = { 0.0f, 0.0f, -1.0f };
+	const Dict::Vector3 toPlayer = GetPlayerLocalPosition() - GetTranslate();
+	if (Dict::Length(toPlayer) > kDirectionEpsilon_)
 	{
-		bulletDirection = Normalize(toPlayer);
+		bulletDirection = Dict::Normalize(toPlayer);
 	}
 	BulletManager::GetInstance()->CreateEnemyBullet(
 		GetTranslate(), bulletDirection * bulletSpeed_, GetParentWorldTransform());

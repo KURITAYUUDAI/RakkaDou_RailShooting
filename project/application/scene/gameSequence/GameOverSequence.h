@@ -8,13 +8,13 @@
 
 class Player;
 class RailCameraController;
-class Text;
+namespace Dict { class Text; }
 
 struct GameOverDependencies
 {
 	Player& player;
 	RailCameraController& railCamera;
-	PostEffectController& postEffects;
+	Dict::PostEffectController& postEffects;
 };
 
 struct GameOverConfig
@@ -79,9 +79,9 @@ private:
 
 	State state_ = State::Impact;
 	float textTimer_ = 0.0f;
-	Vector3 cameraBaseOffset_{};
-	std::unique_ptr<Text> gameOverText_;
+	Dict::Vector3 cameraBaseOffset_{};
+	std::unique_ptr<Dict::Text> gameOverText_;
 
-	PostEffectHandle vignetteHandle_ = kInvalidPostEffectHandle;
-	PostEffectHandle hsvHandle_ = kInvalidPostEffectHandle;
+	Dict::PostEffectHandle vignetteHandle_ = Dict::kInvalidPostEffectHandle;
+	Dict::PostEffectHandle hsvHandle_ = Dict::kInvalidPostEffectHandle;
 };

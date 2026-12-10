@@ -1,6 +1,9 @@
 #include "AnimatedObject3d.h"
 #include "ModelManager.h"
 
+namespace Dict
+{
+
 std::shared_ptr<AnimatedModelAsset> CreateAnimatedModelAsset(const std::string& directoryPath, const std::string& filename)
 {
     ModelManager::GetInstance()->LoadModel(directoryPath, filename);
@@ -177,3 +180,5 @@ void AnimatedObject3d::DispatchSkinning()
         meshSkins_[meshIndex]->Dispatch(*asset_->skinBindings[meshIndex], computePsoName_);
     }
 }
+
+} // namespace Dict

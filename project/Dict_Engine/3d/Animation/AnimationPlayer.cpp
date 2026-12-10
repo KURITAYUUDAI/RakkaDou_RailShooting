@@ -1,6 +1,9 @@
 #include "AnimationPlayer.h"
 #include "AnimationUtility.h"
 
+namespace Dict
+{
+
 void AnimationPlayer::Play(const Animation* animation, bool isLoop)
 {
     currentAnimation_ = animation;
@@ -172,3 +175,5 @@ void AnimationPlayer::ReleasePlaybackRange()
     isRangeHolding_ = false;
     Resume();
 }
+
+} // namespace Dict

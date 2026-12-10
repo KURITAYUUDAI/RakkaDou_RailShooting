@@ -1,5 +1,8 @@
 #include "JSONUtility.h"
 
+namespace Dict
+{
+
 namespace JSONUtility
 {
 	bool TryReadVector3(const nlohmann::json& value, Vector3& output)
@@ -51,3 +54,5 @@ namespace JSONUtility
 		return TryReadVector4(value, result) ? result : fallback;
 	}
 }
+
+} // namespace Dict

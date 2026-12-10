@@ -62,18 +62,18 @@ public:
 
 public:  // 外部入出力
 
-	bool GetEnemyPosition(EnemyID id, Vector3& outPosition) const;
+	bool GetEnemyPosition(EnemyID id, Dict::Vector3& outPosition) const;
 	bool GetIsDead(EnemyID id) const;
-	EnemyID FindNearestEnemyID(const Vector3& position) const;
+	EnemyID FindNearestEnemyID(const Dict::Vector3& position) const;
 	bool TryGetEnemyTarget(
 		EnemyID id, EnemyTargetInfo& outTarget) const override;
 	bool TryGetNearestEnemyTarget(
-		const Vector3& origin, EnemyTargetInfo& outTarget) const override;
+		const Dict::Vector3& origin, EnemyTargetInfo& outTarget) const override;
 	bool GetIsEmpty() const { return enemies_.empty(); }
 
 	void SetRailFollowContext(
 		const CaveRailPath* path, float viewerDistance,
-		const Vector3& pathWorldOffset);
+		const Dict::Vector3& pathWorldOffset);
 
 public:
 
@@ -100,8 +100,8 @@ private:
 	static inline const int kMaxEnemy = 100;
 
 	std::string psoName_ = "Enemy";
-	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
-	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
+	Dict::PSOManager::BlendMode blendMode_ = Dict::PSOManager::BlendMode::Normal;
+	Dict::PSOManager::FillMode fillMode_ = Dict::PSOManager::FillMode::kSolid;
 
 	EnemyRailFollowContext railFollowContext_{};
 

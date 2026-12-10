@@ -2,6 +2,9 @@
 #include "SrvManager.h"
 #include "Logger.h"
 
+namespace Dict
+{
+
 void ComputeParticle::Initialize(uint32_t maxParticleCount)
 {
 	maxParticleCount_ = maxParticleCount;
@@ -239,3 +242,5 @@ void ComputeEmitter::TransitionEmitterResource(D3D12_RESOURCE_STATES nextState)
 
 	emitterState_ = nextState;
 }
+
+} // namespace Dict

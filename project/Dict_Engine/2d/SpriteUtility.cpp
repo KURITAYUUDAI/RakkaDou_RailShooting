@@ -1,5 +1,8 @@
 #include "SpriteUtility.h"
 
+namespace Dict
+{
+
 std::unique_ptr<Sprite> SpriteUtility::Create(
 	const std::string& textureFilePath,
 	const Vector2& position,
@@ -12,3 +15,5 @@ std::unique_ptr<Sprite> SpriteUtility::Create(
 	sprite->AdjustTextureSize();
 	return sprite;
 }
+
+} // namespace Dict

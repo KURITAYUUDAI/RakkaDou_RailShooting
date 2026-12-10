@@ -1,6 +1,9 @@
 #include "PostEffectController.h"
 #include "Logger.h"
 
+namespace Dict
+{
+
 void PostEffectController::Update(float deltaTime)
 {
     for (auto& active : activeEffects_)
@@ -164,3 +167,5 @@ void PostEffectController::FlushCancelRequests()
             }),
         activeEffects_.end());
 }
+
+} // namespace Dict

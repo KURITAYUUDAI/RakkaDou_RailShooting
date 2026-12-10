@@ -6,6 +6,9 @@
 #include <algorithm>
 #include <cmath>
 
+namespace Dict
+{
+
 namespace
 {
 	constexpr float kContactEpsilon = 0.000001f;
@@ -354,3 +357,5 @@ void Collider::OnCollision(Collider* other, const CollisionContact& contact)
         return;
     }
 }
+
+} // namespace Dict

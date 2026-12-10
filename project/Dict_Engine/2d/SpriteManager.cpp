@@ -1,6 +1,9 @@
 #include "SpriteManager.h"
 #include "Logger.h"
 
+namespace Dict
+{
+
 std::unique_ptr<SpriteManager> SpriteManager::instance_ = nullptr;
 
 SpriteManager* SpriteManager::GetInstance()
@@ -300,3 +303,5 @@ void SpriteManager::Finalize()
 //	assert(SUCCEEDED(hr));
 //
 //}
+
+} // namespace Dict

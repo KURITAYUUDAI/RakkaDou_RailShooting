@@ -8,6 +8,9 @@
 #include <cstdint>
 #include <algorithm>
 
+namespace Dict
+{
+
 class EventBus
 {
 public:
@@ -153,3 +156,5 @@ private:
     EventBus* eventBus_ = nullptr;
     std::vector<EventBus::SubscriptionID> subscriptionIDs_;
 };
+
+} // namespace Dict

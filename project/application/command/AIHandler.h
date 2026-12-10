@@ -9,7 +9,7 @@ class AIHandler
 {
 public:
 
-	Vector2 GetDirection();
+	Dict::Vector2 GetDirection();
 	bool IsShot(const float& deltaTime);
 	bool IsAttack(const float& deltaTime);
 

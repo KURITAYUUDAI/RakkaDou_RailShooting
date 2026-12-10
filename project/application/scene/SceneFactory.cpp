@@ -4,7 +4,7 @@
 #include "GamePlayScene.h"
 #include "TestScene.h"
 
-std::unique_ptr<BaseScene> SceneFactory::CreateScene(const std::string& sceneName)
+std::unique_ptr<Dict::BaseScene> SceneFactory::CreateScene(const std::string& sceneName)
 {
     // 次のシーンを生成
     

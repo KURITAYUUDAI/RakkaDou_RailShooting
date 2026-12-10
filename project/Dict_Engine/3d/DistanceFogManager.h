@@ -6,6 +6,9 @@
 #include <cstdint>
 #include <memory>
 
+namespace Dict
+{
+
 class DistanceFogManager
 {
 public:
@@ -58,3 +61,5 @@ private:
 	DistanceFogManager& operator=(const DistanceFogManager&) = delete;
 	friend struct std::default_delete<DistanceFogManager>;
 };
+
+} // namespace Dict

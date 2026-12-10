@@ -6,8 +6,8 @@
 struct EnemyTargetInfo
 {
 	EnemyID id = 0;
-	Vector3 worldPosition{};
-	Vector3 worldVelocity{};
+	Dict::Vector3 worldPosition{};
+	Dict::Vector3 worldVelocity{};
 	bool canReceiveMeleeApproach = false;
 };
 
@@ -19,5 +19,5 @@ public:
 	virtual bool TryGetEnemyTarget(
 		EnemyID id, EnemyTargetInfo& outTarget) const = 0;
 	virtual bool TryGetNearestEnemyTarget(
-		const Vector3& origin, EnemyTargetInfo& outTarget) const = 0;
+		const Dict::Vector3& origin, EnemyTargetInfo& outTarget) const = 0;
 };

@@ -1,5 +1,8 @@
 #include "ChronoManager.h"
 
+namespace Dict
+{
+
 namespace
 {
 	// Frame pacing
@@ -103,3 +106,5 @@ void ChronoManager::End()
 	end_ = std::chrono::high_resolution_clock::now();
 	duratetionMiliSec_ += std::chrono::duration_cast<std::chrono::milliseconds>(end_ - start_).count();
 }
+
+} // namespace Dict

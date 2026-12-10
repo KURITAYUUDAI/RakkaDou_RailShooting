@@ -17,11 +17,11 @@
 namespace
 {
 	// Entry placement
-	const Vector3 kDefaultDoorPosition = { 0.0f, 3.2f, 8.0f };
-	const Vector3 kDefaultPlayerStartPosition = { 0.0f, -1.7f, -7.0f };
-	const Vector3 kDefaultPlayerDoorPosition = { 0.0f, 0.0f, 1.5f };
-	const Vector3 kDefaultPlayerDiveEndPosition = { 0.0f, 0.0f, 10.5f };
-	const Vector3 kDefaultGameplayPlayerRailPosition =
+	const Dict::Vector3 kDefaultDoorPosition = { 0.0f, 3.2f, 8.0f };
+	const Dict::Vector3 kDefaultPlayerStartPosition = { 0.0f, -1.7f, -7.0f };
+	const Dict::Vector3 kDefaultPlayerDoorPosition = { 0.0f, 0.0f, 1.5f };
+	const Dict::Vector3 kDefaultPlayerDiveEndPosition = { 0.0f, 0.0f, 10.5f };
+	const Dict::Vector3 kDefaultGameplayPlayerRailPosition =
 		{ 0.0f, -1.7f, -7.5f };
 	const float kGameplayBattleSpaceCenterZ = 22.5f;
 
@@ -44,8 +44,8 @@ namespace
 	const float kDefaultBlurMaxWidth = 0.02f;
 	const float kApproachOpacityDurationRatio = 0.35f;
 
-	Vector3 CalculateGameplayCameraForwardOffset(
-		const Vector3& playerLocalPosition)
+	Dict::Vector3 CalculateGameplayCameraForwardOffset(
+		const Dict::Vector3& playerLocalPosition)
 	{
 		return {
 			-playerLocalPosition.x,
@@ -143,8 +143,8 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 		stateTimer_ += deltaTime;
 		const float duration = std::max(config_.approachDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
-		const float easedProgress = SmoothStep01(progress);
-		const Vector3 playerPosition = Lerp(
+		const float easedProgress = Dict::SmoothStep01(progress);
+		const Dict::Vector3 playerPosition = Dict::Lerp(
 			config_.playerStartPosition,
 			config_.playerDoorPosition,
 			easedProgress);
@@ -174,7 +174,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 		stateTimer_ += deltaTime;
 		const float duration = std::max(config_.doorOpenDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
-		doorProgress_ = SmoothStep01(progress);
+		doorProgress_ = Dict::SmoothStep01(progress);
 		if (progress >= 1.0f)
 		{
 			StartBlur();
@@ -190,7 +190,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 		const float duration = std::max(config_.diveDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float easedProgress = progress * progress;
-		const Vector3 playerPosition = Lerp(
+		const Dict::Vector3 playerPosition = Dict::Lerp(
 			config_.playerDoorPosition,
 			config_.playerDiveEndPosition,
 			easedProgress);
@@ -217,7 +217,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 		const float duration = std::max(config_.whiteOutDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		whiteOverlay_->SetColor(
-			{ 1.0f, 1.0f, 1.0f, SmoothStep01(progress) });
+			{ 1.0f, 1.0f, 1.0f, Dict::SmoothStep01(progress) });
 		if (progress >= 1.0f)
 		{
 			BeginLookDown();
@@ -232,7 +232,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 		const float duration = std::max(config_.whiteFadeDuration, kMinimumDuration);
 		const float whiteProgress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		whiteOverlay_->SetColor(
-			{ 1.0f, 1.0f, 1.0f, 1.0f - SmoothStep01(whiteProgress) });
+			{ 1.0f, 1.0f, 1.0f, 1.0f - Dict::SmoothStep01(whiteProgress) });
 		break;
 	}
 
@@ -340,10 +340,10 @@ void StageEntrySequence::InitializeAssets()
 		return;
 	}
 
-	const auto createBox = [](const Vector3& scale, const Vector3& translate,
-		const Vector4& color)
+	const auto createBox = [](const Dict::Vector3& scale, const Dict::Vector3& translate,
+		const Dict::Vector4& color)
 		{
-			auto object = std::make_unique<Object3d>();
+			auto object = std::make_unique<Dict::Object3d>();
 			object->Initialize();
 			object->SetModel("stage_entry_box");
 			object->SetEnableLighting(false);
@@ -376,11 +376,11 @@ void StageEntrySequence::InitializeAssets()
 		{ 9.2f, 0.6f, 0.6f }, { 0.0f, 5.3f, 7.9f },
 		{ 0.12f, 0.14f, 0.2f, 1.0f });
 
-	whiteOverlay_ = std::make_unique<Sprite>();
+	whiteOverlay_ = std::make_unique<Dict::Sprite>();
 	whiteOverlay_->Initialize("white1x1.png");
 	whiteOverlay_->SetSize({
-		static_cast<float>(WindowsAPI::kClientWidth),
-		static_cast<float>(WindowsAPI::kClientHeight),
+		static_cast<float>(Dict::WindowsAPI::kClientWidth),
+		static_cast<float>(Dict::WindowsAPI::kClientHeight),
 	});
 	whiteOverlay_->SetColor({ 1.0f, 1.0f, 1.0f, 0.0f });
 
@@ -427,7 +427,7 @@ void StageEntrySequence::BeginLookDown()
 
 void StageEntrySequence::UpdateLookDownCamera()
 {
-	const Vector3 gameplayAnchor = TransformPosition(
+	const Dict::Vector3 gameplayAnchor = Dict::TransformPosition(
 		config_.gameplayPlayerRailPosition,
 		dependencies_.railCamera.GetBattleWorldTransform()->GetWorldMatrix());
 	const float turnDuration =
@@ -437,20 +437,20 @@ void StageEntrySequence::UpdateLookDownCamera()
 		turnDuration,
 		0.0f,
 		1.0f);
-	const float easedProgress = SmoothStep01(turnProgress);
-	const Quaternion railRotation =
+	const float easedProgress = Dict::SmoothStep01(turnProgress);
+	const Dict::Quaternion railRotation =
 		dependencies_.railCamera.GetWorldTransform()->GetRotateQuat();
-	const Quaternion cameraRotation = Slerp(
-		IdentityQuaternion(), railRotation, easedProgress);
-	const Vector3 railCameraOffset =
+	const Dict::Quaternion cameraRotation = Dict::Slerp(
+		Dict::IdentityQuaternion(), railRotation, easedProgress);
+	const Dict::Vector3 railCameraOffset =
 		dependencies_.railCamera.GetWorldPosition() - gameplayAnchor;
-	const Vector3 localCameraOffset = RotateVector(
-		railCameraOffset, Inverse(railRotation));
-	const Vector3 cameraOffset = RotateVector(
+	const Dict::Vector3 localCameraOffset = Dict::RotateVector(
+		railCameraOffset, Dict::Inverse(railRotation));
+	const Dict::Vector3 cameraOffset = Dict::RotateVector(
 		localCameraOffset, cameraRotation);
-	const Vector3 cameraPosition = gameplayAnchor + cameraOffset;
+	const Dict::Vector3 cameraPosition = gameplayAnchor + cameraOffset;
 
-	Camera* mainCamera = dependencies_.cameraManager.GetMainCamera();
+	Dict::Camera* mainCamera = dependencies_.cameraManager.GetMainCamera();
 	mainCamera->SetTranslate(cameraPosition);
 	mainCamera->SetRotateQuat(cameraRotation);
 	mainCamera->Update();
@@ -462,8 +462,8 @@ void StageEntrySequence::UpdateEntryObjects()
 	constexpr float doorHalfWidth = 2.0f;
 	const float leftHingeX = config_.doorPosition.x - 4.0f;
 	const float rightHingeX = config_.doorPosition.x + 4.0f;
-	const float leftAngle = -doorProgress_ * (pi / 2.0f);
-	const float rightAngle = doorProgress_ * (pi / 2.0f);
+	const float leftAngle = -doorProgress_ * (Dict::pi / 2.0f);
+	const float rightAngle = doorProgress_ * (Dict::pi / 2.0f);
 
 	backdrop_->SetTranslate({
 		config_.doorPosition.x,
@@ -550,11 +550,11 @@ void StageEntrySequence::UpdateBlur(float progress)
 
 void StageEntrySequence::StopBlur()
 {
-	if (blurHandle_ == kInvalidPostEffectHandle)
+	if (blurHandle_ == Dict::kInvalidPostEffectHandle)
 	{
 		return;
 	}
 
 	dependencies_.postEffects.Cancel(blurHandle_);
-	blurHandle_ = kInvalidPostEffectHandle;
+	blurHandle_ = Dict::kInvalidPostEffectHandle;
 }

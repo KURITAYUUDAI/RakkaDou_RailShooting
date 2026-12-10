@@ -4,6 +4,9 @@
 #include "PostEffectController.h"
 #include "Dissolve.h"
 
+namespace Dict
+{
+
 class DissolveTransition : public ITransitionTrack
 {
 public:
@@ -38,3 +41,4 @@ private:
     Setting setting_;
 };
 
+} // namespace Dict

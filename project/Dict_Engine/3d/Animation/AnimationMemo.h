@@ -16,6 +16,9 @@
 
 
 
+namespace Dict::Legacy
+{
+
 const uint32_t kNumMaxInfluence = 4;
 struct VertexInfluence
 {
@@ -44,3 +47,5 @@ SkinCluster CreateSkinCluster(const SkeletonAsset& skeletonAsset,
 	const MeshGeometry& mesh, const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>& descriptorHeap);
 
 void UpdateSkinCluster(SkinCluster& skincluster, const SkeletonPose& skeletonPose);
+
+} // namespace Dict::Legacy

@@ -4,32 +4,32 @@
 
 #include <memory>
 
-class Camera;
-class CameraManager;
+namespace Dict { class Camera; }
+namespace Dict { class CameraManager; }
 class CaveRailPath;
-class Object3d;
-class ParticleManager;
+namespace Dict { class Object3d; }
+namespace Dict { class ParticleManager; }
 class RailCameraController;
 class SkyBox;
 class Terrain;
 
 struct CaveGameplayEnvironmentDependencies
 {
-	Camera& camera;
-	CameraManager& cameraManager;
+	Dict::Camera& camera;
+	Dict::CameraManager& cameraManager;
 	RailCameraController& railCamera;
 	CaveRailPath& railPath;
-	ParticleManager& particleManager;
+	Dict::ParticleManager& particleManager;
 };
 
 struct CaveGameplayEnvironmentConfig
 {
 	CaveGameplayEnvironmentConfig();
 
-	Vector3 entranceScale{};
-	Vector3 entrancePosition{};
-	Vector3 groundScale{};
-	Vector3 groundPosition{};
+	Dict::Vector3 entranceScale{};
+	Dict::Vector3 entrancePosition{};
+	Dict::Vector3 groundScale{};
+	Dict::Vector3 groundPosition{};
 
 	float normalRailSpeed = 0.0f;
 	float fogBaseStart = 0.0f;
@@ -62,7 +62,7 @@ public:
 	void UpdateFog(float playerHeight);
 	void UpdateWindLines(
 		float deltaTime,
-		const Vector3& playerWorldPosition,
+		const Dict::Vector3& playerWorldPosition,
 		float currentSpeed,
 		bool active);
 
@@ -88,7 +88,7 @@ private:
 
 	std::unique_ptr<SkyBox> skyBox_;
 	std::unique_ptr<Terrain> terrain_;
-	std::unique_ptr<Object3d> entrance_;
-	std::unique_ptr<Object3d> ground_;
-	std::unique_ptr<Object3d> fogEndPlane_;
+	std::unique_ptr<Dict::Object3d> entrance_;
+	std::unique_ptr<Dict::Object3d> ground_;
+	std::unique_ptr<Dict::Object3d> fogEndPlane_;
 };

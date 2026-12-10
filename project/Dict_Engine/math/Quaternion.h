@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include "myMath.h"
 
+namespace Dict
+{
+
 struct Quaternion
 {
 	float x, y, z, w;
@@ -110,3 +113,5 @@ Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Quaternion& rotate, const
 //	interpolate[i] = Slerp(rotation0, rotation1, t[i]);
 //
 //}
+
+} // namespace Dict

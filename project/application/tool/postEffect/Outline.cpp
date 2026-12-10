@@ -17,7 +17,7 @@ void Outline::Initialize(uint32_t width, uint32_t height)
 void Outline::Finalize()
 {}
 
-std::vector<PostEffect::PassFunc> Outline::GetPasses()
+std::vector<Dict::PostEffect::PassFunc> Outline::GetPasses()
 {
     return 
     {
@@ -28,7 +28,7 @@ std::vector<PostEffect::PassFunc> Outline::GetPasses()
     };
 }
 
-std::vector<std::vector<PostEffect::PassBarrier>> Outline::GetBarriers()
+std::vector<std::vector<Dict::PostEffect::PassBarrier>> Outline::GetBarriers()
 {
     return 
     {
@@ -44,13 +44,13 @@ std::vector<std::vector<PostEffect::PassBarrier>> Outline::GetBarriers()
 
 void Outline::Pass(D3D12_CPU_DESCRIPTOR_HANDLE destRTV, uint32_t srcSRVIndex)
 {
-    auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
-    auto* srvManager = SrvManager::GetInstance();
+    auto* cmdList = Dict::DirectXBase::GetInstance()->GetCommandList();
+    auto* srvManager = Dict::SrvManager::GetInstance();
 	BeginFullscreenPass(destRTV, srcSRVIndex, kPsoName_);
 	cmdList->SetGraphicsRootDescriptorTable(
 		1, srvManager->GetGPUDescriptorHandle(depthStencilSrvIndex_));
 
-	CameraManager::GetInstance()->SetCbufferProjectionInverseResource(2);
+	Dict::CameraManager::GetInstance()->SetCbufferProjectionInverseResource(2);
 	DrawFullscreenTriangle();
 }
 
@@ -87,14 +87,14 @@ void Outline::RegisterPSOs()
 
         // バイリニア + クランプ（線形サンプリング最適化に必須）
         D3D12_STATIC_SAMPLER_DESC sampler[2]{};
-        sampler[0] = PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+        sampler[0] = Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
         sampler[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
 		sampler[0].ShaderRegister = 0; // s0
         sampler[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
 
-		sampler[1] = PSOManager::GetInstance()->GetDefaultStaticSamplerDesc(); 
+		sampler[1] = Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc(); 
 		sampler[1].Filter = D3D12_FILTER_MIN_MAG_MIP_POINT;
 		sampler[1].ShaderRegister = 1; // s1
 		sampler[1].AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -108,37 +108,37 @@ void Outline::RegisterPSOs()
 		sigDesc.pStaticSamplers = sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(sigDesc);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(sigDesc);
         };
 
     auto makeInputLayout = [](){
         return std::vector<D3D12_INPUT_ELEMENT_DESC>{};
         };
 
-    PSOManager::PSOConfig configH{};
+    Dict::PSOManager::PSOConfig configH{};
     configH.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     configH.pixelShaderPath = L"resources/shaders/PostEffect/DepthBasedOutline.PS.hlsl";
     configH.rootSignatureGenerator = makeRootSignature;
     configH.inputLayoutGenerator = makeInputLayout;
     configH.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, configH);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, configH);
 
 }
 
 void Outline::CreateDepthStencilResource()
 {
-	depthStencilSrvIndex_ = SrvManager::GetInstance()->AllocateIndex();
+	depthStencilSrvIndex_ = Dict::SrvManager::GetInstance()->AllocateIndex();
 
-	depthStencilResource_ = DirectXBase::GetInstance()->GetDepthResource();
+	depthStencilResource_ = Dict::DirectXBase::GetInstance()->GetDepthResource();
 
     D3D12_SHADER_RESOURCE_VIEW_DESC depthTextureSrvDesc{};
     depthTextureSrvDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
     depthTextureSrvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
     depthTextureSrvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
     depthTextureSrvDesc.Texture2D.MipLevels = 1;
-    DirectXBase::GetInstance()->GetDevice()->CreateShaderResourceView(
+    Dict::DirectXBase::GetInstance()->GetDevice()->CreateShaderResourceView(
         depthStencilResource_, &depthTextureSrvDesc,
-        SrvManager::GetInstance()->GetCPUDescriptorHandle(depthStencilSrvIndex_));
+        Dict::SrvManager::GetInstance()->GetCPUDescriptorHandle(depthStencilSrvIndex_));
 }
 
 

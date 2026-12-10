@@ -2,6 +2,9 @@
 #include "UIUtility.h"
 #include <algorithm>
 
+namespace Dict
+{
+
 template<class ViewModelType>
 class UIBase
 {
@@ -28,3 +31,4 @@ protected:
     bool isVisible_ = true;
 };
 
+} // namespace Dict

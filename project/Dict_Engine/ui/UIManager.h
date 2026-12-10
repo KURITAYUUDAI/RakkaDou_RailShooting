@@ -4,6 +4,9 @@
 #include <list>
 #include <memory>
 
+namespace Dict
+{
+
 template<class ViewModelType>
 class UIManager
 {
@@ -98,3 +101,4 @@ private:
     UIID nextUIID_ = 1;
 };
 
+} // namespace Dict

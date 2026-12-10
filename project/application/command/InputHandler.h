@@ -6,7 +6,7 @@ class IInputHandler
 {
 public:
 	virtual ~IInputHandler() = default;
-	virtual Vector2 GetDirection() = 0;
+	virtual Dict::Vector2 GetDirection() = 0;
 	virtual bool IsActionPressed(InputAction action) = 0;
 	virtual bool IsActionTriggered(InputAction action) = 0;
 };
@@ -22,7 +22,7 @@ public:
 	{
 	}
 
-	Vector2 GetDirection() override;
+	Dict::Vector2 GetDirection() override;
 	bool IsActionPressed(InputAction action) override;
 	bool IsActionTriggered(InputAction action) override;
 

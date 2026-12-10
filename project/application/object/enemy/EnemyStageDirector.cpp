@@ -214,8 +214,8 @@ void EnemyStageDirector::DrawDebugUI() const
 				continue;
 			}
 
-			const Vector3& spawnPosition = enemy->GetSpawnPosition();
-			const Vector3& currentPosition = enemy->GetTranslate();
+			const Dict::Vector3& spawnPosition = enemy->GetSpawnPosition();
+			const Dict::Vector3& currentPosition = enemy->GetTranslate();
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
 			ImGui::Text("%u", static_cast<unsigned int>(id));

@@ -2,6 +2,9 @@
 #include "myMath.h"
 #include "WorldTransform.h"
 
+namespace Dict
+{
+
 class Camera
 {
 public:	// メンバ関数
@@ -102,3 +105,4 @@ protected:	// メンバ変数
 
 };
 
+} // namespace Dict

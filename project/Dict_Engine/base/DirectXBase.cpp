@@ -13,6 +13,9 @@
 #include "SrvManager.h"
 #include "OffscreenRender.h"
 
+namespace Dict
+{
+
 using namespace Logger;
 using namespace StringUtility;
 
@@ -912,3 +915,5 @@ Matrix4x4 MakeViewportMatrix(D3D12_VIEWPORT viewport)
 		viewport.TopLeftX + (viewport.Width / 2.0f), viewport.TopLeftY + (viewport.Height / 2.0f), viewport.MinDepth, 1.0f
 	};
 }
+
+} // namespace Dict

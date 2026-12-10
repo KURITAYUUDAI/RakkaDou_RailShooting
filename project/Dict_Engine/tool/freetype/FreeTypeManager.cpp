@@ -4,6 +4,9 @@
 #include "Logger.h"
 #include "ResourcePath.h"
 
+namespace Dict
+{
+
 std::unique_ptr<FreeTypeManager> FreeTypeManager::instance_ = nullptr;
 
 
@@ -69,3 +72,4 @@ FT_Face FreeTypeManager::GetOrLoadFace(const std::string& fontPath)
     return face;
 }
 
+} // namespace Dict

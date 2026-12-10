@@ -4,6 +4,9 @@
 #include "SrvManager.h"
 #include <cassert>
 
+namespace Dict
+{
+
 // ---------------------------------------------------------------
 //  リソースバリアヘルパー
 // ---------------------------------------------------------------
@@ -78,3 +81,5 @@ void PostEffect::DrawFullscreenPass(
 		1, constantBufferAddress);
 	DrawFullscreenTriangle();
 }
+
+} // namespace Dict

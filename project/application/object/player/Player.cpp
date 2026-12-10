@@ -25,14 +25,14 @@
 namespace
 {
 	// Title presentation transform
-	const Vector3 kTitlePlayerRotation = { pi / 2.0f, 0.0f, 0.0f };
-	const Vector3 kTitlePlayerPosition = { 0.0f, 0.0f, -2.0f };
-	const Vector3 kTitleRightHandScale = { 0.35f, 0.35f, 0.35f };
-	const Vector3 kTitleRightHandRotation = { 0.0f, -1.84f, 0.05f };
-	const Vector3 kTitleRightHandPosition = { 1.2f, 0.0f, 0.0f };
-	const Vector3 kTitleLeftHandScale = { 0.35f, 0.35f, 0.35f };
-	const Vector3 kTitleLeftHandRotation = { 0.0f, 1.84f, -0.05f };
-	const Vector3 kTitleLeftHandPosition = { -1.2f, 0.0f, 0.0f };
+	const Dict::Vector3 kTitlePlayerRotation = { Dict::pi / 2.0f, 0.0f, 0.0f };
+	const Dict::Vector3 kTitlePlayerPosition = { 0.0f, 0.0f, -2.0f };
+	const Dict::Vector3 kTitleRightHandScale = { 0.35f, 0.35f, 0.35f };
+	const Dict::Vector3 kTitleRightHandRotation = { 0.0f, -1.84f, 0.05f };
+	const Dict::Vector3 kTitleRightHandPosition = { 1.2f, 0.0f, 0.0f };
+	const Dict::Vector3 kTitleLeftHandScale = { 0.35f, 0.35f, 0.35f };
+	const Dict::Vector3 kTitleLeftHandRotation = { 0.0f, 1.84f, -0.05f };
+	const Dict::Vector3 kTitleLeftHandPosition = { -1.2f, 0.0f, 0.0f };
 
 	// Player material tuning
 	const float kPlayerEnvironmentCoefficient = 0.2f;
@@ -40,23 +40,23 @@ namespace
 	const float kPlayerSpecularStrength = 0.25f;
 
 	// Gameplay hand transforms
-	const Vector3 kMeleeHandScale = { 0.35f, 0.35f, 0.35f };
-	const Vector3 kMeleeHandPosition = { 0.8f, 0.0f, 0.5f };
-	const Vector3 kLeftHandScale = { 0.35f, 0.35f, 0.35f };
-	const Vector3 kLeftHandPosition = { -1.4f, 0.0f, 0.0f };
+	const Dict::Vector3 kMeleeHandScale = { 0.35f, 0.35f, 0.35f };
+	const Dict::Vector3 kMeleeHandPosition = { 0.8f, 0.0f, 0.5f };
+	const Dict::Vector3 kLeftHandScale = { 0.35f, 0.35f, 0.35f };
+	const Dict::Vector3 kLeftHandPosition = { -1.4f, 0.0f, 0.0f };
 
 	// Player collision tuning
-	const Vector3 kPlayerColliderSize = { 2.0f, 2.0f, 2.0f };
+	const Dict::Vector3 kPlayerColliderSize = { 2.0f, 2.0f, 2.0f };
 	const float kMeleeColliderRadius = 2.0f;
 
 	// Melee follow-up presentation
-	const Vector3 kMeleeFollowUpEffectScale = { 0.75f, 0.75f, 0.75f };
-	const Vector4 kMeleeFollowUpEffectColor = { 2.0f, 2.0f, 2.0f, 0.0f };
+	const Dict::Vector3 kMeleeFollowUpEffectScale = { 0.75f, 0.75f, 0.75f };
+	const Dict::Vector4 kMeleeFollowUpEffectColor = { 2.0f, 2.0f, 2.0f, 0.0f };
 
 	// Avoid effect tuning
-	const PrimitiveManager::RingConfig kAvoidRingConfig = []
+	const Dict::PrimitiveManager::RingConfig kAvoidRingConfig = []
 	{
-		PrimitiveManager::RingConfig config;
+		Dict::PrimitiveManager::RingConfig config;
 		config.segments = 32;
 		config.innerRadius = 1.5f;
 		config.outerRadius = 2.0f;
@@ -64,19 +64,19 @@ namespace
 		config.outerColor = { 0.0f, 5.0f, 5.0f, 1.0f };
 		config.uvScaleU = 2.0f;
 		config.uvScaleV = 0.1f;
-		config.endAngle = 2.0f * pi;
+		config.endAngle = 2.0f * Dict::pi;
 		config.alphaFade.startFadeRange = 0.1f;
 		config.alphaFade.endFadeRange = 0.1f;
 		return config;
 	}();
-	const Vector3 kAvoidParticleStartScale = { 0.35f, 0.35f, 0.35f };
-	const Vector3 kAvoidParticleEndScale = { 2.5f, 2.5f, 2.5f };
+	const Dict::Vector3 kAvoidParticleStartScale = { 0.35f, 0.35f, 0.35f };
+	const Dict::Vector3 kAvoidParticleEndScale = { 2.5f, 2.5f, 2.5f };
 	const float kAvoidParticleLifeTime = 0.35f;
 
 	// Charge effect tuning
-	const PrimitiveManager::RingConfig kChargeRingConfig = []
+	const Dict::PrimitiveManager::RingConfig kChargeRingConfig = []
 	{
-		PrimitiveManager::RingConfig config;
+		Dict::PrimitiveManager::RingConfig config;
 		config.segments = 48;
 		config.doubleSided = true;
 		config.innerRadius = 1.7f;
@@ -85,7 +85,7 @@ namespace
 		config.outerColor = { 0.0f, 0.8f, 5.0f, 1.0f };
 		return config;
 	}();
-	const Vector4 kChargeRingColor = { 0.0f, 0.4f, 3.0f, 1.0f };
+	const Dict::Vector4 kChargeRingColor = { 0.0f, 0.4f, 3.0f, 1.0f };
 
 	// Damage feedback tuning
 	const float kDefeatShakeDuration = 0.45f;
@@ -209,22 +209,22 @@ void Player::Initialize(Mode mode)
 	modeStrategy_ = CreatePlayerModeStrategy(mode);
 	deltaTime_ = 1.0f / 60.0f; // 仮の値。実際のゲームループで更新されるべ
 
-	PSOManager::GetInstance()->RegisterSkinningPSO();
-	PSOManager::GetInstance()->RegisterSkinningComputePSO();
-	PSOManager::GetInstance()->CreateLightingDissolvePSO();
+	Dict::PSOManager::GetInstance()->RegisterSkinningPSO();
+	Dict::PSOManager::GetInstance()->RegisterSkinningComputePSO();
+	Dict::PSOManager::GetInstance()->CreateLightingDissolvePSO();
 
-	ModelManager::GetInstance()->LoadModel("", "sphere.obj");
-	ModelManager::GetInstance()->LoadModel("player", "player.obj");
-	ModelManager::GetInstance()->LoadModel("Animation", "walk.gltf");
-	ModelManager::GetInstance()->LoadModel("RightHand", "RightHand.obj");
-	ModelManager::GetInstance()->LoadModel("LeftHand", "LeftHand.obj");
-	ModelManager::GetInstance()->LoadModel("playerBullet", "playerBullet.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("", "sphere.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("player", "player.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("Animation", "walk.gltf");
+	Dict::ModelManager::GetInstance()->LoadModel("RightHand", "RightHand.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("LeftHand", "LeftHand.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("playerBullet", "playerBullet.obj");
 
-	ModelManager::GetInstance()->LoadModel("Player", "Player.gltf");
+	Dict::ModelManager::GetInstance()->LoadModel("Player", "Player.gltf");
 
-	animatedModelAsset_ = CreateAnimatedModelAsset("Player", "Player.gltf");
+	animatedModelAsset_ = Dict::CreateAnimatedModelAsset("Player", "Player.gltf");
 
-	object3d_ = std::make_unique<AnimatedObject3d>();
+	object3d_ = std::make_unique<Dict::AnimatedObject3d>();
 	object3d_->Initialize(animatedModelAsset_);
 	object3d_->SetModel("Player.gltf");
 	PlayDefaultAnimation();
@@ -232,11 +232,11 @@ void Player::Initialize(Mode mode)
 	object3d_->SetShininess(kPlayerShininess);
 	object3d_->SetSpecularStrength(kPlayerSpecularStrength);
 	particleParentHandle_ =
-		ParticleManager::GetInstance()->RegisterParticleParent();
+		Dict::ParticleManager::GetInstance()->RegisterParticleParent();
 	effectSpaceParticleParentHandle_ =
-		ParticleManager::GetInstance()->RegisterParticleParent();
+		Dict::ParticleManager::GetInstance()->RegisterParticleParent();
 
-	objectMeleeHand_ = std::make_unique<Object3d>();
+	objectMeleeHand_ = std::make_unique<Dict::Object3d>();
 	objectMeleeHand_->Initialize();
 	objectMeleeHand_->SetModel("RightHand.obj");
 	objectMeleeHand_->SetPsoName("LightingDissolve");
@@ -245,10 +245,10 @@ void Player::Initialize(Mode mode)
 	objectMeleeHand_->SetSpecularStrength(kPlayerSpecularStrength);
 	objectMeleeHand_->SetParent(object3d_->GetWorldTransform());
 	meleeHandTransform_.scale = kMeleeHandScale;
-	meleeHandTransform_.rotate = { 0.0f, pi, 0.0f };
+	meleeHandTransform_.rotate = { 0.0f, Dict::pi, 0.0f };
 	meleeHandTransform_.translate = kMeleeHandPosition;
 
-	objectLeftHand_ = std::make_unique<Object3d>();
+	objectLeftHand_ = std::make_unique<Dict::Object3d>();
 	objectLeftHand_->Initialize();
 	objectLeftHand_->SetModel("LeftHand.obj");
 	objectLeftHand_->SetPsoName("LightingDissolve");
@@ -257,14 +257,14 @@ void Player::Initialize(Mode mode)
 	objectLeftHand_->SetSpecularStrength(kPlayerSpecularStrength);
 	objectLeftHand_->SetParent(object3d_->GetWorldTransform());
 	leftHandTransform_.scale = kLeftHandScale;
-	leftHandTransform_.rotate = { 0.0f, 0.0f, -pi / 2.0f };
+	leftHandTransform_.rotate = { 0.0f, 0.0f, -Dict::pi / 2.0f };
 	leftHandTransform_.translate = kLeftHandPosition;
 
-	objectMeleeFollowUpEffect_ = std::make_unique<Object3d>();
+	objectMeleeFollowUpEffect_ = std::make_unique<Dict::Object3d>();
 	objectMeleeFollowUpEffect_->Initialize();
 	objectMeleeFollowUpEffect_->SetModel("playerBullet.obj");
 	objectMeleeFollowUpEffect_->SetEnableLighting(false);
-	objectMeleeFollowUpEffect_->SetBlendMode(PSOManager::BlendMode::Add);
+	objectMeleeFollowUpEffect_->SetBlendMode(Dict::PSOManager::BlendMode::Add);
 	objectMeleeFollowUpEffect_->SetColor(kMeleeFollowUpEffectColor);
 	meleeFollowUpEffectTransform_.scale = kMeleeFollowUpEffectScale;
 	meleeFollowUpEffectTransform_.rotate = { 0.0f, 0.0f, 0.0f };
@@ -277,21 +277,21 @@ void Player::Initialize(Mode mode)
 
 	skinCluster_ = CreateSkinCluster(skeleton_, object3d_->GetModel()->GetMesh(0), skinClusterHeap_);*/
 
-	collider_ = std::make_unique<Collider>();
+	collider_ = std::make_unique<Dict::Collider>();
 	collider_->SetOwner(this);
-	collider_->SetShape(ColliderShape::AABB);
+	collider_->SetShape(Dict::ColliderShape::AABB);
 	collider_->SetSize(kPlayerColliderSize);
-	collider_->SetAttribute(CollisionAttribute::Player);
-	collider_->SetMask(CollisionAttribute::Player);
+	collider_->SetAttribute(Dict::CollisionAttribute::Player);
+	collider_->SetMask(Dict::CollisionAttribute::Player);
 
-	colliderAttack_ = std::make_unique<Collider>();
+	colliderAttack_ = std::make_unique<Dict::Collider>();
 	colliderAttack_->SetOwner(this);
 	colliderAttack_->SetOnCollision(
-		[this](Collider* self, Collider* other, const CollisionContact& contact)
+		[this](Dict::Collider* self, Dict::Collider* other, const Dict::CollisionContact& contact)
 		{ OnCollision(self, other, contact); });
 	colliderAttack_->SetRadius(kMeleeColliderRadius);
-	colliderAttack_->SetAttribute(CollisionAttribute::PlayerAttack);
-	colliderAttack_->SetMask(CollisionAttribute::Player);
+	colliderAttack_->SetAttribute(Dict::CollisionAttribute::PlayerAttack);
+	colliderAttack_->SetMask(Dict::CollisionAttribute::Player);
 	colliderAttack_->SetDamage(kMeleeDamage_);
 
 	transform_.scale = { 1.0f, 1.0f, 1.0f };
@@ -307,66 +307,66 @@ void Player::Initialize(Mode mode)
 	justAvoidDarken_ = std::make_unique<JustAvoidDarken>(
 		SceneManager::GetInstance()->GetPostEffectController());
 
-	PrimitiveManager::GetInstance()->CreateRing("ring_avoid", kAvoidRingConfig);
+	Dict::PrimitiveManager::GetInstance()->CreateRing("ring_avoid", kAvoidRingConfig);
 
-	PrimitiveManager::GetInstance()->CreateRing("ring_charge", kChargeRingConfig);
+	Dict::PrimitiveManager::GetInstance()->CreateRing("ring_charge", kChargeRingConfig);
 
-	ParticleManager::GetInstance()->CreateParticleGroup("ring_avoid", "gradationLine.png");
-	ParticleManager::GetInstance()->SetModel("ring_avoid", "ring_avoid");
-	ParticleManager::GetInstance()->SetIsMoveAccelerationField("ring_avoid", false);
-	ParticleManager::GetInstance()->SetIsBillboard("ring_avoid", true);
-	ParticleManager::GetInstance()->SetScaleOverLife(
+	Dict::ParticleManager::GetInstance()->CreateParticleGroup("ring_avoid", "gradationLine.png");
+	Dict::ParticleManager::GetInstance()->SetModel("ring_avoid", "ring_avoid");
+	Dict::ParticleManager::GetInstance()->SetIsMoveAccelerationField("ring_avoid", false);
+	Dict::ParticleManager::GetInstance()->SetIsBillboard("ring_avoid", true);
+	Dict::ParticleManager::GetInstance()->SetScaleOverLife(
 		"ring_avoid", kAvoidParticleStartScale, kAvoidParticleEndScale);
-	ParticleManager::GetInstance()->SetParticleLifeTime(
+	Dict::ParticleManager::GetInstance()->SetParticleLifeTime(
 		"ring_avoid", kAvoidParticleLifeTime);
 
-	ParticleManager::GetInstance()->CreateParticleGroup(
+	Dict::ParticleManager::GetInstance()->CreateParticleGroup(
 		"ring_bullet_parry", "gradationLine.png");
-	ParticleManager::GetInstance()->SetModel(
+	Dict::ParticleManager::GetInstance()->SetModel(
 		"ring_bullet_parry", "ring_avoid");
-	ParticleManager::GetInstance()->SetIsMoveAccelerationField(
+	Dict::ParticleManager::GetInstance()->SetIsMoveAccelerationField(
 		"ring_bullet_parry", false);
-	ParticleManager::GetInstance()->SetIsBillboard(
+	Dict::ParticleManager::GetInstance()->SetIsBillboard(
 		"ring_bullet_parry", true);
-	ParticleManager::GetInstance()->SetScaleOverLife(
+	Dict::ParticleManager::GetInstance()->SetScaleOverLife(
 		"ring_bullet_parry", { 0.25f, 0.25f, 0.25f }, { 1.8f, 1.8f, 1.8f });
-	ParticleManager::GetInstance()->SetParticleLifeTime(
+	Dict::ParticleManager::GetInstance()->SetParticleLifeTime(
 		"ring_bullet_parry", 0.2f);
-	ParticleManager::GetInstance()->SetBlendMode(
-		"ring_bullet_parry", PSOManager::BlendMode::Add);
+	Dict::ParticleManager::GetInstance()->SetBlendMode(
+		"ring_bullet_parry", Dict::PSOManager::BlendMode::Add);
 
-	PrimitiveManager::RingConfig hitRingConfig;
+	Dict::PrimitiveManager::RingConfig hitRingConfig;
 	hitRingConfig.segments = 48;
 	hitRingConfig.innerRadius = 0.72f;
 	hitRingConfig.outerRadius = 1.0f;
 	hitRingConfig.innerColor = { 1.0f, 0.0f, 0.0f, 0.35f };
 	hitRingConfig.outerColor = { 1.0f, 0.0f, 0.0f, 1.0f };
 	hitRingConfig.doubleSided = true;
-	PrimitiveManager::GetInstance()->CreateRing("ring_player_hit", hitRingConfig);
+	Dict::PrimitiveManager::GetInstance()->CreateRing("ring_player_hit", hitRingConfig);
 
-	ParticleManager::GetInstance()->CreateParticleGroup(
+	Dict::ParticleManager::GetInstance()->CreateParticleGroup(
 		"ring_player_hit", "gradationLine.png");
-	ParticleManager::GetInstance()->SetModel("ring_player_hit", "ring_player_hit");
-	ParticleManager::GetInstance()->SetIsMoveAccelerationField(
+	Dict::ParticleManager::GetInstance()->SetModel("ring_player_hit", "ring_player_hit");
+	Dict::ParticleManager::GetInstance()->SetIsMoveAccelerationField(
 		"ring_player_hit", false);
-	ParticleManager::GetInstance()->SetIsBillboard("ring_player_hit", true);
-	ParticleManager::GetInstance()->SetLockToParentOrigin("ring_player_hit", true);
-	ParticleManager::GetInstance()->SetScaleOverLife(
+	Dict::ParticleManager::GetInstance()->SetIsBillboard("ring_player_hit", true);
+	Dict::ParticleManager::GetInstance()->SetLockToParentOrigin("ring_player_hit", true);
+	Dict::ParticleManager::GetInstance()->SetScaleOverLife(
 		"ring_player_hit", { 0.2f, 0.2f, 0.2f }, { 2.0f, 2.0f, 2.0f });
-	ParticleManager::GetInstance()->SetParticleLifeTime("ring_player_hit", 0.25f);
-	ParticleManager::GetInstance()->SetBlendMode("ring_player_hit", PSOManager::BlendMode::Add);
+	Dict::ParticleManager::GetInstance()->SetParticleLifeTime("ring_player_hit", 0.25f);
+	Dict::ParticleManager::GetInstance()->SetBlendMode("ring_player_hit", Dict::PSOManager::BlendMode::Add);
 
-	justAvoidEmitter_ = std::make_unique<ParticleEmitter>();
+	justAvoidEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	justAvoidEmitter_->Initialize("ring_avoid",
 		{ {1.0f, 2.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} }, 1, 0.1f);
 	justAvoidEmitter_->SetParentHandle(effectSpaceParticleParentHandle_);
 
-	objectChargeRing_ = std::make_unique<Object3d>();
+	objectChargeRing_ = std::make_unique<Dict::Object3d>();
 	objectChargeRing_->Initialize();
 	objectChargeRing_->SetModel("ring_charge");
 	objectChargeRing_->SetEnableLighting(false);
 	objectChargeRing_->SetColor(kChargeRingColor);
-	objectChargeRing_->SetBlendMode(PSOManager::BlendMode::Add);
+	objectChargeRing_->SetBlendMode(Dict::PSOManager::BlendMode::Add);
 	chargeRingTransform_.scale = { 1.0f, 1.0f, 1.0f };
 	chargeRingTransform_.rotate = { 0.0f, 0.0f, 0.0f };
 	chargeRingTransform_.translate = { 0.0f, 0.0f, 0.0f };
@@ -396,7 +396,7 @@ void Player::Update(const float& deltaTime)
 		return;
 	}
 
-	deltaTime_ = DeltaTimeManager::GetInstance()->GetDeltaTime(DeltaTimeGroup::Player);
+	deltaTime_ = Dict::DeltaTimeManager::GetInstance()->GetDeltaTime(Dict::DeltaTimeGroup::Player);
 	if (isGameOverSequenceActive_)
 	{
 		UpdateGameOverSequence(deltaTime_);
@@ -436,7 +436,7 @@ void Player::Update(const float& deltaTime)
 		isDraw_ = isDraw;
 	}
 
-	EulerTransform transform = transform_;
+	Dict::EulerTransform transform = transform_;
 	if (ImGui::DragFloat3("Scale", &transform.scale.x, 0.1f))
 	{
 		transform_ = transform;
@@ -453,12 +453,12 @@ void Player::Update(const float& deltaTime)
 	ImGui::InputFloat3(
 		"ParentWorldVelocity", &parentWorldVelocity_.x, "%.3f",
 		ImGuiInputTextFlags_ReadOnly);
-	Vector3 worldPosition = GetWorldPosition();
+	Dict::Vector3 worldPosition = GetWorldPosition();
 	ImGui::InputFloat3 ("WorldPosition", &worldPosition.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
-	Vector3 worldRotate = GetWorldRotate();
+	Dict::Vector3 worldRotate = GetWorldRotate();
 	ImGui::InputFloat3 ("WorldRotate", &worldRotate.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
 
-	MaterialInstance* playerMaterial = object3d_->GetMaterial(0);
+	Dict::MaterialInstance* playerMaterial = object3d_->GetMaterial(0);
 	float environmentCoefficient = playerMaterial->GetEnvironmentCoefficient();
 	if (ImGui::SliderFloat(
 		"Environment Coefficient##Player",
@@ -489,7 +489,7 @@ void Player::Update(const float& deltaTime)
 	ImGui::Text("LockOnEnemyID: %d", static_cast<int>(lockOnEnemyID_));
 
 	float dissolveThreshold = dissolveParams_.threshold;
-	Vector4 dissolveEdgeColor = dissolveParams_.edgeColor;
+	Dict::Vector4 dissolveEdgeColor = dissolveParams_.edgeColor;
 	if (ImGui::SliderFloat("threshold", &dissolveThreshold, 0.0f, 1.0f))
 	{
 		SetThreshold(dissolveThreshold);
@@ -505,8 +505,8 @@ void Player::Update(const float& deltaTime)
 	ImGui::End();
 #endif
 
-	const WorldTransform* playerParent = object3d_->GetWorldTransform()->GetParent();
-	CameraManager::GetInstance()->LimitPlayerInFrustum(
+	const Dict::WorldTransform* playerParent = object3d_->GetWorldTransform()->GetParent();
+	Dict::CameraManager::GetInstance()->LimitPlayerInFrustum(
 		transform_.translate, playerParent ? &playerParent->GetWorldMatrix() : nullptr);
 
 	/*animationTime += deltaTime;
@@ -516,7 +516,7 @@ void Player::Update(const float& deltaTime)
 	skeletonPose_.Update();
 	UpdateSkinCluster(skinCluster_, skeletonPose_);*/
 
-	EulerTransform renderTransform = transform_;
+	Dict::EulerTransform renderTransform = transform_;
 	renderTransform.rotate.x += CalculateDamageRecoilAngle();
 	object3d_->SetTransform(renderTransform);
 	object3d_->Update(deltaTime);
@@ -524,7 +524,7 @@ void Player::Update(const float& deltaTime)
 	objectMeleeHand_->SetTransform(meleeHandTransform_);
 	objectMeleeHand_->Update();
 	UpdateMeleeFollowUpEffect(deltaTime_);
-	Matrix4x4 chargeRingBillboard = CameraManager::GetInstance()->GetMainCamera()->
+	Dict::Matrix4x4 chargeRingBillboard = Dict::CameraManager::GetInstance()->GetMainCamera()->
 		GetBillboardWorldMatrix(chargeRingTransform_.scale, chargeRingTransform_.rotate,
 			GetWorldPosition());
 	objectChargeRing_->Update(&chargeRingBillboard, nullptr, false);
@@ -710,9 +710,9 @@ void Player::SetTitleOpacity(float opacity)
 void Player::ApplyPresentationOpacity(float opacity)
 {
 	opacity = opacity < 0.0f ? 0.0f : (opacity > 1.0f ? 1.0f : opacity);
-	auto setOpacity = [opacity](Object3d* object)
+	auto setOpacity = [opacity](Dict::Object3d* object)
 	{
-		Vector4 color = object->GetColor();
+		Dict::Vector4 color = object->GetColor();
 		color.w = opacity;
 		object->SetColor(color);
 	};
@@ -737,10 +737,10 @@ void Player::CompleteStageEntryTransition()
 	velocity_ = { 0.0f, 0.0f, 0.0f };
 
 	meleeHandTransform_.scale = kMeleeHandScale;
-	meleeHandTransform_.rotate = { 0.0f, pi, 0.0f };
+	meleeHandTransform_.rotate = { 0.0f, Dict::pi, 0.0f };
 	meleeHandTransform_.translate = { 0.8f, 0.0f, 0.5f };
 	leftHandTransform_.scale = kLeftHandScale;
-	leftHandTransform_.rotate = { 0.0f, 0.0f, -pi / 2.0f };
+	leftHandTransform_.rotate = { 0.0f, 0.0f, -Dict::pi / 2.0f };
 	leftHandTransform_.translate = { -1.4f, 0.0f, 0.0f };
 
 	SetAttackColliderActive(false);
@@ -781,12 +781,12 @@ void Player::Draw()
 
 		if (psoName_ == "Environment")
 		{
-			SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(
+			Dict::SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(
 				5, environmentTextureIndex_);
 		}
 
-		DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
-		DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 0);
+		Dict::DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
+		Dict::DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 0);
 
 		object3d_->Draw(/*&skinCluster_.influenceBufferView, &skinCluster_.paletteSrvHandle.second*/);
 	}
@@ -800,7 +800,7 @@ void Player::Draw()
 	}
 
 #ifdef _DEBUG
-	if (DebugDrawManager::GetInstance()->IsCollisionDebugDrawEnabled())
+	if (Dict::DebugDrawManager::GetInstance()->IsCollisionDebugDrawEnabled())
 	{
 		collider_->DrawDebug({ 1.0f, 1.0f, 1.0f, 1.0f });
 		if (isAttackColliderActive_)
@@ -815,13 +815,13 @@ void Player::Finalize()
 {
 	if (particleParentHandle_.IsValid())
 	{
-		ParticleManager::GetInstance()->UnregisterParticleParent(
+		Dict::ParticleManager::GetInstance()->UnregisterParticleParent(
 			particleParentHandle_);
 		particleParentHandle_ = {};
 	}
 	if (effectSpaceParticleParentHandle_.IsValid())
 	{
-		ParticleManager::GetInstance()->UnregisterParticleParent(
+		Dict::ParticleManager::GetInstance()->UnregisterParticleParent(
 			effectSpaceParticleParentHandle_);
 		effectSpaceParticleParentHandle_ = {};
 	}
@@ -839,12 +839,12 @@ void Player::ChangeState(std::unique_ptr<IPlayerState> newState)
 }
 
 void Player::OnCollision(
-	Collider* self, Collider* other, const CollisionContact& contact)
+	Dict::Collider* self, Dict::Collider* other, const Dict::CollisionContact& contact)
 {
-	if (self->GetAttribute() == static_cast<uint32_t>(CollisionAttribute::PlayerAttack))
+	if (self->GetAttribute() == static_cast<uint32_t>(Dict::CollisionAttribute::PlayerAttack))
 	{
 		if (other->GetAttribute() ==
-			static_cast<uint32_t>(CollisionAttribute::EnemyAttack))
+			static_cast<uint32_t>(Dict::CollisionAttribute::EnemyAttack))
 		{
 			Bullet* bullet = dynamic_cast<Bullet*>(other->GetOwner());
 			if (bullet && bullet->TryParry())
@@ -854,7 +854,7 @@ void Player::OnCollision(
 			return;
 		}
 
-		if (other->GetAttribute() == static_cast<uint32_t>(CollisionAttribute::Enemy) &&
+		if (other->GetAttribute() == static_cast<uint32_t>(Dict::CollisionAttribute::Enemy) &&
 			meleeHitEnemies_.insert(other->GetOwner()).second)
 		{
 			static_cast<Enemy*>(other->GetOwner())->Damage(
@@ -893,16 +893,16 @@ void Player::OnCollision(
 	}*/
 }
 
-void Player::EmitBulletParryEffect(const Vector3& worldPosition)
+void Player::EmitBulletParryEffect(const Dict::Vector3& worldPosition)
 {
-	Vector3 effectPosition = worldPosition;
+	Dict::Vector3 effectPosition = worldPosition;
 	if (parentTransform_)
 	{
-		effectPosition = TransformPosition(
-			worldPosition, Inverse(parentTransform_->GetWorldMatrix()));
+		effectPosition = Dict::TransformPosition(
+			worldPosition, Dict::Inverse(parentTransform_->GetWorldMatrix()));
 	}
 
-	ParticleManager::GetInstance()->Emit(
+	Dict::ParticleManager::GetInstance()->Emit(
 		"ring_bullet_parry", effectPosition, 1,
 		effectSpaceParticleParentHandle_);
 }
@@ -927,22 +927,22 @@ void Player::Damage(int damage)
 		return;
 	}
 
-	ParticleManager::GetInstance()->EmitParticle(
+	Dict::ParticleManager::GetInstance()->EmitParticle(
 		"ring_player_hit",
 		{ { 0.2f, 0.2f, 0.2f }, {}, {} },
 		{}, { 1.0f, 0.05f, 0.05f, 1.0f }, 0.25f,
 		particleParentHandle_);
-	ParticleManager::GetInstance()->EmitSlash(
+	Dict::ParticleManager::GetInstance()->EmitSlash(
 		"slash", {}, 3, particleParentHandle_,
 		{ 1.0f, 0.05f, 0.05f, 1.0f }, 2.0f, 0.25f);
 	if (hitPoint_ == 0)
 	{
-		CameraManager::GetInstance()->StartShake(
+		Dict::CameraManager::GetInstance()->StartShake(
 			kDefeatShakeDuration, kDefeatShakeMagnitude);
 	}
 	else
 	{
-		CameraManager::GetInstance()->StartShake(
+		Dict::CameraManager::GetInstance()->StartShake(
 			kDamageShakeDuration, kDamageShakeMagnitude);
 	}
 
@@ -1004,11 +1004,11 @@ void Player::LockOn()
 
 void Player::Shot()
 {
-	const Vector3 bulletDirection = CalculateShotDirection();
-	const Vector3 bulletPosition = GetWorldPosition();
+	const Dict::Vector3 bulletDirection = CalculateShotDirection();
+	const Dict::Vector3 bulletPosition = GetWorldPosition();
 	// 発射時の戦闘空間の速度だけを慣性として引き継ぐ。
 	// 弾自体はワールド空間へ生成し、発射後のRail移動には追従させない。
-	const Vector3 bulletVelocity =
+	const Dict::Vector3 bulletVelocity =
 		parentWorldVelocity_ + bulletDirection * bulletSpeed_;
 
 	if (BulletManager::GetInstance() == nullptr)
@@ -1020,7 +1020,7 @@ void Player::Shot()
 }
 
 void Player::FireStandardShot(
-	const Vector3& bulletPosition, const Vector3& bulletVelocity)
+	const Dict::Vector3& bulletPosition, const Dict::Vector3& bulletVelocity)
 {
 	BulletManager::GetInstance()->CreatePlayerBullet(
 		bulletPosition, bulletVelocity);
@@ -1029,9 +1029,9 @@ void Player::FireStandardShot(
 
 void Player::FireStandardShotWithoutStateChange()
 {
-	const Vector3 bulletDirection = CalculateShotDirection();
-	const Vector3 bulletPosition = GetWorldPosition();
-	const Vector3 bulletVelocity =
+	const Dict::Vector3 bulletDirection = CalculateShotDirection();
+	const Dict::Vector3 bulletPosition = GetWorldPosition();
+	const Dict::Vector3 bulletVelocity =
 		parentWorldVelocity_ + bulletDirection * bulletSpeed_;
 
 	BulletManager::GetInstance()->CreatePlayerBullet(
@@ -1039,7 +1039,7 @@ void Player::FireStandardShotWithoutStateChange()
 }
 
 void Player::FireCounterShot(
-	const Vector3& bulletPosition, const Vector3& bulletVelocity)
+	const Dict::Vector3& bulletPosition, const Dict::Vector3& bulletVelocity)
 {
 	justAvoidEmitter_->Emit();
 	BulletManager::GetInstance()->CreateCounterBullet(
@@ -1048,9 +1048,9 @@ void Player::FireCounterShot(
 
 void Player::ChargedShot()
 {
-	const Vector3 bulletDirection = CalculateShotDirection();
-	const Vector3 bulletPosition = GetWorldPosition();
-	const Vector3 bulletVelocity =
+	const Dict::Vector3 bulletDirection = CalculateShotDirection();
+	const Dict::Vector3 bulletPosition = GetWorldPosition();
+	const Dict::Vector3 bulletVelocity =
 		parentWorldVelocity_ + bulletDirection * bulletSpeed_;
 
 	BulletManager::GetInstance()->CreateChargedPlayerBullet(
@@ -1090,9 +1090,9 @@ void Player::UpdateMeleeFollowUpEffect(float deltaTime)
 		kMeleeFollowUpEffectColor.z,
 		alpha });
 
-	const Vector3 worldPosition = TransformPosition(
+	const Dict::Vector3 worldPosition = Dict::TransformPosition(
 		kMeleeFollowUpEffectLocalPosition_, object3d_->GetWorldTransform()->GetWorldMatrix());
-	const Matrix4x4 billboard = CameraManager::GetInstance()->GetMainCamera()->
+	const Dict::Matrix4x4 billboard = Dict::CameraManager::GetInstance()->GetMainCamera()->
 		GetBillboardWorldMatrix(
 			meleeFollowUpEffectTransform_.scale,
 			meleeFollowUpEffectTransform_.rotate,
@@ -1105,17 +1105,17 @@ void Player::UpdateMeleeFollowUpEffect(float deltaTime)
 	}
 }
 
-Vector3 Player::CalculateShotDirection()
+Dict::Vector3 Player::CalculateShotDirection()
 {
-	Vector3 forward = TransformNormal(
+	Dict::Vector3 forward = Dict::TransformNormal(
 		{ 0.0f, 0.0f, 1.0f }, object3d_->GetWorldTransform()->GetWorldMatrix());
-	if (Length(forward) <= kDirectionEpsilon_)
+	if (Dict::Length(forward) <= kDirectionEpsilon_)
 	{
 		forward = { 0.0f, 0.0f, 1.0f };
 	}
 	else
 	{
-		forward = Normalize(forward);
+		forward = Dict::Normalize(forward);
 	}
 
 	if (lockOnEnemyID_ == 0)
@@ -1130,22 +1130,22 @@ Vector3 Player::CalculateShotDirection()
 		return forward;
 	}
 
-	const Vector3 shooterPosition = GetWorldPosition();
-	const Vector3 targetPosition = target.worldPosition;
-	const Vector3 targetOffset = targetPosition - shooterPosition;
-	if (Length(targetOffset) <= kDirectionEpsilon_)
+	const Dict::Vector3 shooterPosition = GetWorldPosition();
+	const Dict::Vector3 targetPosition = target.worldPosition;
+	const Dict::Vector3 targetOffset = targetPosition - shooterPosition;
+	if (Dict::Length(targetOffset) <= kDirectionEpsilon_)
 	{
 		return forward;
 	}
 
 	// Player・Enemyに共通する戦闘空間の移動を除き、相対運動だけで偏差を求める。
 	// 発射時には同じ速度を弾のワールド初速へ一度だけ加える。
-	const Vector3 targetVelocity =
+	const Dict::Vector3 targetVelocity =
 		target.worldVelocity - parentWorldVelocity_;
 	const float speedSquared = bulletSpeed_ * bulletSpeed_;
-	const float a = Dot(targetVelocity, targetVelocity) - speedSquared;
-	const float b = 2.0f * Dot(targetOffset, targetVelocity);
-	const float c = Dot(targetOffset, targetOffset);
+	const float a = Dict::Dot(targetVelocity, targetVelocity) - speedSquared;
+	const float b = 2.0f * Dict::Dot(targetOffset, targetVelocity);
+	const float c = Dict::Dot(targetOffset, targetOffset);
 	constexpr float kEpsilon = 0.000001f;
 	constexpr float kMaxInterceptTime = 5.0f;
 	float interceptTime = std::numeric_limits<float>::infinity();
@@ -1181,13 +1181,13 @@ Vector3 Player::CalculateShotDirection()
 		}
 	}
 
-	Vector3 aimOffset = targetOffset;
+	Dict::Vector3 aimOffset = targetOffset;
 	if (std::isfinite(interceptTime) && interceptTime <= kMaxInterceptTime)
 	{
 		aimOffset = targetPosition + targetVelocity * interceptTime - shooterPosition;
 	}
 
-	return Length(aimOffset) > kDirectionEpsilon_ ? Normalize(aimOffset) : forward;
+	return Dict::Length(aimOffset) > kDirectionEpsilon_ ? Dict::Normalize(aimOffset) : forward;
 }
 
 void Player::StartChargeEffect()
@@ -1279,7 +1279,7 @@ void Player::SetAttackColliderActive(bool active)
 	isAttackColliderActive_ = active;
 }
 
-void Player::Avoid(const Vector2& direction)
+void Player::Avoid(const Dict::Vector2& direction)
 {
 	justAvoidEmitter_->SetTranslate(
 		parentTransform_ ? transform_.translate : GetWorldPosition());
@@ -1287,9 +1287,9 @@ void Player::Avoid(const Vector2& direction)
 	ChangeState(std::make_unique<PlayerAvoidState>(direction));
 }
 
-void Player::JustAvoid(const Vector3& avoidDirection)
+void Player::JustAvoid(const Dict::Vector3& avoidDirection)
 {
-	DeltaTimeManager::GetInstance()->RequestOtherSlowMotion(DeltaTimeGroup::Player,
+	Dict::DeltaTimeManager::GetInstance()->RequestOtherSlowMotion(Dict::DeltaTimeGroup::Player,
 		0.3f, 0.05f, 1.0f, 0.05f);
 	ChangeState(std::make_unique<PlayerJustAvoidState>(avoidDirection, justAvoidDarken_.get()));
 }
@@ -1299,7 +1299,7 @@ void Player::StopJustAvoid(const float& returnRate)
 	justAvoidDarken_->StartReturn(returnRate);
 }
 
-void Player::MoveAvoid(const Vector3& direction, float speed)
+void Player::MoveAvoid(const Dict::Vector3& direction, float speed)
 {
 	velocity_ = direction * speed;
 	
@@ -1307,22 +1307,22 @@ void Player::MoveAvoid(const Vector3& direction, float speed)
 	
 }
 
-void Player::SetTargetRoll(const Vector3& rollRadian)
+void Player::SetTargetRoll(const Dict::Vector3& rollRadian)
 {
 	targetRoll_ = rollRadian;
 }
 
-void Player::MoveJustAvoid(const Vector3& direction, float speed)
+void Player::MoveJustAvoid(const Dict::Vector3& direction, float speed)
 {
 	velocity_ = direction * speed;
 }
 
-const Vector3 Player::GetWorldPosition() const
+const Dict::Vector3 Player::GetWorldPosition() const
 {
-	Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
+	Dict::Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
 
 	// ワールド座標を入れる変数
-	Vector3 worldPos;
+	Dict::Vector3 worldPos;
 	// ワールド行列の平行移動成分を取得（ワールド座標）
 	worldPos.x = worldMatrix.m[3][0];
 	worldPos.y = worldMatrix.m[3][1];
@@ -1331,11 +1331,11 @@ const Vector3 Player::GetWorldPosition() const
 	return worldPos;
 }
 
-const Vector3 Player::GetWorldRotate() const
+const Dict::Vector3 Player::GetWorldRotate() const
 {
-	Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
+	Dict::Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
 
-	Vector3 worldRotEuler;
+	Dict::Vector3 worldRotEuler;
 	// 行列からエウラー角を計算する（一般的な公式に基づく抽出）
 	// ※アークサイン等を使うため、XYZの回転順序に依存します
 	worldRotEuler.y = std::asin(-worldMatrix.m[0][2]);
@@ -1350,7 +1350,7 @@ const Vector3 Player::GetWorldRotate() const
 	return worldRotEuler;
 }
 
-void Player::SetParent(WorldTransform* worldTransform)
+void Player::SetParent(Dict::WorldTransform* worldTransform)
 {
 	parentTransform_ = worldTransform;
 	parentWorldVelocity_ = {};
@@ -1368,7 +1368,7 @@ void Player::SetParent(WorldTransform* worldTransform)
 
 void Player::SyncParticleParent()
 {
-	ParticleManager* particleManager = ParticleManager::GetInstance();
+	Dict::ParticleManager* particleManager = Dict::ParticleManager::GetInstance();
 	if (particleParentHandle_.IsValid())
 	{
 		particleManager->UpdateParticleParent(
@@ -1379,7 +1379,7 @@ void Player::SyncParticleParent()
 	{
 		particleManager->UpdateParticleParent(
 			effectSpaceParticleParentHandle_,
-			parentTransform_ ? parentTransform_->GetWorldMatrix() : MakeIdentity4x4());
+			parentTransform_ ? parentTransform_->GetWorldMatrix() : Dict::MakeIdentity4x4());
 	}
 }
 
@@ -1392,7 +1392,7 @@ void Player::UpdateParentWorldVelocity(float deltaTime)
 		return;
 	}
 
-	const Matrix4x4 currentParentWorldMatrix = parentTransform_->GetWorldMatrix();
+	const Dict::Matrix4x4 currentParentWorldMatrix = parentTransform_->GetWorldMatrix();
 	if (!hasParentWorldMatrixSample_)
 	{
 		previousParentWorldMatrix_ = currentParentWorldMatrix;
@@ -1403,10 +1403,10 @@ void Player::UpdateParentWorldVelocity(float deltaTime)
 
 	// 同じPlayerローカル座標を前後の親行列で変換し、
 	// 親の平行移動と回転が発射地点へ与えた速度だけを取り出す。
-	const Vector3 previousWorldPosition =
-		TransformPosition(transform_.translate, previousParentWorldMatrix_);
-	const Vector3 currentWorldPosition =
-		TransformPosition(transform_.translate, currentParentWorldMatrix);
+	const Dict::Vector3 previousWorldPosition =
+		Dict::TransformPosition(transform_.translate, previousParentWorldMatrix_);
+	const Dict::Vector3 currentWorldPosition =
+		Dict::TransformPosition(transform_.translate, currentParentWorldMatrix);
 	parentWorldVelocity_ =
 		(currentWorldPosition - previousWorldPosition) / deltaTime;
 	previousParentWorldMatrix_ = currentParentWorldMatrix;

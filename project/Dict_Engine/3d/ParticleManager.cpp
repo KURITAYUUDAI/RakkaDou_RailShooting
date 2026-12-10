@@ -12,6 +12,9 @@
 #include "time/DeltaTimeManager.h"
 #include "ModelManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<ParticleManager> ParticleManager::instance_ = nullptr;
 
 void ParticleManager::Initialize(DirectXBase* dxBase)
@@ -1025,4 +1028,4 @@ void ParticleManager::CreatePerViewResource()
 //
 //}
 
-
+} // namespace Dict

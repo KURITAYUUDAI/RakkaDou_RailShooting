@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cassert>
 
+namespace Dict
+{
+
 std::unique_ptr<DistanceFogManager> DistanceFogManager::instance_ = nullptr;
 
 DistanceFogManager* DistanceFogManager::GetInstance()
@@ -89,3 +92,5 @@ const Vector4& DistanceFogManager::GetColor() const
 	static const Vector4 kDefaultColor = { 0.005f, 0.008f, 0.015f, 1.0f };
 	return data_ ? data_->color : kDefaultColor;
 }
+
+} // namespace Dict

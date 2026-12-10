@@ -1,6 +1,9 @@
 #include "WorldTransform.h"
 #include "CameraManager.h"
 
+namespace Dict
+{
+
 uint32_t WorldTransform::currentFrame_ = 0;
 
 void WorldTransform::Initialize()
@@ -99,3 +102,5 @@ void WorldTransform::CreateTransformationMatrixResource()
 	transformationMatrixData_->World = MakeIdentity4x4();
 	transformationMatrixData_->WVP = MakeIdentity4x4();
 }
+
+} // namespace Dict

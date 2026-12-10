@@ -6,21 +6,21 @@
 
 #include <memory>
 
-class ParticleEmitter;
+namespace Dict { class ParticleEmitter; }
 class Player;
-class Text;
+namespace Dict { class Text; }
 
 struct GameClearDependencies
 {
 	Player& player;
-	PostEffectController& postEffects;
+	Dict::PostEffectController& postEffects;
 };
 
 struct GameClearConfig
 {
 	GameClearConfig();
 
-	Vector3 playerTargetPosition{};
+	Dict::Vector3 playerTargetPosition{};
 	float repositionDuration = 0.0f;
 	float textDuration = 0.0f;
 	float diveDuration = 0.0f;
@@ -70,9 +70,9 @@ private:
 
 	State state_ = State::RepositioningPlayer;
 	float stateTimer_ = 0.0f;
-	Vector3 playerStartPosition_{};
-	Vector3 diveStartPosition_{};
-	std::unique_ptr<Text> clearText_;
-	std::unique_ptr<ParticleEmitter> shockwaveEmitter_;
-	PostEffectHandle blurHandle_ = kInvalidPostEffectHandle;
+	Dict::Vector3 playerStartPosition_{};
+	Dict::Vector3 diveStartPosition_{};
+	std::unique_ptr<Dict::Text> clearText_;
+	std::unique_ptr<Dict::ParticleEmitter> shockwaveEmitter_;
+	Dict::PostEffectHandle blurHandle_ = Dict::kInvalidPostEffectHandle;
 };

@@ -12,20 +12,20 @@ public:
 	const char* GetRoleName() const override { return "Boss"; }
 	const char* GetBehaviorStateName() const override { return "BossBattle"; }
 
-	Collider* GetAttackCollider() override { return colliderAttack_.get(); }
+	Dict::Collider* GetAttackCollider() override { return colliderAttack_.get(); }
 	bool GetIsAttackColliderActive() const override { return isAttackColliderActive_; }
 	EnemyBattlePhase GetBattlePhase() const override { return battlePhase_; }
 	bool CanReceiveMeleeApproach() const override;
 
 	AIHandler* GetAIHandler() { return &handler_; }
-	const Vector3& GetVelocity() const { return velocity_; }
-	const EulerTransform& GetRightHandTransform() const { return rightHandTransform_; }
+	const Dict::Vector3& GetVelocity() const { return velocity_; }
+	const Dict::EulerTransform& GetRightHandTransform() const { return rightHandTransform_; }
 
-	void SetVelocity(const Vector3& velocity) { velocity_ = velocity; }
-	void SetRightHandScale(const Vector3& scale) { rightHandTransform_.scale = scale; }
-	void SetRightHandRotate(const Vector3& rotate) { rightHandTransform_.rotate = rotate; }
-	void SetRightHandTranslate(const Vector3& translate) { rightHandTransform_.translate = translate; }
-	void SetRightHandTransform(const EulerTransform& transform) { rightHandTransform_ = transform; }
+	void SetVelocity(const Dict::Vector3& velocity) { velocity_ = velocity; }
+	void SetRightHandScale(const Dict::Vector3& scale) { rightHandTransform_.scale = scale; }
+	void SetRightHandRotate(const Dict::Vector3& rotate) { rightHandTransform_.rotate = rotate; }
+	void SetRightHandTranslate(const Dict::Vector3& translate) { rightHandTransform_.translate = translate; }
+	void SetRightHandTransform(const Dict::EulerTransform& transform) { rightHandTransform_ = transform; }
 	void SetAttackColliderActive(bool isActive) { isAttackColliderActive_ = isActive; }
 	void SetBattlePhase(EnemyBattlePhase phase) { battlePhase_ = phase; }
 
@@ -35,12 +35,12 @@ public:
 	void Shot();
 	void FireProjectile();
 	void Attack();
-	void Damage(int damage, const Vector3& hitPosition) override;
+	void Damage(int damage, const Dict::Vector3& hitPosition) override;
 
 	void PlayAnimation(const std::string& name, bool isLoop = true);
 	void SetAnimationRangeFrames(
 		float startFrame, float endFrame,
-		AnimationRangeMode mode = AnimationRangeMode::Hold);
+		Dict::AnimationRangeMode mode = Dict::AnimationRangeMode::Hold);
 	void ClearAnimationRange();
 	void ReleaseAnimationRange();
 	bool GetIsAnimationFinished() const;
@@ -57,7 +57,7 @@ protected:
 	void DrawAdditionalDebug() override;
 	void OnPlayerCollision() override;
 	float GetRailFollowBlend() const override;
-	Vector3 GetVisualRotationOffset() const override;
+	Dict::Vector3 GetVisualRotationOffset() const override;
 
 private:
 	static constexpr float kDirectionEpsilon_ = 0.0001f;
@@ -77,29 +77,29 @@ private:
 	AIHandler handler_;
 	std::unique_ptr<IEnemyState> state_;
 
-	Vector3 velocity_{};
-	Vector3 maxSpeed_ = { 12.0f, 12.0f, 12.0f };
+	Dict::Vector3 velocity_{};
+	Dict::Vector3 maxSpeed_ = { 12.0f, 12.0f, 12.0f };
 	float lerpFactor_ = 0.2f;
 	float bulletSpeed_ = 15.0f;
 
-	std::shared_ptr<AnimatedModelAsset> animatedModelAsset_;
-	std::unique_ptr<AnimatedObject3d> animatedObject_;
+	std::shared_ptr<Dict::AnimatedModelAsset> animatedModelAsset_;
+	std::unique_ptr<Dict::AnimatedObject3d> animatedObject_;
 	int32_t meleeSocketJointIndex_ = -1;
-	EulerTransform rightHandTransform_;
-	std::unique_ptr<Collider> colliderAttack_;
+	Dict::EulerTransform rightHandTransform_;
+	std::unique_ptr<Dict::Collider> colliderAttack_;
 	bool isAttackColliderActive_ = false;
 	EnemyBattlePhase battlePhase_ = EnemyBattlePhase::Ranged;
 
 	bool isDamageReactionActive_ = false;
 	float damageReactionTimer_ = 0.0f;
-	static constexpr float kDamageReactionAngle_ = -pi / 6.0f;
+	static constexpr float kDamageReactionAngle_ = -Dict::pi / 6.0f;
 	static constexpr float kDamageReactionImpactDuration_ = 0.12f;
 	static constexpr float kDamageReactionDuration_ = 1.0f;
 	static constexpr float kAnimationFrameRate_ = 24.0f;
 
 	DefeatedPhase defeatedPhase_ = DefeatedPhase::Recoil;
 	float defeatedPhaseTimer_ = 0.0f;
-	Vector3 defeatedVisualRotation_{};
+	Dict::Vector3 defeatedVisualRotation_{};
 	float defeatedAngularSpeed_ = 0.0f;
 	float defeatedRailAdvanceSpeed_ = 0.0f;
 	float defeatedFogEndDistance_ = 0.0f;
@@ -109,7 +109,7 @@ private:
 	static constexpr float kDefeatedRecoilImpactDuration_ = 0.12f;
 	static constexpr float kDefeatedRecoilDuration_ = 0.5f;
 	static constexpr float kDefeatedSequenceDuration_ = 2.5f;
-	static constexpr float kDefeatedMaxAngularSpeed_ = pi / 1.0f;
+	static constexpr float kDefeatedMaxAngularSpeed_ = Dict::pi / 1.0f;
 	static constexpr float kDefeatedSpinAccelerationDuration_ = 1.0f;
 	static constexpr float kDefeatedFogMargin_ = 5.0f;
 	static constexpr float kDefeatedRailSearchStep_ = 1.0f;

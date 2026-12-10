@@ -1,8 +1,8 @@
 #include "AIHandler.h"
 
-Vector2 AIHandler::GetDirection()
+Dict::Vector2 AIHandler::GetDirection()
 {
-	return Vector2();
+	return Dict::Vector2();
 }
 
 bool AIHandler::IsShot(const float& deltaTime)

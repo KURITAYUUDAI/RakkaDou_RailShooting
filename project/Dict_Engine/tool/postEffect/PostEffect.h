@@ -7,6 +7,9 @@
 #include <functional>
 #include "myMath.h"
 
+namespace Dict
+{
+
 /// <summary>
 /// ポストエフェクトの基底クラス
 /// 
@@ -132,3 +135,5 @@ private:
 DrawFinal() → DrawInternal(srcResource, srcSRVIndex, GetBackBufferRTVHandle())
 ⑤ Game::Initialize() で RegisterFactory() に登録する
 */
+
+} // namespace Dict

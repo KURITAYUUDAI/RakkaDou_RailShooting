@@ -21,7 +21,7 @@ void RadialBlur::Finalize()
 
 }
 
-std::vector<PostEffect::PassFunc> RadialBlur::GetPasses()
+std::vector<Dict::PostEffect::PassFunc> RadialBlur::GetPasses()
 {
     return
     {
@@ -31,7 +31,7 @@ std::vector<PostEffect::PassFunc> RadialBlur::GetPasses()
     };
 }
 
-std::vector<std::vector<PostEffect::PassBarrier>> RadialBlur::GetBarriers()
+std::vector<std::vector<Dict::PostEffect::PassBarrier>> RadialBlur::GetBarriers()
 {
     return {};
 }
@@ -47,7 +47,7 @@ void RadialBlur::Pass(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 void RadialBlur::CreateConstantBuffer()
 {
 	// 定数バッファの作成
-	auto* dxBase = DirectXBase::GetInstance();
+	auto* dxBase = Dict::DirectXBase::GetInstance();
 	constantBufferResource_ = dxBase->CreateConstantBufferResource(sizeof(BlurParams));
 	constantBufferResource_->Map(0, nullptr, reinterpret_cast<void**>(&constantBufferMappedData_));
 
@@ -78,7 +78,7 @@ void RadialBlur::RegisterPSOs()
 
         // バイリニア + クランプ（線形サンプリング最適化に必須）
         D3D12_STATIC_SAMPLER_DESC sampler =
-            PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+            Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
         sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -91,7 +91,7 @@ void RadialBlur::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(sigDesc);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(sigDesc);
 	};
 
     auto makeInputLayout = []()
@@ -99,13 +99,13 @@ void RadialBlur::RegisterPSOs()
         return std::vector<D3D12_INPUT_ELEMENT_DESC>{};
     };
 
-    PSOManager::PSOConfig config{};
+    Dict::PSOManager::PSOConfig config{};
     config.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     config.pixelShaderPath = L"resources/shaders/PostEffect/RadialBlur.PS.hlsl";
     config.rootSignatureGenerator = makeRootSignature;
     config.inputLayoutGenerator = makeInputLayout;
     config.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
 }
 
 void RadialBlur::UpdateConstantBuffer()

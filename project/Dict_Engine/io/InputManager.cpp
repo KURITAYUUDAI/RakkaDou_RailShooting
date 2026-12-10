@@ -1,5 +1,8 @@
 #include "InputManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<InputManager> InputManager::instance_ = nullptr;
 
 InputManager* InputManager::GetInstance()
@@ -220,4 +223,4 @@ float InputManager::GetRightTrigger()
 	return raw / kGamepadTriggerMaximum;
 }
 
-
+} // namespace Dict

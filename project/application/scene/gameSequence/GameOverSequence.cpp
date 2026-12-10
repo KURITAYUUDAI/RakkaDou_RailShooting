@@ -33,8 +33,8 @@ namespace
 	const float kDefaultTextDuration = 2.0f;
 	const char* const kGameOverFontPath = "fonts/x8y12pxTheStrongGamer.ttf";
 	const uint32_t kGameOverFontSize = 64;
-	const Vector2 kGameOverTextAnchor = { 0.5f, 0.5f };
-	const Vector2 kGameOverTextPosition = { 640.0f, 240.0f };
+	const Dict::Vector2 kGameOverTextAnchor = { 0.5f, 0.5f };
+	const Dict::Vector2 kGameOverTextPosition = { 640.0f, 240.0f };
 }
 
 GameOverConfig::GameOverConfig()
@@ -78,7 +78,7 @@ void GameOverSequence::Start()
 	textTimer_ = 0.0f;
 	cameraBaseOffset_ = dependencies_.railCamera.GetOffset();
 
-	gameOverText_ = std::make_unique<Text>();
+	gameOverText_ = std::make_unique<Dict::Text>();
 	gameOverText_->Initialize(
 		kGameOverFontPath, kGameOverFontSize, U"GAME OVER");
 	gameOverText_->SetAnchorPoint(kGameOverTextAnchor);
@@ -105,11 +105,11 @@ SequenceStatus GameOverSequence::Update(float deltaTime)
 		if (!HasReachedAngle(recoilAngle, impactAngle) &&
 			std::abs(impactAngle) > kAngleEpsilon)
 		{
-			zoomRate = SmoothStep01(std::clamp(
+			zoomRate = Dict::SmoothStep01(std::clamp(
 				recoilAngle / impactAngle, 0.0f, 1.0f));
 		}
 
-		Vector3 offset = cameraBaseOffset_;
+		Dict::Vector3 offset = cameraBaseOffset_;
 		offset.z += config_.cameraZoomDistance * zoomRate;
 		dependencies_.railCamera.SetOffset(offset);
 
@@ -223,12 +223,12 @@ void GameOverSequence::CancelPostEffects()
 	if (vignetteHandle_.IsValid())
 	{
 		dependencies_.postEffects.Cancel(vignetteHandle_);
-		vignetteHandle_ = kInvalidPostEffectHandle;
+		vignetteHandle_ = Dict::kInvalidPostEffectHandle;
 	}
 	if (hsvHandle_.IsValid())
 	{
 		dependencies_.postEffects.Cancel(hsvHandle_);
-		hsvHandle_ = kInvalidPostEffectHandle;
+		hsvHandle_ = Dict::kInvalidPostEffectHandle;
 	}
 }
 

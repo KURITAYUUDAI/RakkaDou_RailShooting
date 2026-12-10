@@ -17,15 +17,15 @@ namespace
 {
 	constexpr float kEpsilon = 0.00001f;
 
-	std::vector<Vector3> ReadControlPoints(
-		const json& value, const std::vector<Vector3>& fallback, size_t minimumCount)
+	std::vector<Dict::Vector3> ReadControlPoints(
+		const json& value, const std::vector<Dict::Vector3>& fallback, size_t minimumCount)
 	{
 		if (!value.is_array())
 		{
 			return fallback;
 		}
 
-		std::vector<Vector3> points;
+		std::vector<Dict::Vector3> points;
 		points.reserve(value.size());
 		for (const json& point : value)
 		{
@@ -33,40 +33,40 @@ namespace
 			{
 				return fallback;
 			}
-			points.push_back(JSONUtility::ReadVector3Or(point, {}));
+			points.push_back(Dict::JSONUtility::ReadVector3Or(point, {}));
 		}
 		return points.size() >= minimumCount ? points : fallback;
 	}
 
-	Vector3 RotateAroundAxis(const Vector3& value, const Vector3& axis, float angle)
+	Dict::Vector3 RotateAroundAxis(const Dict::Vector3& value, const Dict::Vector3& axis, float angle)
 	{
 		const float cosine = std::cos(angle);
 		const float sine = std::sin(angle);
-		return value * cosine + Cross(axis, value) * sine +
-			axis * Dot(axis, value) * (1.0f - cosine);
+		return value * cosine + Dict::Cross(axis, value) * sine +
+			axis * Dict::Dot(axis, value) * (1.0f - cosine);
 	}
 
-	Vector3 TransportNormal(
-		const Vector3& normal, const Vector3& previousTangent, const Vector3& tangent)
+	Dict::Vector3 TransportNormal(
+		const Dict::Vector3& normal, const Dict::Vector3& previousTangent, const Dict::Vector3& tangent)
 	{
-		const Vector3 axis = Cross(previousTangent, tangent);
-		const float axisLength = Length(axis);
-		Vector3 transported = normal;
+		const Dict::Vector3 axis = Dict::Cross(previousTangent, tangent);
+		const float axisLength = Dict::Length(axis);
+		Dict::Vector3 transported = normal;
 		if (axisLength > kEpsilon)
 		{
-			const Vector3 normalizedAxis = axis * (1.0f / axisLength);
+			const Dict::Vector3 normalizedAxis = axis * (1.0f / axisLength);
 			const float angle = std::atan2(
-				axisLength, std::clamp(Dot(previousTangent, tangent), -1.0f, 1.0f));
+				axisLength, std::clamp(Dict::Dot(previousTangent, tangent), -1.0f, 1.0f));
 			transported = RotateAroundAxis(normal, normalizedAxis, angle);
 		}
 
-		transported -= tangent * Dot(transported, tangent);
-		const float length = Length(transported);
+		transported -= tangent * Dict::Dot(transported, tangent);
+		const float length = Dict::Length(transported);
 		if (length <= kEpsilon)
 		{
-			const Vector3 fallback = std::abs(tangent.x) < 0.9f ?
-				Vector3{ 1.0f, 0.0f, 0.0f } : Vector3{ 0.0f, 0.0f, 1.0f };
-			transported = Normalize(fallback - tangent * Dot(fallback, tangent));
+			const Dict::Vector3 fallback = std::abs(tangent.x) < 0.9f ?
+				Dict::Vector3{ 1.0f, 0.0f, 0.0f } : Dict::Vector3{ 0.0f, 0.0f, 1.0f };
+			transported = Dict::Normalize(fallback - tangent * Dict::Dot(fallback, tangent));
 		}
 		else
 		{
@@ -112,10 +112,10 @@ CaveStageSettings CaveStageSettings::CreateDefault()
 bool CaveStageSettings::Load(const std::string& relativePath)
 {
 	*this = CreateDefault();
-	std::ifstream input(ResourcePath::MakeString(relativePath));
+	std::ifstream input(Dict::ResourcePath::MakeString(relativePath));
 	if (!input.is_open())
 	{
-		Logger::Log("Cave stage JSON was not found. Using built-in defaults.\n");
+		Dict::Logger::Log("Cave stage JSON was not found. Using built-in defaults.\n");
 		return false;
 	}
 
@@ -133,7 +133,7 @@ bool CaveStageSettings::Load(const std::string& relativePath)
 				rail.value("repeatControlPoints", json::array()), repeatControlPoints, 4);
 			if (rail.contains("repeatOffset"))
 			{
-				repeatOffset = JSONUtility::ReadVector3Or(
+				repeatOffset = Dict::JSONUtility::ReadVector3Or(
 					rail["repeatOffset"], repeatOffset);
 			}
 			samplesPerSection = std::clamp(
@@ -183,7 +183,7 @@ bool CaveStageSettings::Load(const std::string& relativePath)
 	}
 	catch (const std::exception& exception)
 	{
-		Logger::Log(std::string("Failed to load cave stage JSON: ") +
+		Dict::Logger::Log(std::string("Failed to load cave stage JSON: ") +
 			exception.what() + "\nUsing built-in defaults.\n");
 		*this = CreateDefault();
 		return false;
@@ -203,13 +203,13 @@ void CaveRailPath::Initialize(const CaveStageSettings& settings)
 	settings_ = settings;
 	entryTable_ = BuildTable(
 		settings_.entryControlPoints, { 1.0f, 0.0f, 0.0f }, false);
-	const Vector3 repeatInitialNormal = entryTable_.samples.empty() ?
-		Vector3{ 1.0f, 0.0f, 0.0f } : entryTable_.samples.back().normal;
+	const Dict::Vector3 repeatInitialNormal = entryTable_.samples.empty() ?
+		Dict::Vector3{ 1.0f, 0.0f, 0.0f } : entryTable_.samples.back().normal;
 	repeatTable_ = BuildTable(
 		settings_.repeatControlPoints, repeatInitialNormal, true);
 }
 
-Vector3 CaveRailPath::GetPosition(float distance) const
+Dict::Vector3 CaveRailPath::GetPosition(float distance) const
 {
 	return GetFrame(distance).position;
 }
@@ -243,8 +243,8 @@ RailFrame CaveRailPath::GetFrame(float distance) const
 }
 
 CaveRailPath::PathTable CaveRailPath::BuildTable(
-	const std::vector<Vector3>& controlPoints,
-	const Vector3& initialNormal,
+	const std::vector<Dict::Vector3>& controlPoints,
+	const Dict::Vector3& initialNormal,
 	bool closeFrameSeam) const
 {
 	PathTable table;
@@ -259,10 +259,10 @@ CaveRailPath::PathTable CaveRailPath::BuildTable(
 	for (size_t i = 0; i <= sampleCount; ++i)
 	{
 		const float t = static_cast<float>(i) / static_cast<float>(sampleCount);
-		table.samples[i].position = GetSplinePosition(controlPoints, t);
+		table.samples[i].position = Dict::GetSplinePosition(controlPoints, t);
 		if (i > 0)
 		{
-			table.length += Length(
+			table.length += Dict::Length(
 				table.samples[i].position - table.samples[i - 1].position);
 		}
 		table.samples[i].distance = table.length;
@@ -272,18 +272,18 @@ CaveRailPath::PathTable CaveRailPath::BuildTable(
 	{
 		const size_t previous = i > 0 ? i - 1 : i;
 		const size_t next = i + 1 < table.samples.size() ? i + 1 : i;
-		Vector3 tangent = table.samples[next].position - table.samples[previous].position;
-		table.samples[i].tangent = Length(tangent) > kEpsilon ?
-			Normalize(tangent) : Vector3{ 0.0f, -1.0f, 0.0f };
+		Dict::Vector3 tangent = table.samples[next].position - table.samples[previous].position;
+		table.samples[i].tangent = Dict::Length(tangent) > kEpsilon ?
+			Dict::Normalize(tangent) : Dict::Vector3{ 0.0f, -1.0f, 0.0f };
 	}
 
-	Vector3 normal = initialNormal -
-		table.samples.front().tangent * Dot(initialNormal, table.samples.front().tangent);
-	if (Length(normal) <= kEpsilon)
+	Dict::Vector3 normal = initialNormal -
+		table.samples.front().tangent * Dict::Dot(initialNormal, table.samples.front().tangent);
+	if (Dict::Length(normal) <= kEpsilon)
 	{
 		normal = { 1.0f, 0.0f, 0.0f };
 	}
-	normal = Normalize(normal);
+	normal = Dict::Normalize(normal);
 	table.samples.front().normal = normal;
 	for (size_t i = 1; i < table.samples.size(); ++i)
 	{
@@ -294,24 +294,24 @@ CaveRailPath::PathTable CaveRailPath::BuildTable(
 
 	if (closeFrameSeam && table.length > kEpsilon)
 	{
-		const Vector3& endTangent = table.samples.back().tangent;
-		const Vector3& endNormal = table.samples.back().normal;
-		const Vector3& startNormal = table.samples.front().normal;
+		const Dict::Vector3& endTangent = table.samples.back().tangent;
+		const Dict::Vector3& endNormal = table.samples.back().normal;
+		const Dict::Vector3& startNormal = table.samples.front().normal;
 		const float correction = std::atan2(
-			Dot(Cross(endNormal, startNormal), endTangent),
-			std::clamp(Dot(endNormal, startNormal), -1.0f, 1.0f));
+			Dict::Dot(Dict::Cross(endNormal, startNormal), endTangent),
+			std::clamp(Dict::Dot(endNormal, startNormal), -1.0f, 1.0f));
 		for (PathSample& sample : table.samples)
 		{
 			const float progress = sample.distance / table.length;
-			sample.normal = Normalize(RotateAroundAxis(
+			sample.normal = Dict::Normalize(RotateAroundAxis(
 				sample.normal, sample.tangent, correction * progress));
 		}
 	}
 
 	for (PathSample& sample : table.samples)
 	{
-		sample.binormal = Normalize(Cross(sample.tangent, sample.normal));
-		sample.normal = Normalize(Cross(sample.binormal, sample.tangent));
+		sample.binormal = Dict::Normalize(Dict::Cross(sample.tangent, sample.normal));
+		sample.normal = Dict::Normalize(Dict::Cross(sample.binormal, sample.tangent));
 		sample.rotation = MakeRailRotation(
 			sample.tangent, sample.normal, sample.binormal);
 	}
@@ -351,17 +351,17 @@ RailFrame CaveRailPath::SampleTable(const PathTable& table, float distance) cons
 	const float t = range > kEpsilon ?
 		(distance - previous.distance) / range : 0.0f;
 	frame.position = previous.position * (1.0f - t) + next->position * t;
-	frame.rotation = Slerp(previous.rotation, next->rotation, t);
-	frame.normal = Normalize(RotateVector({ 1.0f, 0.0f, 0.0f }, frame.rotation));
-	frame.tangent = Normalize(RotateVector({ 0.0f, -1.0f, 0.0f }, frame.rotation));
-	frame.binormal = Normalize(RotateVector({ 0.0f, 0.0f, 1.0f }, frame.rotation));
+	frame.rotation = Dict::Slerp(previous.rotation, next->rotation, t);
+	frame.normal = Dict::Normalize(Dict::RotateVector({ 1.0f, 0.0f, 0.0f }, frame.rotation));
+	frame.tangent = Dict::Normalize(Dict::RotateVector({ 0.0f, -1.0f, 0.0f }, frame.rotation));
+	frame.binormal = Dict::Normalize(Dict::RotateVector({ 0.0f, 0.0f, 1.0f }, frame.rotation));
 	return frame;
 }
 
-Quaternion CaveRailPath::MakeRailRotation(
-	const Vector3& tangent, const Vector3& normal, const Vector3& binormal)
+Dict::Quaternion CaveRailPath::MakeRailRotation(
+	const Dict::Vector3& tangent, const Dict::Vector3& normal, const Dict::Vector3& binormal)
 {
-	Matrix4x4 matrix = MakeIdentity4x4();
+	Dict::Matrix4x4 matrix = Dict::MakeIdentity4x4();
 	matrix.m[0][0] = normal.x;
 	matrix.m[0][1] = normal.y;
 	matrix.m[0][2] = normal.z;
@@ -373,5 +373,5 @@ Quaternion CaveRailPath::MakeRailRotation(
 	matrix.m[2][2] = binormal.z;
 	// MakeFromMatrixは列ベクトル基底を前提とするため、
 	// 行ベクトル基底で組み立てた行列を転置して渡す。
-	return Normalize(MakeFromMatrix(Transpose(matrix)));
+	return Dict::Normalize(Dict::MakeFromMatrix(Dict::Transpose(matrix)));
 }

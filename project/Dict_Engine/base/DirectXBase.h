@@ -9,8 +9,6 @@
 #include <dxcapi.h>
 #pragma comment(lib, "dxcompiler.lib")
 #include <DirectXMath.h>
-using namespace DirectX;
-
 #include "externals/DirectXTex/DirectXTex.h"
 
 // imGuiのinclude
@@ -26,6 +24,9 @@ using namespace DirectX;
 #include "myMath.h"
 
 #include "queue"
+
+namespace Dict
+{
 
 Matrix4x4 MakeViewportMatrix(D3D12_VIEWPORT viewport);
 
@@ -305,4 +306,4 @@ private:
 
 };
 
-
+} // namespace Dict

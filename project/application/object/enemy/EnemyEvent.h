@@ -6,7 +6,7 @@ struct EnemyAppearedEvent
 {
     EnemyID enemyID = 0;
     EnemyType enemyType = EnemyType::Small;
-    Vector3 worldPosition{};
+    Dict::Vector3 worldPosition{};
 };
 
 struct EnemyHPChangeEvent

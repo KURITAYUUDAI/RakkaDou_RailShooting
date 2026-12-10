@@ -9,6 +9,9 @@
 
 #include "ModelUtility.h"
 
+namespace Dict
+{
+
 class Model;
 
 class DirectXBase;
@@ -84,3 +87,4 @@ private:
 
 };
 
+} // namespace Dict

@@ -1,5 +1,8 @@
 #include "Quaternion.h"
 
+namespace Dict
+{
+
 // Quaternionの積
 Quaternion Multiply(const Quaternion& lhs, const Quaternion& rhs)
 {
@@ -292,5 +295,4 @@ Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Quaternion& rotate, const
 	return m;
 }
 
-
-
+} // namespace Dict

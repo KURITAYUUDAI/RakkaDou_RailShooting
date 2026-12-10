@@ -2,6 +2,9 @@
 #include "Logger.h"
 #include "CameraManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<Object3dManager> Object3dManager::instance_ = nullptr;
 
 Object3dManager* Object3dManager::GetInstance()
@@ -293,3 +296,5 @@ void Object3dManager::CreateGraphicsPipelineState()
 	assert(SUCCEEDED(hr));
 
 }
+
+} // namespace Dict

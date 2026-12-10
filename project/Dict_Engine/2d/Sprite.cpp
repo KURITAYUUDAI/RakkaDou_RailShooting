@@ -2,6 +2,9 @@
 #include "TextureManager.h"
 #include "SrvManager.h"
 
+namespace Dict
+{
+
 void Sprite::Initialize(const std::string& textureFilePath)
 {
 	// スプライトの共通処理を受け取る
@@ -197,3 +200,5 @@ void Sprite::AdjustTextureSize()
 	// 画像サイズをテクスチャサイズに合わせる
 	size_ = textureSize_;
 }
+
+} // namespace Dict

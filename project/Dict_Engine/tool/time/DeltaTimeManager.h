@@ -2,6 +2,9 @@
 #include <memory>
 #include <unordered_map>
 
+namespace Dict
+{
+
 enum class DeltaTimeGroup 
 {
     Player,
@@ -110,3 +113,4 @@ private:
     std::unordered_map<DeltaTimeGroup, GroupState> groups_;
 };
 
+} // namespace Dict

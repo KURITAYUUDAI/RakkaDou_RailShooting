@@ -5,6 +5,12 @@
 
 #include <cmath>
 #include <cstdint>
+#endif
+
+namespace Dict
+{
+
+#ifdef USE_IMGUI
 
 namespace
 {
@@ -232,3 +238,5 @@ void SkeletonImGuiDebug::Draw(
 {
 }
 #endif
+
+} // namespace Dict

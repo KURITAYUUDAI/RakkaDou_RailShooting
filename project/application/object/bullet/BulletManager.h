@@ -47,21 +47,21 @@ public:
 
 	// 味方弾の生成
 	void CreatePlayerBullet(
-		const Vector3& position, const Vector3& velocity, const WorldTransform* parent = nullptr);
+		const Dict::Vector3& position, const Dict::Vector3& velocity, const Dict::WorldTransform* parent = nullptr);
 	void CreateChargedPlayerBullet(
-		const Vector3& position, const Vector3& velocity, const WorldTransform* parent = nullptr);
+		const Dict::Vector3& position, const Dict::Vector3& velocity, const Dict::WorldTransform* parent = nullptr);
 
 	// カウンター弾の生成
 	void CreateCounterBullet(
-		const Vector3& position, const Vector3& velocity, const WorldTransform* parent = nullptr);
+		const Dict::Vector3& position, const Dict::Vector3& velocity, const Dict::WorldTransform* parent = nullptr);
 
 	// 敵弾の生成。座標と速度はparentのローカル空間で指定する。
 	void CreateEnemyBullet(
-		const Vector3& localPosition, const Vector3& localVelocity,
-		const WorldTransform* parent);
+		const Dict::Vector3& localPosition, const Dict::Vector3& localVelocity,
+		const Dict::WorldTransform* parent);
 	void CreateSmallEnemyBullet(
-		const Vector3& localPosition, const Vector3& localVelocity,
-		const WorldTransform* parent);
+		const Dict::Vector3& localPosition, const Dict::Vector3& localVelocity,
+		const Dict::WorldTransform* parent);
 
 public:  // 外部入出力
 
@@ -78,10 +78,10 @@ private:
 	float deltaTime_ = 0.0f;
 
 	// モデル
-	Model* modelPlayerBullet_ = nullptr;
+	Dict::Model* modelPlayerBullet_ = nullptr;
 
 	// モデル
-	Model* modelEnemyBullet_ = nullptr;
+	Dict::Model* modelEnemyBullet_ = nullptr;
 
 	// 弾のコンテナ
 	std::list<std::unique_ptr<Bullet>> bullets_;
@@ -90,8 +90,8 @@ private:
 	static constexpr int kMaxBullet = 100;
 
 	std::string psoName_ = "Bullet";
-	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
-	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
+	Dict::PSOManager::BlendMode blendMode_ = Dict::PSOManager::BlendMode::Normal;
+	Dict::PSOManager::FillMode fillMode_ = Dict::PSOManager::FillMode::kSolid;
 
 private:
 

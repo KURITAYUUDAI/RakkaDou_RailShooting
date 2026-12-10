@@ -10,6 +10,9 @@
 
 #include <memory>
 
+namespace Dict
+{
+
 class DirectXBase;
 
 class SrvManager;
@@ -114,3 +117,5 @@ private:	// 静的変数
 
 	DirectXBase* dxBase_;
 };
+
+} // namespace Dict

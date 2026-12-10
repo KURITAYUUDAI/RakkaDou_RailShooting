@@ -1,6 +1,9 @@
 #include "ImGuiManager.h"
 #include "SrvManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<ImGuiManager> ImGuiManager::instance_ = nullptr;
 
 ImGuiManager* ImGuiManager::GetInstance()
@@ -96,3 +99,5 @@ void ImGuiManager::Draw()
 
 #endif
 }
+
+} // namespace Dict

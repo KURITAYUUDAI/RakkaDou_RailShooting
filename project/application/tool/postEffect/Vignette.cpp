@@ -18,13 +18,13 @@ void Vignette::Finalize()
 {
 }
 
-std::vector<PostEffect::PassFunc> Vignette::GetPasses()
+std::vector<Dict::PostEffect::PassFunc> Vignette::GetPasses()
 {
 	return { [this](D3D12_CPU_DESCRIPTOR_HANDLE destRTV, uint32_t srcSRVIndex)
 		{ Pass(srcSRVIndex, destRTV); } };
 }
 
-std::vector<std::vector<PostEffect::PassBarrier>> Vignette::GetBarriers()
+std::vector<std::vector<Dict::PostEffect::PassBarrier>> Vignette::GetBarriers()
 {
 	return {};
 }
@@ -38,7 +38,7 @@ void Vignette::Pass(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 
 void Vignette::CreateConstantBuffer()
 {
-	constantBufferResource_ = DirectXBase::GetInstance()->
+	constantBufferResource_ = Dict::DirectXBase::GetInstance()->
 		CreateConstantBufferResource(sizeof(Param));
 	const HRESULT result = constantBufferResource_->Map(
 		0, nullptr, reinterpret_cast<void**>(&constantBufferMappedData_));
@@ -67,7 +67,7 @@ void Vignette::RegisterPSOs()
 		parameters[1].Descriptor.ShaderRegister = 0;
 
 		D3D12_STATIC_SAMPLER_DESC sampler =
-			PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+			Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
 		sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
 		sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
 		sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -81,17 +81,17 @@ void Vignette::RegisterPSOs()
 		description.Flags =
 			D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(description);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(description);
 	};
 
-	PSOManager::PSOConfig config{};
+	Dict::PSOManager::PSOConfig config{};
 	config.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
 	config.pixelShaderPath = L"resources/shaders/PostEffect/Vignette.PS.hlsl";
 	config.rootSignatureGenerator = makeRootSignature;
 	config.inputLayoutGenerator = []()
 		{ return std::vector<D3D12_INPUT_ELEMENT_DESC>{}; };
 	config.depthEnable = false;
-	PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+	Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
 }
 
 void Vignette::UpdateConstantBuffer()

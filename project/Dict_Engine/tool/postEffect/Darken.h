@@ -1,6 +1,9 @@
 #pragma once
 #include "PostEffect.h"
 
+namespace Dict
+{
+
 class Darken : public PostEffect
 {
 public:
@@ -46,3 +49,4 @@ private:
     const std::string kPsoName_ = "Darken";
 };
 
+} // namespace Dict

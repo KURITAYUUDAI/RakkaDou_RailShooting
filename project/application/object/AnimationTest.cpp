@@ -7,15 +7,15 @@
 
 void AnimationTest::Initialize()
 {
-	ModelManager::GetInstance()->LoadModel("Animation/Sample", "BrainStem.gltf");
+	Dict::ModelManager::GetInstance()->LoadModel("Animation/Sample", "BrainStem.gltf");
 
-	PSOManager::GetInstance()->RegisterSkinningPSO();
+	Dict::PSOManager::GetInstance()->RegisterSkinningPSO();
 
-	PSOManager::GetInstance()->RegisterSkinningComputePSO();
+	Dict::PSOManager::GetInstance()->RegisterSkinningComputePSO();
 
-	animatedModelAsset_ = CreateAnimatedModelAsset("Animation/Sample", "BrainStem.gltf");
+	animatedModelAsset_ = Dict::CreateAnimatedModelAsset("Animation/Sample", "BrainStem.gltf");
 
-	animatedObject3d_ = std::make_unique<AnimatedObject3d>();
+	animatedObject3d_ = std::make_unique<Dict::AnimatedObject3d>();
 	animatedObject3d_->Initialize(animatedModelAsset_);
 	animatedObject3d_->SetModel("BrainStem.gltf");
 
@@ -32,7 +32,7 @@ void AnimationTest::Update(float deltaTime)
 
 	ImGui::Begin("Animation Test");
 
-	EulerTransform transform = transform_;
+	Dict::EulerTransform transform = transform_;
 	if (ImGui::DragFloat3("Scale", &transform.scale.x, 0.1f))
 	{
 		transform_ = transform;
@@ -47,7 +47,7 @@ void AnimationTest::Update(float deltaTime)
 	}
 
 	float dissolveThreshold = dissolveParams_.threshold;
-	Vector4 dissolveEdgeColor = dissolveParams_.edgeColor;
+	Dict::Vector4 dissolveEdgeColor = dissolveParams_.edgeColor;
 	if (ImGui::SliderFloat("threshold", &dissolveThreshold, 0.0f, 1.0f))
 	{
 		SetThreshold(dissolveThreshold);
@@ -73,21 +73,21 @@ void AnimationTest::Draw()
 	
 	animatedObject3d_->PreDraw();
 
-	auto psoSet = PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
+	auto psoSet = Dict::PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
 
 	// パイプラインステートとルートシグネチャをセット
-	DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
-	DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
 
 	// 形状を設定。PS0に設定しているものとはまた別。同じものを設定すると考えておけば良い
-	DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Dict::DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	animatedObject3d_->PreDraw();
 
-	SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(5, environmentTextureIndex_);
+	Dict::SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(5, environmentTextureIndex_);
 
-	DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
-	DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 0);
+	Dict::DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
+	Dict::DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 0);
 
 	animatedObject3d_->Draw();
 } 

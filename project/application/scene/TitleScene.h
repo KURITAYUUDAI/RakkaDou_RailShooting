@@ -16,7 +16,7 @@
 #include "application/command/input/InputMapping.h"
 #include "titleSequence/TitleEntranceSequence.h"
 
-class TitleScene : public BaseScene
+class TitleScene : public Dict::BaseScene
 {
 public:
 
@@ -32,7 +32,7 @@ public:
 
 	void FinishFadeIn() override;
 
-	void Draw(CanvasId canvasId) override;
+	void Draw(Dict::CanvasId canvasId) override;
 
 private:
 	enum class ExitSequenceState
@@ -52,47 +52,47 @@ private:
 	void StopExitBlur();
 
 private:
-	std::vector<std::unique_ptr<Sprite>> sprites_;
+	std::vector<std::unique_ptr<Dict::Sprite>> sprites_;
 
-	std::vector<std::unique_ptr<Object3d>> object3ds_;
+	std::vector<std::unique_ptr<Dict::Object3d>> object3ds_;
 
-	std::list<std::unique_ptr<ParticleEmitter>> emitters_;
+	std::list<std::unique_ptr<Dict::ParticleEmitter>> emitters_;
 
 private:
 
 	// テクスチャマネージャー
-	TextureManager* textureManager_ = TextureManager::GetInstance();
+	Dict::TextureManager* textureManager_ = Dict::TextureManager::GetInstance();
 
 	// パーティクルマネージャー
-	ParticleManager* particleManager_ = ParticleManager::GetInstance();
+	Dict::ParticleManager* particleManager_ = Dict::ParticleManager::GetInstance();
 
 	// インプットマネージャー
-	InputManager* inputManager_ = InputManager::GetInstance();
+	Dict::InputManager* inputManager_ = Dict::InputManager::GetInstance();
 	InputMapping* inputMapping_ = InputMapping::GetInstance();
 
 	// スプライトマネージャー
-	SpriteManager* spriteManager_ = SpriteManager::GetInstance();
+	Dict::SpriteManager* spriteManager_ = Dict::SpriteManager::GetInstance();
 
 	// モデルマネージャー
-	ModelManager* modelManager_ = ModelManager::GetInstance();
+	Dict::ModelManager* modelManager_ = Dict::ModelManager::GetInstance();
 
 	// 3Dオブジェクトマネージャー
-	Object3dManager* object3dManager_ = Object3dManager::GetInstance();
+	Dict::Object3dManager* object3dManager_ = Dict::Object3dManager::GetInstance();
 
 	// サウンドマネージャー
-	SoundManager* soundManager_ = SoundManager::GetInstance();
+	Dict::SoundManager* soundManager_ = Dict::SoundManager::GetInstance();
 
 	// ライトマネージャー
-	LightManager* lightManager_ = LightManager::GetInstance();
+	Dict::LightManager* lightManager_ = Dict::LightManager::GetInstance();
 
 	// カメラマネージャー
-	CameraManager* cameraManager_ = CameraManager::GetInstance();
+	Dict::CameraManager* cameraManager_ = Dict::CameraManager::GetInstance();
 
 	// デバッグ描画マネージャー
-	DebugDrawManager* debugManager_ = DebugDrawManager::GetInstance();
+	Dict::DebugDrawManager* debugManager_ = Dict::DebugDrawManager::GetInstance();
 
 	// プリミティブマネージャー
-	PrimitiveManager* primitiveManager_ = PrimitiveManager::GetInstance();
+	Dict::PrimitiveManager* primitiveManager_ = Dict::PrimitiveManager::GetInstance();
 
 private:
 
@@ -101,7 +101,7 @@ private:
 	bool isDrawObject3d_ = false;
 
 	// カメラ
-	std::unique_ptr<Camera> camera_ = nullptr;
+	std::unique_ptr<Dict::Camera> camera_ = nullptr;
 
 	/*std::unique_ptr<DebugCamera> debugCamera_;*/
 	bool isDebugCamera_ = false;
@@ -109,7 +109,7 @@ private:
 	std::unique_ptr<DefaultCameraController> defaultCameraController_ = nullptr;
 	std::unique_ptr<SkyBox> skyBox_ = nullptr;
 	std::unique_ptr<Terrain> terrain_ = nullptr;
-	std::unique_ptr<Object3d> caveFogEndPlane_ = nullptr;
+	std::unique_ptr<Dict::Object3d> caveFogEndPlane_ = nullptr;
 	float caveFogEndPlaneScale_ = 50.0f;
 	float caveFogEndPlaneOffset_ = 0.0f;
 	float windLineEmitAccumulator_ = 0.0f;
@@ -124,30 +124,30 @@ private:
 	static constexpr float kWindLineEmitRate_ = 48.0f;
 	static constexpr float kWindLineAlpha_ = 0.28f;
 
-	Vector2 mousePosition_ = { 0.0f, 0.0f };
+	Dict::Vector2 mousePosition_ = { 0.0f, 0.0f };
 
-	std::unique_ptr<Sprite> openingFadeSprite_;
+	std::unique_ptr<Dict::Sprite> openingFadeSprite_;
 
-	std::unique_ptr<Text> keyboardPromptText_;
-	std::unique_ptr<Text> controllerPromptText_;
+	std::unique_ptr<Dict::Text> keyboardPromptText_;
+	std::unique_ptr<Dict::Text> controllerPromptText_;
 
-	std::unique_ptr<ParticleEmitter> ringEmitter_;
+	std::unique_ptr<Dict::ParticleEmitter> ringEmitter_;
 
-	std::unique_ptr<ParticleEmitter> cylinderEmitter_;
+	std::unique_ptr<Dict::ParticleEmitter> cylinderEmitter_;
 
 	std::unique_ptr<Player> player_;
 
 	std::unique_ptr<TitleEntranceSequence> entranceSequence_;
 
 	ExitSequenceState exitSequenceState_ = ExitSequenceState::WaitingForInput;
-	Vector3 exitStartPlayerPosition_{};
+	Dict::Vector3 exitStartPlayerPosition_{};
 	float exitSequenceTimer_ = 0.0f;
 	float titleFadeOutDuration_ = 0.25f;
 	float exitMoveDuration_ = 1.0f;
 	float exitMoveDistance_ = 260.0f;
 	float dissolveDelay_ = 0.5f;
 	float exitBlurMaxWidth_ = 0.015f;
-	PostEffectHandle exitBlurHandle_ = kInvalidPostEffectHandle;
+	Dict::PostEffectHandle exitBlurHandle_ = Dict::kInvalidPostEffectHandle;
 
 };
 

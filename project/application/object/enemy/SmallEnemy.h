@@ -88,8 +88,8 @@ private:
 	// 逃げる方向（-1.0f:左, 1.0f:右）
 	float escapeDirectionX_ = 1.0f;
 
-	Vector3 stateStartPosition_{};
-	Vector3 stateTargetPosition_{};
-	Vector3 spawnTargetPosition_{};
-	Vector3 rushDirection_{ 0.0f, 0.0f, -1.0f };
+	Dict::Vector3 stateStartPosition_{};
+	Dict::Vector3 stateTargetPosition_{};
+	Dict::Vector3 spawnTargetPosition_{};
+	Dict::Vector3 rushDirection_{ 0.0f, 0.0f, -1.0f };
 };

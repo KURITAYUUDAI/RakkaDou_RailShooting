@@ -1,5 +1,8 @@
 #pragma once
 
+namespace Dict
+{
+
 struct Animation;
 
 enum class AnimationRangeMode
@@ -56,3 +59,4 @@ private:
     bool isRangeHolding_ = false;
 };
 
+} // namespace Dict

@@ -16,27 +16,27 @@ enum class HPGageDirection
 
 struct HPGageUIConfig
 {
-	Vector2 backPos = { 32.0f, 32.0f };
-	Vector2 fillPos = {32.0f, 32.0f};
-	Vector2 backSize =  {300.0f, 32.0f };
-	Vector2 fillSize = { 300.0f, 32.0f };
+	Dict::Vector2 backPos = { 32.0f, 32.0f };
+	Dict::Vector2 fillPos = {32.0f, 32.0f};
+	Dict::Vector2 backSize =  {300.0f, 32.0f };
+	Dict::Vector2 fillSize = { 300.0f, 32.0f };
 
-	Vector4 backColor = { 0.8f, 0.8f, 0.8f, 1.0f };
-	Vector4 fillColor = { 0.0f, 1.0f, 1.0f, 1.0f };
+	Dict::Vector4 backColor = { 0.8f, 0.8f, 0.8f, 1.0f };
+	Dict::Vector4 fillColor = { 0.0f, 1.0f, 1.0f, 1.0f };
 
 	std::string backTexturePath = "white1x1.png";
 	std::string fillTexturePath = "white1x1.png";
 
 	HPGageDirection direction = HPGageDirection::LeftToRight;
-	UILayer layer = UILayer::Screen;
+	Dict::UILayer layer = Dict::UILayer::Screen;
 };
 
-class HPGageUI : public UIBase<GameUIViewModel>
+class HPGageUI : public Dict::UIBase<GameUIViewModel>
 {
 public:
 
 	using HPGetter = std::function<const HPViewModel& (const GameUIViewModel&)>;
-	using PositionGetter = std::function<Vector2(const GameUIViewModel&)>;
+	using PositionGetter = std::function<Dict::Vector2(const GameUIViewModel&)>;
 
 	void Initialize() override;
 	void Update(const GameUIViewModel& viewModel, const float& deltaTime) override;
@@ -48,7 +48,7 @@ public: // 外部入出力
 	void SetHPGetter(HPGetter getter);
 	void SetPositionGetter(PositionGetter getter);
 
-	UILayer GetLayer() const override { return config_.layer; }
+	Dict::UILayer GetLayer() const override { return config_.layer; }
 
 private:
 	void ApplySprites();
@@ -62,7 +62,7 @@ private:
 
 	float hpRate_ = 1.0f;
 
-	std::unique_ptr<Sprite> backSprite_;
-	std::unique_ptr<Sprite> fillSprite_;
+	std::unique_ptr<Dict::Sprite> backSprite_;
+	std::unique_ptr<Dict::Sprite> fillSprite_;
 };
 

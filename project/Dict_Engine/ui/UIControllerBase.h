@@ -1,4 +1,7 @@
 #pragma once
+namespace Dict
+{
+
 class UIControllerBase
 {
 public:
@@ -10,3 +13,5 @@ public:
 
     virtual void Update(float deltaTime) = 0;
 };
+
+} // namespace Dict

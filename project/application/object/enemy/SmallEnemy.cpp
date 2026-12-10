@@ -97,7 +97,7 @@ class ChargerSmallEnemyBehavior final : public ISmallEnemyRoleBehavior
 public:
 	void Initialize(SmallEnemy& enemy) override
 	{
-		ModelManager::GetInstance()->LoadModel("enemy", "CrossEnemy.obj");
+		Dict::ModelManager::GetInstance()->LoadModel("enemy", "CrossEnemy.obj");
 		enemy.GetObject3d()->SetModel("CrossEnemy.obj");
 		enemy.SetBodyCollisionDamage(0);
 	}
@@ -126,11 +126,11 @@ public:
 			return std::nullopt;
 		}
 
-		const Vector3 toPlayer =
+		const Dict::Vector3 toPlayer =
 			enemy.GetPlayerLocalPosition() - enemy.GetTranslate();
-		if (Length(toPlayer) > SmallEnemy::kMovementEpsilon_)
+		if (Dict::Length(toPlayer) > SmallEnemy::kMovementEpsilon_)
 		{
-			enemy.rushDirection_ = Normalize(toPlayer);
+			enemy.rushDirection_ = Dict::Normalize(toPlayer);
 		}
 		enemy.rushTravelledDistance_ = 0.0f;
 		enemy.SetBodyCollisionDamage(enemy.config_.contactDamage);
@@ -140,23 +140,23 @@ public:
 	std::optional<SmallEnemyState> UpdateRushing(
 		SmallEnemy& enemy, float deltaTime) override
 	{
-		const Vector3 currentPosition = enemy.GetTranslate();
-		const Vector3 toPlayer =
+		const Dict::Vector3 currentPosition = enemy.GetTranslate();
+		const Dict::Vector3 toPlayer =
 			enemy.GetPlayerLocalPosition() - currentPosition;
 		const float movementDistance = enemy.config_.chargeSpeed * deltaTime;
-		const float remainingAlongRush = Dot(toPlayer, enemy.rushDirection_);
-		const Vector3 lateralOffset =
+		const float remainingAlongRush = Dict::Dot(toPlayer, enemy.rushDirection_);
+		const Dict::Vector3 lateralOffset =
 			toPlayer - enemy.rushDirection_ * remainingAlongRush;
 		const float stopRadius = enemy.config_.colliderRadius + 1.0f;
 		const bool reachesPlayerPlane =
 			remainingAlongRush >= 0.0f && remainingAlongRush <= movementDistance;
 		const bool passesCloseToPlayer =
-			reachesPlayerPlane && Length(lateralOffset) <= stopRadius;
+			reachesPlayerPlane && Dict::Length(lateralOffset) <= stopRadius;
 		const float appliedDistance =
 			passesCloseToPlayer ? remainingAlongRush : movementDistance;
-		const Vector3 movement = enemy.rushDirection_ * appliedDistance;
+		const Dict::Vector3 movement = enemy.rushDirection_ * appliedDistance;
 		enemy.SetTranslate(enemy.GetTranslate() + movement);
-		enemy.rushTravelledDistance_ += Length(movement);
+		enemy.rushTravelledDistance_ += Dict::Length(movement);
 		if (passesCloseToPlayer ||
 			enemy.rushTravelledDistance_ >= enemy.config_.maxRushDistance)
 		{
@@ -214,7 +214,7 @@ public:
 			1.0f);
 		const float smoothProgress =
 			progress * progress * (3.0f - 2.0f * progress);
-		enemy.SetTranslate(Lerp(
+		enemy.SetTranslate(Dict::Lerp(
 			enemy.stateStartPosition_, enemy.stateTargetPosition_, smoothProgress));
 		if (progress < 1.0f)
 		{
@@ -291,7 +291,7 @@ public:
 			1.0f);
 		const float smoothProgress =
 			progress * progress * (3.0f - 2.0f * progress);
-		enemy.SetTranslate(Lerp(
+		enemy.SetTranslate(Dict::Lerp(
 			enemy.stateStartPosition_, enemy.stateTargetPosition_, smoothProgress));
 		if (progress < 1.0f)
 		{
@@ -319,9 +319,9 @@ public:
 	std::optional<SmallEnemyState> Update(
 		SmallEnemy& enemy, float deltaTime) override
 	{
-		const Vector3 toTarget =
+		const Dict::Vector3 toTarget =
 			enemy.spawnTargetPosition_ - enemy.GetTranslate();
-		const float distance = Length(toTarget);
+		const float distance = Dict::Length(toTarget);
 		const float movementDistance =
 			enemy.config_.spawnApproachSpeed * deltaTime;
 		if (distance <= movementDistance ||
@@ -333,20 +333,20 @@ public:
 		}
 
 		enemy.SetTranslate(
-			enemy.GetTranslate() + Normalize(toTarget) * movementDistance);
+			enemy.GetTranslate() + Dict::Normalize(toTarget) * movementDistance);
 		return std::nullopt;
 	}
 
 	float GetRailFollowBlend(const SmallEnemy& enemy) const override
 	{
 		const float totalDistance =
-			Length(enemy.spawnTargetPosition_ - enemy.stateStartPosition_);
+			Dict::Length(enemy.spawnTargetPosition_ - enemy.stateStartPosition_);
 		if (totalDistance <= SmallEnemy::kMovementEpsilon_)
 		{
 			return 0.0f;
 		}
 		const float remainingRate = std::clamp(
-			Length(enemy.spawnTargetPosition_ - enemy.GetTranslate()) /
+			Dict::Length(enemy.spawnTargetPosition_ - enemy.GetTranslate()) /
 				totalDistance,
 			0.0f, 1.0f);
 		return remainingRate * remainingRate *
@@ -539,8 +539,8 @@ void SmallEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 	roleBehavior_->Initialize(*this);
 
 	spawnTargetPosition_ = config.position;
-	Vector3 entryPosition = spawnTargetPosition_;
-	entryPosition.z += DistanceFogManager::GetInstance()->GetEndDistance() +
+	Dict::Vector3 entryPosition = spawnTargetPosition_;
+	entryPosition.z += Dict::DistanceFogManager::GetInstance()->GetEndDistance() +
 		config_.spawnFogMargin;
 	SetTranslate(entryPosition);
 	ChangeState(SmallEnemyState::Entering);
@@ -634,7 +634,7 @@ void SmallEnemy::ChangeState(SmallEnemyState state)
 
 bool SmallEnemy::UpdateForwardMovement(float deltaTime)
 {
-	Vector3 position = GetTranslate();
+	Dict::Vector3 position = GetTranslate();
 	position.z = std::max(
 		config_.nearLineZ, position.z - config_.forwardSpeed * deltaTime);
 	SetTranslate(position);
@@ -643,7 +643,7 @@ bool SmallEnemy::UpdateForwardMovement(float deltaTime)
 
 void SmallEnemy::UpdateEscaping(float deltaTime)
 {
-	Vector3 position = GetTranslate();
+	Dict::Vector3 position = GetTranslate();
 	const bool escapesDiagonally = roleBehavior_->EscapesDiagonally();
 	if (escapesDiagonally)
 	{
@@ -700,25 +700,25 @@ void SmallEnemy::UpdateShooting(float deltaTime)
 
 void SmallEnemy::FireProjectile()
 {
-	const Vector3 worldPosition = GetWorldPosition();
-	Vector3 worldDirection = { 0.0f, 0.0f, -1.0f };
-	const Vector3 toPlayer = GetPlayerWorldPosition() - worldPosition;
-	if (Length(toPlayer) > kMovementEpsilon_)
+	const Dict::Vector3 worldPosition = GetWorldPosition();
+	Dict::Vector3 worldDirection = { 0.0f, 0.0f, -1.0f };
+	const Dict::Vector3 toPlayer = GetPlayerWorldPosition() - worldPosition;
+	if (Dict::Length(toPlayer) > kMovementEpsilon_)
 	{
-		worldDirection = Normalize(toPlayer);
+		worldDirection = Dict::Normalize(toPlayer);
 	}
 
-	const WorldTransform* parent = GetParentWorldTransform();
-	Vector3 localPosition = worldPosition;
-	Vector3 localDirection = worldDirection;
+	const Dict::WorldTransform* parent = GetParentWorldTransform();
+	Dict::Vector3 localPosition = worldPosition;
+	Dict::Vector3 localDirection = worldDirection;
 	if (parent)
 	{
-		const Matrix4x4 inverseParent = Inverse(parent->GetWorldMatrix());
-		localPosition = TransformPosition(worldPosition, inverseParent);
-		localDirection = TransformNormal(worldDirection, inverseParent);
-		if (Length(localDirection) > kMovementEpsilon_)
+		const Dict::Matrix4x4 inverseParent = Dict::Inverse(parent->GetWorldMatrix());
+		localPosition = Dict::TransformPosition(worldPosition, inverseParent);
+		localDirection = Dict::TransformNormal(worldDirection, inverseParent);
+		if (Dict::Length(localDirection) > kMovementEpsilon_)
 		{
-			localDirection = Normalize(localDirection);
+			localDirection = Dict::Normalize(localDirection);
 		}
 	}
 	BulletManager::GetInstance()->CreateSmallEnemyBullet(

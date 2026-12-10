@@ -2,6 +2,9 @@
 #include "myMath.h"
 #include "DirectXBase.h"
 
+namespace Dict
+{
+
 class Camera;
 
 class LightManager
@@ -196,3 +199,5 @@ private:
 	ConstBufferLights* lightsData = nullptr;
 	
 };
+
+} // namespace Dict

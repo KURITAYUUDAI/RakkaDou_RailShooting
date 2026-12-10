@@ -5,11 +5,11 @@
 #include "GamePlayUIUtility.h"
 #include "Sprite.h"
 
-class LockOnUI : public UIBase<GameUIViewModel>
+class LockOnUI : public Dict::UIBase<GameUIViewModel>
 {
 public:
 
-	using PositionGetter = std::function<Vector2(const GameUIViewModel&)>;
+	using PositionGetter = std::function<Dict::Vector2(const GameUIViewModel&)>;
 	using VisibilityGetter = std::function<bool(const GameUIViewModel&)>;
 
 	void Initialize() override;
@@ -21,7 +21,7 @@ public: // 外部入出力
 	void SetPositionGetter(PositionGetter getter);
 	void SetVisibilityGetter(VisibilityGetter getter);
 
-	UILayer GetLayer() const override { return layer; }
+	Dict::UILayer GetLayer() const override { return layer; }
 
 
 private:
@@ -30,8 +30,8 @@ private:
 	VisibilityGetter visibilityGetter_;
 
 	float hpRate_ = 1.0f;
-	UILayer layer = UILayer::Screen;
+	Dict::UILayer layer = Dict::UILayer::Screen;
 
-	std::unique_ptr<Sprite> lockOnSprite_;
+	std::unique_ptr<Dict::Sprite> lockOnSprite_;
 };
 

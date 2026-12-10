@@ -1,5 +1,8 @@
 #include "EventBus.h"
 
+namespace Dict
+{
+
 void EventBus::Unsubscribe(SubscriptionID id)
 {
     if (id == 0) return;
@@ -49,3 +52,5 @@ void EventBus::Clear()
 
     handlers_.clear();
 }
+
+} // namespace Dict

@@ -9,6 +9,9 @@
 #include "imgui_impl_win32.h"
 #endif
 
+namespace Dict
+{
+
 class ImGuiManager
 {
 
@@ -69,3 +72,4 @@ private:
     D3D12_GPU_DESCRIPTOR_HANDLE srvHandleGPU_;
 };
 
+} // namespace Dict

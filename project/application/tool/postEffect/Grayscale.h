@@ -1,7 +1,7 @@
 #pragma once
 #include "PostEffect.h"
 
-class Grayscale : public PostEffect
+class Grayscale : public Dict::PostEffect
 {
 public:
 

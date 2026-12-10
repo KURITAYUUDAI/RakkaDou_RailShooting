@@ -87,7 +87,7 @@ public:
 	std::optional<EnemyBattlePhase> Update(
 		EnemyBossBattleState& state, BossEnemy* enemy, float) override
 	{
-		enemy->SetTranslate(Lerp(
+		enemy->SetTranslate(Dict::Lerp(
 			state.phaseStartPosition_, state.rangedPosition_,
 			std::min(
 				state.timer_ / EnemyBossBattleState::kMoveToRangedDuration_,
@@ -110,7 +110,7 @@ public:
 		state.shotIdleAnimationStarted_ = false;
 		enemy->PlayAnimation("1_Shot", false);
 		enemy->SetAnimationRangeFrames(
-			10.0f, 26.0f, AnimationRangeMode::Hold);
+			10.0f, 26.0f, Dict::AnimationRangeMode::Hold);
 	}
 
 	std::optional<EnemyBattlePhase> Update(
@@ -162,14 +162,14 @@ public:
 		BossEnemy* enemy,
 		float deltaTime) override
 	{
-		state.trackedPlayerPosition_ = Lerp(
+		state.trackedPlayerPosition_ = Dict::Lerp(
 			state.trackedPlayerPosition_,
 			state.GetHorizontalTrackingTarget(enemy),
 			std::min(
 				deltaTime * EnemyBossBattleState::kApproachHomingSpeed_, 1.0f));
 		state.closePosition_ =
 			state.trackedPlayerPosition_ + EnemyBossBattleState::kCloseOffset_;
-		enemy->SetTranslate(Lerp(
+		enemy->SetTranslate(Dict::Lerp(
 			state.phaseStartPosition_, state.closePosition_,
 			std::min(
 				state.timer_ / EnemyBossBattleState::kApproachDuration_, 1.0f)));
@@ -196,7 +196,7 @@ public:
 	{
 		enemy->SetAttackChargeProgress(std::min(
 			state.timer_ / EnemyBossBattleState::kCloseWaitDuration_, 1.0f));
-		state.trackedPlayerPosition_ = Lerp(
+		state.trackedPlayerPosition_ = Dict::Lerp(
 			state.trackedPlayerPosition_,
 			state.GetHorizontalTrackingTarget(enemy),
 			std::min(
@@ -220,7 +220,7 @@ public:
 		enemy->SetAttackChargeProgress(1.0f);
 		enemy->PlayAnimation("3_Melee", false);
 		enemy->SetAnimationRangeFrames(
-			7.0f, 20.0f, AnimationRangeMode::Hold);
+			7.0f, 20.0f, Dict::AnimationRangeMode::Hold);
 	}
 
 	std::optional<EnemyBattlePhase> Update(
@@ -228,10 +228,10 @@ public:
 		BossEnemy* enemy,
 		float deltaTime) override
 	{
-		const Vector3 homingTarget =
+		const Dict::Vector3 homingTarget =
 			state.GetHorizontalTrackingTarget(enemy) +
 			EnemyBossBattleState::kCloseOffset_;
-		state.closePosition_ = Lerp(
+		state.closePosition_ = Dict::Lerp(
 			state.closePosition_, homingTarget,
 			std::min(
 				deltaTime * EnemyBossBattleState::kCloseAttackHomingSpeed_,
@@ -375,9 +375,9 @@ void EnemyBossBattleState::ChangePhase(BossEnemy* enemy, EnemyBattlePhase phase)
 	}
 }
 
-Vector3 EnemyBossBattleState::GetHorizontalTrackingTarget(BossEnemy* enemy) const
+Dict::Vector3 EnemyBossBattleState::GetHorizontalTrackingTarget(BossEnemy* enemy) const
 {
-	Vector3 target = enemy->GetPlayerLocalPosition();
+	Dict::Vector3 target = enemy->GetPlayerLocalPosition();
 	// 追尾で上下には動かさず、Enemyの初期Y座標を維持する。
 	target.y = stageStartPosition_.y;
 	return target;
@@ -444,7 +444,7 @@ public:
 	Result Update(EnemyAttackState& state, BossEnemy* enemy, float) override
 	{
 		enemy->SetTranslate(enemy->GetPlayerLocalPosition() +
-			Lerp(
+			Dict::Lerp(
 				state.beforePosition_, state.approachPosition_,
 				std::min(state.timer_ / state.duration_, 1.0f)));
 		if (state.timer_ >= state.duration_)
@@ -470,7 +470,7 @@ public:
 			std::min(state.timer_ / state.duration_, 1.0f));
 		enemy->SetTranslate(
 			enemy->GetPlayerLocalPosition() + state.approachPosition_);
-		enemy->SetRightHandTranslate(Lerp(
+		enemy->SetRightHandTranslate(Dict::Lerp(
 			state.handPosition_, { 0.0f, 5.0f, 0.0f },
 			std::min(state.timer_ / state.duration_, 1.0f)));
 		if (state.timer_ >= state.duration_)
@@ -496,7 +496,7 @@ public:
 	{
 		enemy->SetTranslate(
 			enemy->GetPlayerLocalPosition() + state.approachPosition_);
-		enemy->SetRightHandTranslate(Lerp(
+		enemy->SetRightHandTranslate(Dict::Lerp(
 			state.handPosition_, { 0.0f, -5.0f, 0.0f },
 			std::min(state.timer_ / state.duration_, 1.0f)));
 		if (state.timer_ >= state.duration_)
@@ -521,10 +521,10 @@ public:
 	Result Update(EnemyAttackState& state, BossEnemy* enemy, float) override
 	{
 		enemy->SetTranslate(enemy->GetPlayerLocalPosition() +
-			Lerp(
+			Dict::Lerp(
 				state.approachPosition_, state.beforePosition_,
 				std::min(state.timer_ / state.duration_, 1.0f)));
-		enemy->SetRightHandTranslate(Lerp(
+		enemy->SetRightHandTranslate(Dict::Lerp(
 			state.handPosition_, { -2.5f, 0.0f, 0.0f },
 			std::min(state.timer_ / state.duration_, 1.0f)));
 		return { std::nullopt, state.timer_ >= state.duration_ };

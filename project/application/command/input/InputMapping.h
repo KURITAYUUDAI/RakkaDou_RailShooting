@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-class InputManager;
+namespace Dict { class InputManager; }
 
 class InputMapping
 {
@@ -21,7 +21,7 @@ public:
 		friend class InputMapping;
 	};
 
-	InputMapping(ConstructorKey, InputManager* inputManager);
+	InputMapping(ConstructorKey, Dict::InputManager* inputManager);
 
 	static InputMapping* GetInstance();
 	static void Finalize();
@@ -34,7 +34,7 @@ public:
 
 	bool IsPressed(InputAction action) const;
 	bool IsTriggered(InputAction action) const;
-	Vector2 GetAxis(InputAction action) const;
+	Dict::Vector2 GetAxis(InputAction action) const;
 
 	std::u32string GetBindingLabel(InputAction action) const;
 	std::u32string GetBindingLabel(
@@ -74,7 +74,7 @@ private:
 
 	friend struct std::default_delete<InputMapping>;
 
-	InputManager* inputManager_ = nullptr;
+	Dict::InputManager* inputManager_ = nullptr;
 	InputContext currentContext_ = InputContext::Title;
 	std::unordered_map<InputContext, DigitalActionMap> digitalBindings_;
 	std::unordered_map<InputContext, AxisActionMap> axisBindings_;

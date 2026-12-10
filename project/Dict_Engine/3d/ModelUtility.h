@@ -5,6 +5,9 @@
 
 #include <map>
 
+namespace Dict
+{
+
 struct VertexData
 {
 	Vector4 position;
@@ -89,4 +92,4 @@ struct ModelData
 	Node rootNode;
 };
 
-
+} // namespace Dict

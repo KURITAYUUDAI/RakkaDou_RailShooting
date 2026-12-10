@@ -22,10 +22,10 @@
 namespace
 {
 	// Entry field placement
-	const Vector3 kDefaultEntranceScale = { 1.0f, 1.0f, 1.0f };
-	const Vector3 kDefaultEntrancePosition = { 0.0f, 0.0f, 0.0f };
-	const Vector3 kDefaultGroundScale = { 1.0f, 1.0f, 1.0f };
-	const Vector3 kDefaultGroundPosition = { 0.0f, 0.0f, 0.0f };
+	const Dict::Vector3 kDefaultEntranceScale = { 1.0f, 1.0f, 1.0f };
+	const Dict::Vector3 kDefaultEntrancePosition = { 0.0f, 0.0f, 0.0f };
+	const Dict::Vector3 kDefaultGroundScale = { 1.0f, 1.0f, 1.0f };
+	const Dict::Vector3 kDefaultGroundPosition = { 0.0f, 0.0f, 0.0f };
 
 	// Cave movement and fog
 	const float kDefaultNormalRailSpeed = 300.0f;
@@ -49,7 +49,7 @@ namespace
 	const float kMaximumWindLifeTime = 0.70f;
 	const float kBaseWindUpwardSpeed = 20.0f;
 	const float kRailSpeedToWindSpeed = 0.25f;
-	const Vector4 kWindLineColor = { 0.72f, 0.88f, 1.0f, 1.0f };
+	const Dict::Vector4 kWindLineColor = { 0.72f, 0.88f, 1.0f, 1.0f };
 }
 
 CaveGameplayEnvironmentConfig::CaveGameplayEnvironmentConfig()
@@ -153,7 +153,7 @@ void CaveGameplayEnvironment::UpdateFog(float playerHeight)
 	const float heightAboveEntrance = std::max(playerHeight, 0.0f);
 	const float fogEndDistance = config_.fogBaseEnd + heightAboveEntrance;
 
-	auto* distanceFog = DistanceFogManager::GetInstance();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	distanceFog->SetStartDistance(config_.fogBaseStart);
 	distanceFog->SetEndDistance(fogEndDistance);
 	distanceFog->SetEnabled(true);
@@ -163,7 +163,7 @@ void CaveGameplayEnvironment::UpdateFog(float playerHeight)
 
 void CaveGameplayEnvironment::UpdateWindLines(
 	float deltaTime,
-	const Vector3& playerWorldPosition,
+	const Dict::Vector3& playerWorldPosition,
 	float currentSpeed,
 	bool active)
 {
@@ -179,7 +179,7 @@ void CaveGameplayEnvironment::UpdateWindLines(
 		(0.15f + 0.85f * speedRatio);
 	windEmitAccumulator_ += emitRate * deltaTime;
 
-	auto* random = SeedManager::GetInstance();
+	auto* random = Dict::SeedManager::GetInstance();
 	const float minRadius = std::max(0.0f, config_.windMinRadius);
 	const float maxRadius = std::max(minRadius, config_.windMaxRadius);
 	const float minDepth = std::max(0.0f, config_.windMinDepth);
@@ -191,7 +191,7 @@ void CaveGameplayEnvironment::UpdateWindLines(
 	while (windEmitAccumulator_ >= 1.0f)
 	{
 		windEmitAccumulator_ -= 1.0f;
-		const float angle = random->GenerateFloat(0.0f, 2.0f * pi);
+		const float angle = random->GenerateFloat(0.0f, 2.0f * Dict::pi);
 		const float radius = random->GenerateFloat(minRadius, maxRadius);
 		const float depth = random->GenerateFloat(minDepth, maxDepth);
 		const float width = random->GenerateFloat(
@@ -199,7 +199,7 @@ void CaveGameplayEnvironment::UpdateWindLines(
 		const float baseLength = random->GenerateFloat(minLength, maxLength);
 		const float length = baseLength * (0.35f + 0.65f * speedRatio);
 
-		EulerTransform transform{};
+		Dict::EulerTransform transform{};
 		transform.scale = { width, length, width };
 		transform.translate = {
 			playerWorldPosition.x + std::cos(angle) * radius,
@@ -259,7 +259,7 @@ uint32_t CaveGameplayEnvironment::GetEnvironmentTextureIndex() const
 
 void CaveGameplayEnvironment::InitializeWindLines()
 {
-	PrimitiveManager::GetInstance()->CreateBox("stage_entry_box");
+	Dict::PrimitiveManager::GetInstance()->CreateBox("stage_entry_box");
 	dependencies_.particleManager.CreateParticleGroup(
 		kWindLineGroup, "white1x1.png");
 	dependencies_.particleManager.SetModel(
@@ -268,27 +268,27 @@ void CaveGameplayEnvironment::InitializeWindLines()
 		kWindLineGroup, false);
 	dependencies_.particleManager.SetIsBillboard(kWindLineGroup, false);
 	dependencies_.particleManager.SetBlendMode(
-		kWindLineGroup, PSOManager::BlendMode::Normal);
+		kWindLineGroup, Dict::PSOManager::BlendMode::Normal);
 }
 
 void CaveGameplayEnvironment::InitializeEntryField()
 {
-	ModelManager::GetInstance()->LoadModel("Field", "FieldEntrance.obj");
-	ModelManager::GetInstance()->LoadModel("Field", "FieldGround.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("Field", "FieldEntrance.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("Field", "FieldGround.obj");
 
-	entrance_ = std::make_unique<Object3d>();
+	entrance_ = std::make_unique<Dict::Object3d>();
 	entrance_->Initialize();
 	entrance_->SetModel("FieldEntrance.obj");
 	entrance_->SetScale(config_.entranceScale);
 	entrance_->SetTranslate(config_.entrancePosition);
 
-	ground_ = std::make_unique<Object3d>();
+	ground_ = std::make_unique<Dict::Object3d>();
 	ground_->Initialize();
 	ground_->SetModel("FieldGround.obj");
 	ground_->SetScale(config_.groundScale);
 	ground_->SetTranslate(config_.groundPosition);
 
-	fogEndPlane_ = std::make_unique<Object3d>();
+	fogEndPlane_ = std::make_unique<Dict::Object3d>();
 	fogEndPlane_->Initialize();
 	fogEndPlane_->SetModel("plane.obj");
 	fogEndPlane_->SetEnableLighting(false);
@@ -297,14 +297,14 @@ void CaveGameplayEnvironment::InitializeEntryField()
 		config_.fogEndPlaneScale,
 		1.0f,
 	});
-	fogEndPlane_->SetColor(DistanceFogManager::GetInstance()->GetColor());
+	fogEndPlane_->SetColor(Dict::DistanceFogManager::GetInstance()->GetColor());
 }
 
 void CaveGameplayEnvironment::UpdateFogEndPlane()
 {
-	auto* distanceFog = DistanceFogManager::GetInstance();
-	Camera* camera = dependencies_.cameraManager.GetMainCamera();
-	const Vector3 cameraPosition = camera->GetTranslate();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
+	Dict::Camera* camera = dependencies_.cameraManager.GetMainCamera();
+	const Dict::Vector3 cameraPosition = camera->GetTranslate();
 	const float planeDistance = std::max(
 		distanceFog->GetEndDistance() - config_.fogEndPlaneOffset,
 		0.001f);
@@ -312,9 +312,9 @@ void CaveGameplayEnvironment::UpdateFogEndPlane()
 	const float halfHeight =
 		std::tan(camera->GetFovY() * 0.5f) * planeDistance * kCoverageMargin;
 	const float halfWidth = halfHeight * camera->GetAspectRatio();
-	const Quaternion faceCameraRotation = Multiply(
+	const Dict::Quaternion faceCameraRotation = Dict::Multiply(
 		camera->GetRotateQuat(),
-		MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, pi));
+		Dict::MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, Dict::pi));
 
 	fogEndPlane_->SetScale({
 		std::max(config_.fogEndPlaneScale, halfWidth),

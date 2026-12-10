@@ -1,5 +1,8 @@
 #include "SeedManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<SeedManager> SeedManager::instance_ = nullptr;
 
 SeedManager* SeedManager::GetInstance()
@@ -45,3 +48,5 @@ float SeedManager::GenerateFloat(float min, float max)
 	std::uniform_real_distribution<float> dist(min, max);
 	return dist(randomEngine_);
 }
+
+} // namespace Dict

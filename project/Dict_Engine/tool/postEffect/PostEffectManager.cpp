@@ -6,6 +6,9 @@
 #include "Logger.h"
 #include <cassert>
 
+namespace Dict
+{
+
 std::unique_ptr<PostEffectManager> PostEffectManager::instance_ = nullptr;
 
 PostEffectManager* PostEffectManager::GetInstance()
@@ -208,3 +211,5 @@ std::unique_ptr<PostEffect> PostEffectManager::CreateEffect(
     }
     return iterator->second();
 }
+
+} // namespace Dict

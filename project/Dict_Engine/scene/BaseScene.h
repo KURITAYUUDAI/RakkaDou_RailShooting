@@ -2,6 +2,9 @@
 
 #include "CanvasManager.h"
 
+namespace Dict
+{
+
 // シーン基底クラス
 class BaseScene
 {
@@ -20,3 +23,4 @@ public:
 
 };
 
+} // namespace Dict

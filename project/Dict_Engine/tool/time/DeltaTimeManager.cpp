@@ -4,6 +4,9 @@
 #include <cassert>
 #include "ImGuiManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<DeltaTimeManager> DeltaTimeManager::instance_ = nullptr;
 
 class DeltaTimeManager::DeltaTimeIdlePhase final : public IDeltaTimePhase
@@ -254,3 +257,5 @@ void DeltaTimeManager::ResetAll()
         state.phase = std::make_unique<DeltaTimeIdlePhase>();
     }
 }
+
+} // namespace Dict

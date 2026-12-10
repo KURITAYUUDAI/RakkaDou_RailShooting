@@ -1,14 +1,14 @@
 #pragma once
 #include "PostEffect.h"
 
-class RadialBlur : public PostEffect
+class RadialBlur : public Dict::PostEffect
 {
 public:
     struct BlurParams
     {
-        Vector2 center;
+        Dict::Vector2 center;
         float bluerWidth;
-        Vector2 texelSize;
+        Dict::Vector2 texelSize;
     };
 
 public:
@@ -22,10 +22,10 @@ public: // 外部入出力
     std::vector<PassFunc> GetPasses() override;
     std::vector<std::vector<PassBarrier>> GetBarriers() override;
 
-    void SetCenter(Vector2 center) { params_.center = center; }
+    void SetCenter(Dict::Vector2 center) { params_.center = center; }
     void SetBlurWidth(float blurWidth) { params_.bluerWidth = blurWidth; }
 
-    Vector2 GetCenter() const { return params_.center; }
+    Dict::Vector2 GetCenter() const { return params_.center; }
     float GetBlurWidth() const { return params_.bluerWidth; }
 
 private:

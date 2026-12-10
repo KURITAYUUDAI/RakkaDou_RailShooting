@@ -2,6 +2,9 @@
 #include <chrono>
 #include <thread>
 
+namespace Dict
+{
+
 class FixFPS
 {
 public:
@@ -35,3 +38,5 @@ private:
 	float deltaTime_ = 0.0f;
 
 };
+
+} // namespace Dict

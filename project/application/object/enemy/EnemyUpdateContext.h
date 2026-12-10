@@ -4,5 +4,5 @@
 
 struct EnemyUpdateContext
 {
-	Vector3 playerWorldPosition{};
+	Dict::Vector3 playerWorldPosition{};
 };

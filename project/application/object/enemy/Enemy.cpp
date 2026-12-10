@@ -19,9 +19,9 @@
 namespace
 {
 	// Default enemy presentation and collision
-	const Vector3 kDefaultEnemyScale = { 2.0f, 2.0f, 2.0f };
-	const Vector3 kDefaultEnemyPosition = { 0.0f, 0.0f, 7.5f };
-	const Vector4 kDefaultEnemyColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const Dict::Vector3 kDefaultEnemyScale = { 2.0f, 2.0f, 2.0f };
+	const Dict::Vector3 kDefaultEnemyPosition = { 0.0f, 0.0f, 7.5f };
+	const Dict::Vector4 kDefaultEnemyColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 	const int kDefaultEnemyHitPoint = 500;
 	const float kDefaultColliderRadius = 2.0f;
 
@@ -48,12 +48,12 @@ namespace
 
 	// Enemy material tuning
 	const float kEnemyEnvironmentCoefficient = 0.2f;
-	const Vector4 kEnemyDissolveEdgeColor = { 2.0f, 0.3f, 0.3f, 1.0f };
+	const Dict::Vector4 kEnemyDissolveEdgeColor = { 2.0f, 0.3f, 0.3f, 1.0f };
 
 	// Enemy hit effect tuning
-	const PrimitiveManager::RingConfig kEnemyHitRingConfig = []
+	const Dict::PrimitiveManager::RingConfig kEnemyHitRingConfig = []
 	{
-		PrimitiveManager::RingConfig config;
+		Dict::PrimitiveManager::RingConfig config;
 		config.segments = 48;
 		config.doubleSided = true;
 		config.innerRadius = 0.72f;
@@ -62,8 +62,8 @@ namespace
 		config.outerColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 		return config;
 	}();
-	const Vector3 kEnemyHitStartScale = { 0.2f, 0.2f, 0.2f };
-	const Vector3 kEnemyHitEndScale = { 2.0f, 2.0f, 2.0f };
+	const Dict::Vector3 kEnemyHitStartScale = { 0.2f, 0.2f, 0.2f };
+	const Dict::Vector3 kEnemyHitEndScale = { 2.0f, 2.0f, 2.0f };
 
 	// Default approach and escape tuning
 	const float kDefaultApproachDelay = 4.0f;
@@ -114,21 +114,21 @@ void Enemy::Initialize(const EnemyCreateConfig& config)
 {
 	deltaTime_ = 1.0f / 60.0f; // 仮の値。実際のゲームループで更新されるべ
 
-	PSOManager::GetInstance()->CreateLightingDissolvePSO();
+	Dict::PSOManager::GetInstance()->CreateLightingDissolvePSO();
 
-	ModelManager::GetInstance()->LoadModel("enemy", "enemy.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("enemy", "enemy.obj");
 
-	object3d_ = std::make_unique<Object3d>();
+	object3d_ = std::make_unique<Dict::Object3d>();
 	object3d_->Initialize();
 	object3d_->SetModel("enemy.obj");
 	object3d_->SetEnvironmentCoefficient(kEnemyEnvironmentCoefficient);
 	object3d_->SetColor(config.color);
 
-	collider_ = std::make_unique<Collider>();
+	collider_ = std::make_unique<Dict::Collider>();
 	collider_->SetOwner(this);
 	collider_->SetRadius(config.colliderRadius);
-	collider_->SetAttribute(CollisionAttribute::Enemy);
-	collider_->SetMask(CollisionAttribute::Enemy);
+	collider_->SetAttribute(Dict::CollisionAttribute::Enemy);
+	collider_->SetMask(Dict::CollisionAttribute::Enemy);
 	collider_->SetDamage(1);
 
 	transform_.scale = config.scale;
@@ -152,31 +152,31 @@ void Enemy::Initialize(const EnemyCreateConfig& config)
 	isRemove_ = false;
 	deathEffectElapsedTime_ = 0.0f;
 
-	slashEmitter_ = std::make_unique<ParticleEmitter>();
+	slashEmitter_ = std::make_unique<Dict::ParticleEmitter>();
 	slashEmitter_->Initialize("slash",
 		{ {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} }, 3, 0.2f);
 	particleParentHandle_ =
-		ParticleManager::GetInstance()->RegisterParticleParent();
+		Dict::ParticleManager::GetInstance()->RegisterParticleParent();
 	slashEmitter_->SetParentHandle(particleParentHandle_);
 
 	dissolveParams_.threshold = 0.0f;
 	dissolveParams_.edgeColor = kEnemyDissolveEdgeColor;
 
-	PrimitiveManager::GetInstance()->CreateRing(
+	Dict::PrimitiveManager::GetInstance()->CreateRing(
 		"enemy_hit_circle_primitive", kEnemyHitRingConfig);
-	ParticleManager::GetInstance()->CreateParticleGroup(
+	Dict::ParticleManager::GetInstance()->CreateParticleGroup(
 		"enemy_hit_ring", "gradationLine.png");
-	ParticleManager::GetInstance()->SetModel(
+	Dict::ParticleManager::GetInstance()->SetModel(
 		"enemy_hit_ring", "enemy_hit_circle_primitive");
-	ParticleManager::GetInstance()->SetIsMoveAccelerationField(
+	Dict::ParticleManager::GetInstance()->SetIsMoveAccelerationField(
 		"enemy_hit_ring", false);
-	ParticleManager::GetInstance()->SetIsBillboard("enemy_hit_ring", true);
-	ParticleManager::GetInstance()->SetScaleOverLife(
+	Dict::ParticleManager::GetInstance()->SetIsBillboard("enemy_hit_ring", true);
+	Dict::ParticleManager::GetInstance()->SetScaleOverLife(
 		"enemy_hit_ring", kEnemyHitStartScale, kEnemyHitEndScale);
-	ParticleManager::GetInstance()->SetParticleLifeTime(
+	Dict::ParticleManager::GetInstance()->SetParticleLifeTime(
 		"enemy_hit_ring", kHitCircleDuration_);
-	ParticleManager::GetInstance()->SetBlendMode(
-		"enemy_hit_ring", PSOManager::BlendMode::Add);
+	Dict::ParticleManager::GetInstance()->SetBlendMode(
+		"enemy_hit_ring", Dict::PSOManager::BlendMode::Add);
 
 
 	InitializeSpecific(config);
@@ -199,7 +199,7 @@ void Enemy::Update(const float& deltaTime, const EnemyUpdateContext& context)
 {
 	deltaTime_ = deltaTime;
 	playerWorldPosition_ = context.playerWorldPosition;
-	const Vector3 previousWorldPosition = GetWorldPosition();
+	const Dict::Vector3 previousWorldPosition = GetWorldPosition();
 
 	if (isDeathEffectActive_)
 	{
@@ -222,7 +222,7 @@ void Enemy::Update(const float& deltaTime, const EnemyUpdateContext& context)
 	ImGui::InputFloat3("PlayerPos", &playerWorldPosition_.x);
 
 	float dissolveThreshold = dissolveParams_.threshold;
-	Vector4 dissolveEdgeColor = dissolveParams_.edgeColor;
+	Dict::Vector4 dissolveEdgeColor = dissolveParams_.edgeColor;
 	if (ImGui::SliderFloat("threshold", &dissolveThreshold, 0.0f, 1.0f))
 	{
 		SetThreshold(dissolveThreshold);
@@ -252,9 +252,9 @@ void Enemy::Update(const float& deltaTime, const EnemyUpdateContext& context)
 #endif
 
 	UpdateObjectTransform();
-	ParticleManager::GetInstance()->UpdateParticleParent(
+	Dict::ParticleManager::GetInstance()->UpdateParticleParent(
 		particleParentHandle_, object3d_->GetWorldTransform()->GetWorldMatrix());
-	const Vector3 currentWorldPosition = GetWorldPosition();
+	const Dict::Vector3 currentWorldPosition = GetWorldPosition();
 	if (hasWorldVelocitySample_ && deltaTime_ > kTimeEpsilon_)
 	{
 		worldVelocity_ = (currentWorldPosition - previousWorldPosition) / deltaTime_;
@@ -268,7 +268,7 @@ void Enemy::Update(const float& deltaTime, const EnemyUpdateContext& context)
 #ifdef _DEBUG
 	if (GetRailFollowBlend() > 0.0f && railFollowContext_.path)
 	{
-		DebugDrawManager::GetInstance()->AddLine(
+		Dict::DebugDrawManager::GetInstance()->AddLine(
 			railCenterWorldPosition_, currentWorldPosition,
 			{ 0.2f, 1.0f, 0.4f, 1.0f });
 	}
@@ -278,7 +278,7 @@ void Enemy::Update(const float& deltaTime, const EnemyUpdateContext& context)
 
 	if (damageTimer_ > 0.0f)
 	{
-		damageTimer_ -= kDeltaTime;
+		damageTimer_ -= Dict::kDeltaTime;
 	}
 	if (damageTimer_ < 0.0f)
 	{
@@ -295,23 +295,23 @@ void Enemy::Draw()
 	object3d_->SetPsoName(psoName_);
 	object3d_->SetBlendMode(blendMode_);
 	object3d_->SetFillMode(fillMode_);
-	auto psoSet = PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
+	auto psoSet = Dict::PSOManager::GetInstance()->GetPSOData(psoName_, blendMode_, fillMode_);
 
 	// パイプラインステートとルートシグネチャをセット
-	DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
-	DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(psoSet.pipelineState.Get());
+	Dict::DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
 
 	// 形状を設定。PS0に設定しているものとはまた別。同じものを設定すると考えておけば良い
-	DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Dict::DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	if (psoName_ == "Environment")
 	{
-		SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(
+		Dict::SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(
 			5, environmentTextureIndex_);
 	}
 
-	DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
-	DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 1);
+	Dict::DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
+	Dict::DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 1);
 
 	if (isDraw_)
 	{
@@ -319,7 +319,7 @@ void Enemy::Draw()
 		DrawAdditional();
 	}
 #ifdef _DEBUG
-	if (DebugDrawManager::GetInstance()->IsCollisionDebugDrawEnabled())
+	if (Dict::DebugDrawManager::GetInstance()->IsCollisionDebugDrawEnabled())
 	{
 		collider_->DrawDebug({ 1.0f, 0.0f, 1.0f, 1.0f });
 		DrawAdditionalDebug();
@@ -331,16 +331,16 @@ void Enemy::Finalize()
 {
 	if (particleParentHandle_.IsValid())
 	{
-		ParticleManager::GetInstance()->UnregisterParticleParent(
+		Dict::ParticleManager::GetInstance()->UnregisterParticleParent(
 			particleParentHandle_);
 		particleParentHandle_ = {};
 	}
 }
 
 void Enemy::OnCollision(
-	Collider* self, Collider* other, const CollisionContact& contact)
+	Dict::Collider* self, Dict::Collider* other, const Dict::CollisionContact& contact)
 {
-	if (other->GetAttribute() == static_cast<uint32_t>(CollisionAttribute::Player))
+	if (other->GetAttribute() == static_cast<uint32_t>(Dict::CollisionAttribute::Player))
 	{
 		OnPlayerCollision();
 		return;
@@ -348,7 +348,7 @@ void Enemy::OnCollision(
 
 	// Player本体の近接攻撃はPlayer::OnCollisionで一度だけ処理する。
 	// 同じPlayerAttack属性を持つ弾は、従来どおり下の処理でダメージを受ける。
-	if (other->GetAttribute() == static_cast<uint32_t>(CollisionAttribute::PlayerAttack) &&
+	if (other->GetAttribute() == static_cast<uint32_t>(Dict::CollisionAttribute::PlayerAttack) &&
 		dynamic_cast<Player*>(other->GetOwner()) != nullptr)
 	{
 		return;
@@ -367,7 +367,7 @@ void Enemy::OnCollision(
 	}
 }
 
-void Enemy::Damage(int damage, const Vector3& hitPosition)
+void Enemy::Damage(int damage, const Dict::Vector3& hitPosition)
 {
 	const int previousHP = hitPoint_;
 
@@ -387,11 +387,11 @@ void Enemy::Damage(int damage, const Vector3& hitPosition)
 		return;
 	}
 
-	const Vector3 localContactPosition = TransformPosition(
-		hitPosition, Inverse(object3d_->GetWorldTransform()->GetWorldMatrix()));
+	const Dict::Vector3 localContactPosition = Dict::TransformPosition(
+		hitPosition, Dict::Inverse(object3d_->GetWorldTransform()->GetWorldMatrix()));
 	// コライダー表面はモデル表面より外側にあるため、敵原点側へ寄せて
 	// ビルボードのヒットエフェクトが手前に浮いて見えるのを抑える。
-	const Vector3 localHitPosition =
+	const Dict::Vector3 localHitPosition =
 		localContactPosition * kHitEffectPositionRatio_;
 	slashEmitter_->SetTranslate(localHitPosition);
 	slashEmitter_->EmitSlash(
@@ -473,8 +473,8 @@ void Enemy::ApplyVisualColor(float alphaScale)
 	if (isDeathEffectActive_)
 	{
 		const float progress = GetDeathEffectProgress();
-		const Vector4 magenta = { 1.0f, 0.0f, 1.0f, 1.0f };
-		Vector4 color = {
+		const Dict::Vector4 magenta = { 1.0f, 0.0f, 1.0f, 1.0f };
+		Dict::Vector4 color = {
 			baseColor_.x + (magenta.x - baseColor_.x) * progress,
 			baseColor_.y + (magenta.y - baseColor_.y) * progress,
 			baseColor_.z + (magenta.z - baseColor_.z) * progress,
@@ -484,7 +484,7 @@ void Enemy::ApplyVisualColor(float alphaScale)
 		return;
 	}
 
-	Vector4 color = baseColor_;
+	Dict::Vector4 color = baseColor_;
 	color.x += (1.0f - color.x) * attackChargeProgress_;
 	color.y *= 1.0f - attackChargeProgress_;
 	color.z *= 1.0f - attackChargeProgress_;
@@ -492,9 +492,9 @@ void Enemy::ApplyVisualColor(float alphaScale)
 	object3d_->SetColor(color);
 }
 
-void Enemy::SpawnHitCircle(const Vector3& localHitPosition)
+void Enemy::SpawnHitCircle(const Dict::Vector3& localHitPosition)
 {
-	ParticleManager::GetInstance()->EmitParticle(
+	Dict::ParticleManager::GetInstance()->EmitParticle(
 		"enemy_hit_ring",
 		{ { 0.2f, 0.2f, 0.2f }, {}, localHitPosition },
 		{},
@@ -531,9 +531,9 @@ float Enemy::GetDeathEffectProgress() const
 
 void Enemy::UpdateCameraFade()
 {
-	const Vector3 cameraPosition =
-		CameraManager::GetInstance()->GetCameraWorldPosition();
-	const float distance = Length(GetWorldPosition() - cameraPosition);
+	const Dict::Vector3 cameraPosition =
+		Dict::CameraManager::GetInstance()->GetCameraWorldPosition();
+	const float distance = Dict::Length(GetWorldPosition() - cameraPosition);
 	const float nearDistance = std::min(fadeNearDistance_, fadeFarDistance_);
 	const float farDistance = std::max(fadeNearDistance_, fadeFarDistance_);
 	const float range =
@@ -542,13 +542,13 @@ void Enemy::UpdateCameraFade()
 	ApplyVisualColor(minimumAlpha_ + (1.0f - minimumAlpha_) * fade);
 }
 
-const Vector3 Enemy::GetWorldPosition() const
+const Dict::Vector3 Enemy::GetWorldPosition() const
 {
 	
-	Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
+	Dict::Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
 	
 	// ワールド座標を入れる変数
-	Vector3 worldPos;
+	Dict::Vector3 worldPos;
 	// ワールド行列の平行移動成分を取得（ワールド座標）
 	worldPos.x = worldMatrix.m[3][0];
 	worldPos.y = worldMatrix.m[3][1];
@@ -557,21 +557,21 @@ const Vector3 Enemy::GetWorldPosition() const
 	return worldPos;
 }
 
-Vector3 Enemy::GetPlayerLocalPosition() const
+Dict::Vector3 Enemy::GetPlayerLocalPosition() const
 {
-	const WorldTransform* parent = object3d_->GetWorldTransform()->GetParent();
+	const Dict::WorldTransform* parent = object3d_->GetWorldTransform()->GetParent();
 	if (!parent)
 	{
 		return playerWorldPosition_;
 	}
-	return TransformPosition(playerWorldPosition_, Inverse(parent->GetWorldMatrix()));
+	return Dict::TransformPosition(playerWorldPosition_, Dict::Inverse(parent->GetWorldMatrix()));
 }
 
-const Vector3 Enemy::GetWorldRotate() const
+const Dict::Vector3 Enemy::GetWorldRotate() const
 {
-	Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
+	Dict::Matrix4x4 worldMatrix = object3d_->GetWorldTransform()->GetWorldMatrix();
 
-	Vector3 worldRotEuler;
+	Dict::Vector3 worldRotEuler;
 	// 行列からエウラー角を計算する（一般的な公式に基づく抽出）
 	// ※アークサイン等を使うため、XYZの回転順序に依存します
 	worldRotEuler.y = std::asin(-worldMatrix.m[0][2]);
@@ -586,20 +586,20 @@ const Vector3 Enemy::GetWorldRotate() const
 	return worldRotEuler;
 }
 
-void Enemy::SetParent(WorldTransform* worldTransform)
+void Enemy::SetParent(Dict::WorldTransform* worldTransform)
 {
 	object3d_->SetParent(worldTransform);
 	UpdateObjectTransform();
-	ParticleManager::GetInstance()->UpdateParticleParent(
+	Dict::ParticleManager::GetInstance()->UpdateParticleParent(
 		particleParentHandle_, object3d_->GetWorldTransform()->GetWorldMatrix());
 }
 
 void Enemy::UpdateObjectTransform()
 {
-	EulerTransform renderTransform = transform_;
+	Dict::EulerTransform renderTransform = transform_;
 	renderTransform.rotate += GetVisualRotationOffset();
 	object3d_->SetTransform(renderTransform);
-	Matrix4x4 railLocalMatrix{};
+	Dict::Matrix4x4 railLocalMatrix{};
 	if (BuildRailFollowLocalMatrix(railLocalMatrix))
 	{
 		object3d_->Update(&railLocalMatrix);
@@ -608,7 +608,7 @@ void Enemy::UpdateObjectTransform()
 	object3d_->Update();
 }
 
-bool Enemy::BuildRailFollowLocalMatrix(Matrix4x4& localMatrix)
+bool Enemy::BuildRailFollowLocalMatrix(Dict::Matrix4x4& localMatrix)
 {
 	const float railBlend = std::clamp(GetRailFollowBlend(), 0.0f, 1.0f);
 	if (railBlend <= 0.0f || !railFollowContext_.path)
@@ -621,19 +621,19 @@ bool Enemy::BuildRailFollowLocalMatrix(Matrix4x4& localMatrix)
 	// 現在の親原点をビュー位置の接線へ射影し、その距離をレールZへ加える。
 	const RailFrame viewerFrame =
 		railFollowContext_.path->GetFrame(railFollowContext_.viewerDistance);
-	const Vector3 viewerCenter =
+	const Dict::Vector3 viewerCenter =
 		viewerFrame.position + railFollowContext_.pathWorldOffset;
 	float battleOriginDistance = 0.0f;
-	const WorldTransform* parent = object3d_->GetWorldTransform()->GetParent();
+	const Dict::WorldTransform* parent = object3d_->GetWorldTransform()->GetParent();
 	if (parent)
 	{
-		const Vector3 parentPosition =
+		const Dict::Vector3 parentPosition =
 		{
 			parent->GetWorldMatrix().m[3][0],
 			parent->GetWorldMatrix().m[3][1],
 			parent->GetWorldMatrix().m[3][2]
 		};
-		battleOriginDistance = Dot(
+		battleOriginDistance = Dict::Dot(
 			parentPosition - viewerCenter, viewerFrame.tangent);
 	}
 
@@ -643,7 +643,7 @@ bool Enemy::BuildRailFollowLocalMatrix(Matrix4x4& localMatrix)
 		transform_.translate.z);
 	const RailFrame frame = railFollowContext_.path->GetFrame(railSampleDistance_);
 
-	Matrix4x4 railWorldMatrix = MakeIdentity4x4();
+	Dict::Matrix4x4 railWorldMatrix = Dict::MakeIdentity4x4();
 	railWorldMatrix.m[0][0] = frame.normal.x;
 	railWorldMatrix.m[0][1] = frame.normal.y;
 	railWorldMatrix.m[0][2] = frame.normal.z;
@@ -659,33 +659,33 @@ bool Enemy::BuildRailFollowLocalMatrix(Matrix4x4& localMatrix)
 
 	railCenterWorldPosition_ =
 		{ railWorldMatrix.m[3][0], railWorldMatrix.m[3][1], railWorldMatrix.m[3][2] };
-	const Vector3 renderRotation =
+	const Dict::Vector3 renderRotation =
 		transform_.rotate + GetVisualRotationOffset();
-	const Matrix4x4 logicalOffsetMatrix = MakeAffineMatrix(
+	const Dict::Matrix4x4 logicalOffsetMatrix = Dict::MakeAffineMatrix(
 		{ 1.0f, 1.0f, 1.0f }, renderRotation,
 		{ transform_.translate.x, transform_.translate.y, 0.0f });
-	const Matrix4x4 enemyWorldMatrix = logicalOffsetMatrix * railWorldMatrix;
-	const Matrix4x4 railLocalMatrix =
-		parent ? enemyWorldMatrix * Inverse(parent->GetWorldMatrix()) : enemyWorldMatrix;
-	const Vector3 railLocalPosition =
+	const Dict::Matrix4x4 enemyWorldMatrix = logicalOffsetMatrix * railWorldMatrix;
+	const Dict::Matrix4x4 railLocalMatrix =
+		parent ? enemyWorldMatrix * Dict::Inverse(parent->GetWorldMatrix()) : enemyWorldMatrix;
+	const Dict::Vector3 railLocalPosition =
 	{
 		railLocalMatrix.m[3][0],
 		railLocalMatrix.m[3][1],
 		railLocalMatrix.m[3][2]
 	};
-	const Quaternion railLocalRotation = MakeFromMatrix(railLocalMatrix);
-	const Quaternion battleLocalRotation = MakeFromEuler(renderRotation);
-	const Vector3 blendedPosition =
-		Lerp(transform_.translate, railLocalPosition, railBlend);
-	const Quaternion blendedRotation =
-		Slerp(battleLocalRotation, railLocalRotation, railBlend);
-	localMatrix = MakeAffineMatrix(
+	const Dict::Quaternion railLocalRotation = Dict::MakeFromMatrix(railLocalMatrix);
+	const Dict::Quaternion battleLocalRotation = Dict::MakeFromEuler(renderRotation);
+	const Dict::Vector3 blendedPosition =
+		Dict::Lerp(transform_.translate, railLocalPosition, railBlend);
+	const Dict::Quaternion blendedRotation =
+		Dict::Slerp(battleLocalRotation, railLocalRotation, railBlend);
+	localMatrix = Dict::MakeAffineMatrix(
 		transform_.scale, blendedRotation, blendedPosition);
 	return true;
 }
 
 bool Enemy::TryGetRailWorldPositionAtLogicalZ(
-	float logicalZ, Vector3& worldPosition) const
+	float logicalZ, Dict::Vector3& worldPosition) const
 {
 	if (!railFollowContext_.path)
 	{
@@ -694,19 +694,19 @@ bool Enemy::TryGetRailWorldPositionAtLogicalZ(
 
 	const RailFrame viewerFrame =
 		railFollowContext_.path->GetFrame(railFollowContext_.viewerDistance);
-	const Vector3 viewerCenter =
+	const Dict::Vector3 viewerCenter =
 		viewerFrame.position + railFollowContext_.pathWorldOffset;
 	float battleOriginDistance = 0.0f;
-	const WorldTransform* parent = object3d_->GetWorldTransform()->GetParent();
+	const Dict::WorldTransform* parent = object3d_->GetWorldTransform()->GetParent();
 	if (parent)
 	{
-		const Vector3 parentPosition =
+		const Dict::Vector3 parentPosition =
 		{
 			parent->GetWorldMatrix().m[3][0],
 			parent->GetWorldMatrix().m[3][1],
 			parent->GetWorldMatrix().m[3][2]
 		};
-		battleOriginDistance = Dot(
+		battleOriginDistance = Dict::Dot(
 			parentPosition - viewerCenter, viewerFrame.tangent);
 	}
 

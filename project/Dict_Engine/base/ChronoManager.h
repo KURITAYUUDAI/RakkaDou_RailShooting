@@ -4,6 +4,9 @@
 #include <chrono>
 #include <thread>
 
+namespace Dict
+{
+
 class ChronoManager
 {
 public:
@@ -80,3 +83,4 @@ private:
 	LONGLONG duratetionMiliSec_ = 0;
 };
 
+} // namespace Dict

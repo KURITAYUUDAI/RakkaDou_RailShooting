@@ -7,7 +7,7 @@
 #include "Text.h"
 #include "application/command/input/InputMapping.h"
 
-class ResultScene : public BaseScene
+class ResultScene : public Dict::BaseScene
 {
 public: 
 	
@@ -23,36 +23,36 @@ public:
 
 	void FinishFadeIn() override;
 
-	void Draw(CanvasId canvasId) override;
+	void Draw(Dict::CanvasId canvasId) override;
 
 private:
 
-	std::vector<std::unique_ptr<Sprite>> sprites_;
+	std::vector<std::unique_ptr<Dict::Sprite>> sprites_;
 
-	std::vector<std::unique_ptr<Object3d>> object3ds_;
+	std::vector<std::unique_ptr<Dict::Object3d>> object3ds_;
 
-	std::list<std::unique_ptr<ParticleEmitter>> emitters_;
+	std::list<std::unique_ptr<Dict::ParticleEmitter>> emitters_;
 
 private:
 
 	// テクスチャマネージャー
-	TextureManager* textureManager_ = TextureManager::GetInstance();
+	Dict::TextureManager* textureManager_ = Dict::TextureManager::GetInstance();
 
 	// パーティクルマネージャー
-	ParticleManager* particleManager_ = ParticleManager::GetInstance();
+	Dict::ParticleManager* particleManager_ = Dict::ParticleManager::GetInstance();
 
 	// インプットマネージャー
-	InputManager* inputManager_ = InputManager::GetInstance();
+	Dict::InputManager* inputManager_ = Dict::InputManager::GetInstance();
 	InputMapping* inputMapping_ = InputMapping::GetInstance();
 
 	// スプライトマネージャー
-	SpriteManager* spriteManager_ = SpriteManager::GetInstance();
+	Dict::SpriteManager* spriteManager_ = Dict::SpriteManager::GetInstance();
 
 	// 3Dオブジェクトマネージャー
-	Object3dManager* object3dManager_ = Object3dManager::GetInstance();
+	Dict::Object3dManager* object3dManager_ = Dict::Object3dManager::GetInstance();
 
 	// カメラマネージャー
-	CameraManager* cameraManager_ = CameraManager::GetInstance();
+	Dict::CameraManager* cameraManager_ = Dict::CameraManager::GetInstance();
 
 private:
 
@@ -61,15 +61,15 @@ private:
 	bool isDrawObject3d_ = true;
 
 	// カメラ
-	std::unique_ptr<Camera> camera_ = nullptr;
+	std::unique_ptr<Dict::Camera> camera_ = nullptr;
 	// 背景
 	std::unique_ptr<SkyBox> skyBox_ = nullptr;
 	bool isDebugCamera_ = false;
 	std::unique_ptr<DefaultCameraController> defaultCameraController_ = nullptr;
 
-	Vector2 mousePosition_ = { 0.0f, 0.0f };
+	Dict::Vector2 mousePosition_ = { 0.0f, 0.0f };
 
-	std::unique_ptr<Text> keyboardConfirmPromptText_;
-	std::unique_ptr<Text> controllerConfirmPromptText_;
+	std::unique_ptr<Dict::Text> keyboardConfirmPromptText_;
+	std::unique_ptr<Dict::Text> controllerConfirmPromptText_;
 };
 

@@ -4,6 +4,9 @@
 #include <memory>
 #include "WorldTransform.h"
 
+namespace Dict
+{
+
 class ICollisionObserver;
 class IColliderShape;
 class SphereColliderShape;
@@ -111,3 +114,5 @@ private:
 	bool hasWorldPosition_ = false;
 	bool continuousCollisionEnabled_ = false;
 };
+
+} // namespace Dict

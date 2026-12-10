@@ -21,7 +21,7 @@ namespace
 	{
 		float railRatio;
 		SmallEnemyRole role;
-		Vector2 position;
+		Dict::Vector2 position;
 	};
 
 	// Common small-enemy tuning
@@ -63,7 +63,7 @@ namespace
 	// Role-specific small-enemy tuning
 	const std::array<int, kSmallEnemyRoleCount> kRoleHitPoints =
 		{ 5, 8, 10, 15, 30 };
-	const std::array<Vector4, kSmallEnemyRoleCount> kRoleColors = {{
+	const std::array<Dict::Vector4, kSmallEnemyRoleCount> kRoleColors = {{
 		{ 0.35f, 0.55f, 1.0f, 1.0f },
 		{ 1.0f, 0.65f, 0.2f, 1.0f },
 		{ 1.0f, 0.2f, 0.2f, 1.0f },
@@ -98,7 +98,7 @@ namespace
 		return static_cast<size_t>(role);
 	}
 
-	Vector3 ReadSmallEnemyPosition(const json& value, const Vector3& fallback)
+	Dict::Vector3 ReadSmallEnemyPosition(const json& value, const Dict::Vector3& fallback)
 	{
 		if (!value.is_array())
 		{
@@ -108,7 +108,7 @@ namespace
 		{
 			return { value[0].get<float>(), value[1].get<float>(), fallback.z };
 		}
-		return JSONUtility::ReadVector3Or(value, fallback);
+		return Dict::JSONUtility::ReadVector3Or(value, fallback);
 	}
 
 	SmallEnemyRole ReadSmallEnemyRole(const std::string& value, bool& recognized)
@@ -122,15 +122,15 @@ namespace
 	{
 		if (source.contains("scale"))
 		{
-			config.scale = JSONUtility::ReadVector3Or(source["scale"], config.scale);
+			config.scale = Dict::JSONUtility::ReadVector3Or(source["scale"], config.scale);
 		}
 		if (source.contains("position"))
 		{
-			config.position = JSONUtility::ReadVector3Or(source["position"], config.position);
+			config.position = Dict::JSONUtility::ReadVector3Or(source["position"], config.position);
 		}
 		if (source.contains("color"))
 		{
-			config.color = JSONUtility::ReadVector4Or(source["color"], config.color);
+			config.color = Dict::JSONUtility::ReadVector4Or(source["color"], config.color);
 		}
 
 		config.hitPoint = std::max(source.value("hitPoint", config.hitPoint), 1);
@@ -208,7 +208,7 @@ EnemyStageConfig EnemyStageConfig::CreateDefault()
 	const SmallEnemyRoleConfigs roles = CreateRoleDefaults();
 
 	const auto add = [&config, &roles](
-		float railRatio, SmallEnemyRole role, const Vector2& position)
+		float railRatio, SmallEnemyRole role, const Dict::Vector2& position)
 		{
 			SmallEnemySpawnConfig spawn;
 			spawn.railRatio = railRatio;
@@ -235,10 +235,10 @@ EnemyStageConfig EnemyStageConfig::CreateDefault()
 
 bool EnemyStageConfig::Load(const std::string& relativePath)
 {
-	std::ifstream input(ResourcePath::MakeString(relativePath));
+	std::ifstream input(Dict::ResourcePath::MakeString(relativePath));
 	if (!input.is_open())
 	{
-		Logger::Log("Enemy stage JSON was not found. Using built-in defaults.\n");
+		Dict::Logger::Log("Enemy stage JSON was not found. Using built-in defaults.\n");
 		return false;
 	}
 
@@ -273,7 +273,7 @@ bool EnemyStageConfig::Load(const std::string& relativePath)
 				const SmallEnemyRole role = ReadSmallEnemyRole(iterator.key(), recognized);
 				if (!recognized)
 				{
-					Logger::Log("Unknown small enemy role default: " +
+					Dict::Logger::Log("Unknown small enemy role default: " +
 						iterator.key() + ". Ignored.\n");
 					continue;
 				}
@@ -291,7 +291,7 @@ bool EnemyStageConfig::Load(const std::string& relativePath)
 				const SmallEnemyRole role = ReadSmallEnemyRole(roleName, recognized);
 				if (!recognized)
 				{
-					Logger::Log("Unknown small enemy role: " + roleName +
+					Dict::Logger::Log("Unknown small enemy role: " + roleName +
 						". Falling back to basic.\n");
 				}
 
@@ -330,7 +330,7 @@ bool EnemyStageConfig::Load(const std::string& relativePath)
 	}
 	catch (const std::exception& exception)
 	{
-		Logger::Log(std::string("Failed to load enemy stage JSON: ") +
+		Dict::Logger::Log(std::string("Failed to load enemy stage JSON: ") +
 			exception.what() + "\nUsing built-in defaults.\n");
 		return false;
 	}

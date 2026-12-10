@@ -47,7 +47,7 @@ public:
 
 	void Update(const float& deltaTime);
 
-	void Draw(CanvasId canvasId);
+	void Draw(Dict::CanvasId canvasId);
 
 private:
 	void ChangeScene(const std::string& sceneName);
@@ -56,8 +56,8 @@ private:
 public:	// 外部入出力
 
 	const std::string GetNextScene() const;
-	const SceneTransition& GetSceneTransition() const { return sceneTransition_; }
-	PostEffectController* GetPostEffectController() { return postEffectController_.get(); }
+	const Dict::SceneTransition& GetSceneTransition() const { return sceneTransition_; }
+	Dict::PostEffectController* GetPostEffectController() { return postEffectController_.get(); }
 	void SetTransitionEffect(TransitionEffect effect) { transitionEffect_ = effect; }
 	TransitionEffect GetTransitionEffect() const { return transitionEffect_; }
 
@@ -73,12 +73,12 @@ private:
 	std::string sceneRequest_;
 
 	// シーンファクトリー
-	std::unique_ptr<AbstractSceneFactory> sceneFactory_;
+	std::unique_ptr<Dict::AbstractSceneFactory> sceneFactory_;
 
-	std::unique_ptr<BaseScene> currentScene_;
+	std::unique_ptr<Dict::BaseScene> currentScene_;
 
-	SceneTransition sceneTransition_;
-	std::unique_ptr<PostEffectController> postEffectController_;
+	Dict::SceneTransition sceneTransition_;
+	std::unique_ptr<Dict::PostEffectController> postEffectController_;
 	TransitionEffect transitionEffect_ = TransitionEffect::Darken;
 };
 

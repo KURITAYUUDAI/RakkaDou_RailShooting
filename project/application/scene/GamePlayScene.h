@@ -29,7 +29,7 @@
 
 #include <array>
 
-class GamePlayScene : public BaseScene
+class GamePlayScene : public Dict::BaseScene
 {
 public:
 
@@ -45,7 +45,7 @@ public:
 
 	void FinishFadeIn() override;
 
-	void Draw(CanvasId canvasId) override;
+	void Draw(Dict::CanvasId canvasId) override;
 
 private:
 	enum class ScenePhase
@@ -73,47 +73,47 @@ private:
 
 private:
 
-	std::vector<std::unique_ptr<Sprite>> sprites_;
+	std::vector<std::unique_ptr<Dict::Sprite>> sprites_;
 
-	std::vector<std::unique_ptr<Object3d>> object3ds_;
+	std::vector<std::unique_ptr<Dict::Object3d>> object3ds_;
 
-	std::list<std::unique_ptr<ParticleEmitter>> emitters_;
+	std::list<std::unique_ptr<Dict::ParticleEmitter>> emitters_;
 
 private:
 
 	// テクスチャマネージャー
-	TextureManager* textureManager_ = TextureManager::GetInstance();
+	Dict::TextureManager* textureManager_ = Dict::TextureManager::GetInstance();
 
 	// パーティクルマネージャー
-	ParticleManager* particleManager_ = ParticleManager::GetInstance();
+	Dict::ParticleManager* particleManager_ = Dict::ParticleManager::GetInstance();
 
 	// インプットマネージャー
-	InputManager* inputManager_ = InputManager::GetInstance();
+	Dict::InputManager* inputManager_ = Dict::InputManager::GetInstance();
 	InputMapping* inputMapping_ = InputMapping::GetInstance();
 
 	// スプライトマネージャー
-	SpriteManager* spriteManager_ = SpriteManager::GetInstance();
+	Dict::SpriteManager* spriteManager_ = Dict::SpriteManager::GetInstance();
 
 	// モデルマネージャー
-	ModelManager* modelManager_ = ModelManager::GetInstance();
+	Dict::ModelManager* modelManager_ = Dict::ModelManager::GetInstance();
 
 	// 3Dオブジェクトマネージャー
-	Object3dManager* object3dManager_ = Object3dManager::GetInstance();
+	Dict::Object3dManager* object3dManager_ = Dict::Object3dManager::GetInstance();
 
 	// サウンドマネージャー
-	SoundManager* soundManager_ = SoundManager::GetInstance();
+	Dict::SoundManager* soundManager_ = Dict::SoundManager::GetInstance();
 
 	// ライトマネージャー
-	LightManager* lightManager_ = LightManager::GetInstance();
+	Dict::LightManager* lightManager_ = Dict::LightManager::GetInstance();
 
 	// カメラマネージャー
-	CameraManager* cameraManager_ = CameraManager::GetInstance();
+	Dict::CameraManager* cameraManager_ = Dict::CameraManager::GetInstance();
 
 	// デバッグ描画マネージャー
-	DebugDrawManager* debugManager_ = DebugDrawManager::GetInstance();
+	Dict::DebugDrawManager* debugManager_ = Dict::DebugDrawManager::GetInstance();
 
 	// 衝突マネージャー
-	CollisionManager* collisionManager_ = CollisionManager::GetInstance();
+	Dict::CollisionManager* collisionManager_ = Dict::CollisionManager::GetInstance();
 
 	// 敵マネージャー
 	EnemyManager* enemyManager_ = EnemyManager::GetInstance();
@@ -126,7 +126,7 @@ private:
 	bool isDrawObject3d_ = true;
 
 	// カメラ
-	std::unique_ptr<Camera> camera_ = nullptr;
+	std::unique_ptr<Dict::Camera> camera_ = nullptr;
 
 	/*std::unique_ptr<DebugCamera> debugCamera_;*/
 	bool isDebugCamera_ = false;
@@ -139,13 +139,13 @@ private:
 	ScenePhase scenePhase_ = ScenePhase::Entry;
 	std::unique_ptr<GamePlaySequence> activeSequence_ = nullptr;
 	std::unique_ptr<StageProgressLine> stageProgressLine_ = nullptr;
-	std::unique_ptr<Text> stageTitleText_ = nullptr;
-	Vector3 gameplayPlayerRailPosition_ = { 0.0f, -1.7f, -7.5f };
+	std::unique_ptr<Dict::Text> stageTitleText_ = nullptr;
+	Dict::Vector3 gameplayPlayerRailPosition_ = { 0.0f, -1.7f, -7.5f };
 	float stageTitleTimer_ = 0.0f;
 	bool isStageTitleTimerActive_ = false;
 	static constexpr float kStageTitleDelay_ = 1.0f;
 	static constexpr float kStageTitleDuration_ = 3.0f;
-	Vector2 mousePosition_ = { 0.0f, 0.0f };
+	Dict::Vector2 mousePosition_ = { 0.0f, 0.0f };
 
 	std::unique_ptr<CaveGameplayEnvironment> caveEnvironment_ = nullptr;
 
@@ -153,20 +153,20 @@ private:
 
 	std::unique_ptr<EnemyStageDirector> enemyStageDirector_ = nullptr;
 
-	std::unique_ptr<ParticleEmitter> slashEmitter_ = nullptr;
+	std::unique_ptr<Dict::ParticleEmitter> slashEmitter_ = nullptr;
 
-	std::unique_ptr<ParticleEmitter> ringEmitter_ = nullptr;
+	std::unique_ptr<Dict::ParticleEmitter> ringEmitter_ = nullptr;
 
-	std::unique_ptr<ParticleEmitter> cylinderEmitter_ = nullptr;
+	std::unique_ptr<Dict::ParticleEmitter> cylinderEmitter_ = nullptr;
 
-	std::unique_ptr<EventBus> eventBus_;
-	EventSubscriber eventSubscriber_;
+	std::unique_ptr<Dict::EventBus> eventBus_;
+	Dict::EventSubscriber eventSubscriber_;
 
 	std::unique_ptr<GamePlaySceneUI> sceneUI_;
 
 	std::unique_ptr<PauseMenu> pauseMenu_;
 	bool isPaused_ = false;
-	PostEffectHandle bloomHandle_;
-	PostEffectHandle glayscaleHandle_;
+	Dict::PostEffectHandle bloomHandle_;
+	Dict::PostEffectHandle glayscaleHandle_;
 };
 

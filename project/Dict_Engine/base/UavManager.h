@@ -4,6 +4,9 @@
 #include <queue>
 #include "../3d/ModelUtility.h"
 
+namespace Dict
+{
+
 // UAV管理
 class UavManager
 {
@@ -78,3 +81,4 @@ private:
 
 };
 
+} // namespace Dict

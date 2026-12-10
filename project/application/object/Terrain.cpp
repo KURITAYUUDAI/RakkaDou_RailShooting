@@ -14,7 +14,7 @@
 
 namespace
 {
-	constexpr float kTwoPi = pi * 2.0f;
+	constexpr float kTwoPi = Dict::pi * 2.0f;
 
 	uint32_t HashValue(uint32_t value)
 	{
@@ -33,9 +33,9 @@ namespace
 			static_cast<float>(0x01000000u);
 	}
 
-	Matrix4x4 MakeRailFrameMatrix(const RailFrame& frame, const Vector3& offset)
+	Dict::Matrix4x4 MakeRailFrameMatrix(const RailFrame& frame, const Dict::Vector3& offset)
 	{
-		Matrix4x4 matrix = MakeIdentity4x4();
+		Dict::Matrix4x4 matrix = Dict::MakeIdentity4x4();
 		matrix.m[0][0] = frame.normal.x;
 		matrix.m[0][1] = frame.normal.y;
 		matrix.m[0][2] = frame.normal.z;
@@ -51,24 +51,24 @@ namespace
 		return matrix;
 	}
 
-	Matrix4x4 MakeCrystalMatrix(
+	Dict::Matrix4x4 MakeCrystalMatrix(
 		const RailFrame& frame,
-		const Vector3& offset,
+		const Dict::Vector3& offset,
 		float angle,
 		float wallRadius,
 		float scale,
 		float roll)
 	{
-		const Vector3 radial = Normalize(
+		const Dict::Vector3 radial = Dict::Normalize(
 			frame.normal * std::cos(angle) + frame.binormal * std::sin(angle));
-		const Vector3 inward = -radial;
-		const Vector3 circumferential = Normalize(Cross(frame.tangent, inward));
-		const Vector3 localX = Normalize(
+		const Dict::Vector3 inward = -radial;
+		const Dict::Vector3 circumferential = Dict::Normalize(Dict::Cross(frame.tangent, inward));
+		const Dict::Vector3 localX = Dict::Normalize(
 			frame.tangent * std::cos(roll) + circumferential * std::sin(roll));
-		const Vector3 localZ = Normalize(Cross(localX, inward));
-		const Vector3 position = frame.position + offset + radial * wallRadius;
+		const Dict::Vector3 localZ = Dict::Normalize(Dict::Cross(localX, inward));
+		const Dict::Vector3 position = frame.position + offset + radial * wallRadius;
 
-		Matrix4x4 matrix = MakeIdentity4x4();
+		Dict::Matrix4x4 matrix = Dict::MakeIdentity4x4();
 		matrix.m[0][0] = localX.x * scale;
 		matrix.m[0][1] = localX.y * scale;
 		matrix.m[0][2] = localX.z * scale;
@@ -94,10 +94,10 @@ public:
 	virtual void Update(
 		Terrain& terrain,
 		float deltaTime,
-		const Vector3& referencePosition,
+		const Dict::Vector3& referencePosition,
 		float railDistance,
-		const Vector3& pathWorldOffset,
-		const Matrix4x4& railFrameWorldMatrix) = 0;
+		const Dict::Vector3& pathWorldOffset,
+		const Dict::Matrix4x4& railFrameWorldMatrix) = 0;
 	virtual void Draw(Terrain& terrain) = 0;
 	virtual void DrawDebugUI(Terrain& terrain) = 0;
 	virtual void SetEntryMode(Terrain&, bool) {}
@@ -108,9 +108,9 @@ class GameplayTerrainStrategy final : public ITerrainModeStrategy
 public:
 	void Initialize(Terrain& terrain) override
 	{
-		ModelManager::GetInstance()->LoadModel("", "terrain.obj");
+		Dict::ModelManager::GetInstance()->LoadModel("", "terrain.obj");
 
-		terrain.object3d_ = std::make_unique<Object3d>();
+		terrain.object3d_ = std::make_unique<Dict::Object3d>();
 		terrain.object3d_->Initialize();
 		terrain.object3d_->SetModel("terrain.obj");
 
@@ -120,8 +120,8 @@ public:
 	}
 
 	void Update(
-		Terrain& terrain, float, const Vector3&, float,
-		const Vector3&, const Matrix4x4&) override
+		Terrain& terrain, float, const Dict::Vector3&, float,
+		const Dict::Vector3&, const Dict::Matrix4x4&) override
 	{
 		terrain.object3d_->SetTransform(terrain.transform_);
 		terrain.object3d_->Update();
@@ -144,8 +144,8 @@ public:
 	}
 
 	void Update(
-		Terrain& terrain, float deltaTime, const Vector3&, float,
-		const Vector3&, const Matrix4x4&) override
+		Terrain& terrain, float deltaTime, const Dict::Vector3&, float,
+		const Dict::Vector3&, const Dict::Matrix4x4&) override
 	{
 		for (size_t i = 0; i < terrain.caveObjects_.size(); ++i)
 		{
@@ -191,10 +191,10 @@ public:
 	void Update(
 		Terrain& terrain,
 		float deltaTime,
-		const Vector3& referencePosition,
+		const Dict::Vector3& referencePosition,
 		float railDistance,
-		const Vector3& pathWorldOffset,
-		const Matrix4x4& railFrameWorldMatrix) override
+		const Dict::Vector3& pathWorldOffset,
+		const Dict::Matrix4x4& railFrameWorldMatrix) override
 	{
 		if (terrain.caveRailPath_)
 		{
@@ -299,18 +299,18 @@ void Terrain::Update(float deltaTime)
 	Update(deltaTime, { 0.0f, 0.0f, 0.0f });
 }
 
-void Terrain::Update(float deltaTime, const Vector3& referencePosition)
+void Terrain::Update(float deltaTime, const Dict::Vector3& referencePosition)
 
 {
-	Update(deltaTime, referencePosition, 0.0f, {}, MakeIdentity4x4());
+	Update(deltaTime, referencePosition, 0.0f, {}, Dict::MakeIdentity4x4());
 }
 
 void Terrain::Update(
 	float deltaTime,
-	const Vector3& referencePosition,
+	const Dict::Vector3& referencePosition,
 	float railDistance,
-	const Vector3& pathWorldOffset,
-	const Matrix4x4& railFrameWorldMatrix)
+	const Dict::Vector3& pathWorldOffset,
+	const Dict::Matrix4x4& railFrameWorldMatrix)
 {
 	modeStrategy_->Update(
 		*this, deltaTime, referencePosition, railDistance,
@@ -330,18 +330,18 @@ void Terrain::Update(
 
 void Terrain::InitializeLegacyCave(bool centeredAroundOrigin)
 {
-	ModelManager::GetInstance()->LoadModel("Field", "OutField.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("Field", "OutField.obj");
 	caveObjects_.reserve(kCaveObjectCount_);
 	caveTransforms_.reserve(kCaveObjectCount_);
 	caveVisibility_.reserve(kCaveObjectCount_);
 
 	for (size_t i = 0; i < kCaveObjectCount_; ++i)
 	{
-		auto object = std::make_unique<Object3d>();
+		auto object = std::make_unique<Dict::Object3d>();
 		object->Initialize();
 		object->SetModel("OutField.obj");
 
-		EulerTransform transform{};
+		Dict::EulerTransform transform{};
 		transform.scale = { 1.0f, 1.0f, 1.0f };
 		transform.rotate = { 0.0f, 0.0f, 0.0f };
 		if (centeredAroundOrigin)
@@ -365,9 +365,9 @@ void Terrain::InitializeLegacyCave(bool centeredAroundOrigin)
 }
 
 void Terrain::UpdateLegacyGameplayCave(
-	float deltaTime, const Vector3& referencePosition)
+	float deltaTime, const Dict::Vector3& referencePosition)
 {
-	auto* distanceFog = DistanceFogManager::GetInstance();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	const bool isFogEnabled = distanceFog->IsEnabled();
 	const float fogEndDistance = distanceFog->GetEndDistance();
 
@@ -392,9 +392,9 @@ void Terrain::UpdateLegacyGameplayCave(
 			}
 		}
 
-		const Vector3 difference = caveTransforms_[i].translate - referencePosition;
+		const Dict::Vector3 difference = caveTransforms_[i].translate - referencePosition;
 		caveVisibility_[i] = !isFogEnabled ||
-			Length(difference) - kOutFieldBoundingRadius_ <=
+			Dict::Length(difference) - kOutFieldBoundingRadius_ <=
 			fogEndDistance + kOutFieldVisibilityMargin_;
 
 		caveObjects_[i]->SetTransform(caveTransforms_[i]);
@@ -436,8 +436,8 @@ void Terrain::DrawCaveDebugUI(bool showVisibility)
 void Terrain::InitializeGameplayCave()
 {
 	const CaveStageSettings& settings = caveRailPath_->GetSettings();
-	ModelManager::GetInstance()->LoadModel("Field", "Field10m.obj");
-	ModelManager::GetInstance()->LoadModel("Field", "Crystal.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("Field", "Field10m.obj");
+	Dict::ModelManager::GetInstance()->LoadModel("Field", "Crystal.obj");
 	BuildContinuousCaveModel();
 
 	// 1周期がFog距離より十分長いため、前・現在・次の3周期だけを再利用する。
@@ -446,7 +446,7 @@ void Terrain::InitializeGameplayCave()
 	caveVisibility_.reserve(kCycleObjectCount);
 	for (size_t i = 0; i < kCycleObjectCount; ++i)
 	{
-		auto object = std::make_unique<Object3d>();
+		auto object = std::make_unique<Dict::Object3d>();
 		object->Initialize();
 		object->SetModel("GameplayCaveTube");
 		object->SetTexture("Field/Field.png");
@@ -466,7 +466,7 @@ void Terrain::InitializeGameplayCave()
 		crystalVisibility_.reserve(crystalPoolCount);
 		for (size_t i = 0; i < crystalPoolCount; ++i)
 		{
-			auto object = std::make_unique<Object3d>();
+			auto object = std::make_unique<Dict::Object3d>();
 			object->Initialize();
 			object->SetModel("Crystal.obj");
 			crystalObjects_.push_back(std::move(object));
@@ -474,24 +474,24 @@ void Terrain::InitializeGameplayCave()
 		}
 	}
 
-	gameplayCaveScrollAnchor_ = MakeIdentity4x4();
+	gameplayCaveScrollAnchor_ = Dict::MakeIdentity4x4();
 }
 
 void Terrain::BuildContinuousCaveModel()
 {
-	auto* modelManager = ModelManager::GetInstance();
+	auto* modelManager = Dict::ModelManager::GetInstance();
 	if (modelManager->FindModel("GameplayCaveTube"))
 	{
 		return;
 	}
 
-	Model* sourceModel = modelManager->FindModel("Field10m.obj");
+	Dict::Model* sourceModel = modelManager->FindModel("Field10m.obj");
 	if (!sourceModel || sourceModel->GetMeshCount() == 0)
 	{
 		return;
 	}
 
-	const MeshGeometry& source = sourceModel->GetMesh(0);
+	const Dict::MeshGeometry& source = sourceModel->GetMesh(0);
 	const float repeatLength = caveRailPath_->GetRepeatLength();
 	const size_t segmentCount = std::max<size_t>(
 		1, static_cast<size_t>(std::ceil(repeatLength / 10.0f)));
@@ -503,11 +503,11 @@ void Terrain::BuildContinuousCaveModel()
 	// 発生させるため、側面だけを抽出して境界リングを共有する連続チューブを作る。
 	struct CaveLane
 	{
-		Vector3 positionSum{};
-		Vector3 normalSum{};
-		Vector4 colorSum{};
-		Vector2 startUvSum{};
-		Vector2 endUvSum{};
+		Dict::Vector3 positionSum{};
+		Dict::Vector3 normalSum{};
+		Dict::Vector4 colorSum{};
+		Dict::Vector2 startUvSum{};
+		Dict::Vector2 endUvSum{};
 		uint32_t vertexCount = 0;
 		uint32_t startUvCount = 0;
 		uint32_t endUvCount = 0;
@@ -518,7 +518,7 @@ void Terrain::BuildContinuousCaveModel()
 	{
 		return static_cast<int64_t>(std::llround(value * 10000.0f));
 	};
-	const auto makeLaneKey = [&quantize](const VertexData& vertex)
+	const auto makeLaneKey = [&quantize](const Dict::VertexData& vertex)
 	{
 		return CaveLaneKey{
 			quantize(vertex.position.x),
@@ -563,7 +563,7 @@ void Terrain::BuildContinuousCaveModel()
 				continue;
 			}
 
-			const VertexData& sourceVertex = source.vertices[sourceVertexIndex];
+			const Dict::VertexData& sourceVertex = source.vertices[sourceVertexIndex];
 			const CaveLaneKey key = makeLaneKey(sourceVertex);
 			auto [laneIterator, inserted] = laneLookup.try_emplace(
 				key, static_cast<uint32_t>(lanes.size()));
@@ -575,7 +575,7 @@ void Terrain::BuildContinuousCaveModel()
 			const uint32_t laneIndex = laneIterator->second;
 			sourceVertexLanes[sourceVertexIndex] = static_cast<int32_t>(laneIndex);
 			CaveLane& lane = lanes[laneIndex];
-			lane.positionSum += Vector3{
+			lane.positionSum += Dict::Vector3{
 				sourceVertex.position.x, 0.0f, sourceVertex.position.z };
 			lane.normalSum += sourceVertex.normal;
 			lane.colorSum = lane.colorSum + sourceVertex.color;
@@ -600,7 +600,7 @@ void Terrain::BuildContinuousCaveModel()
 		return;
 	}
 
-	MeshGeometry continuous;
+	Dict::MeshGeometry continuous;
 	// InsertMesh() が生成モデルへ用意するマテリアルは添字0の1件だけ。
 	// OBJ側のmaterialIndex（Field10mでは1）を引き継ぐと描画時に範囲外参照になる。
 	continuous.materialIndex = 0;
@@ -615,14 +615,14 @@ void Terrain::BuildContinuousCaveModel()
 		for (const CaveLane& lane : lanes)
 		{
 			const float vertexDivisor = static_cast<float>(std::max(lane.vertexCount, 1u));
-			const Vector3 crossSectionPosition = lane.positionSum * (1.0f / vertexDivisor);
-			const Vector3 sourceNormal = Normalize(lane.normalSum * (1.0f / vertexDivisor));
-			const Vector2 startUv = lane.startUvCount > 0 ?
+			const Dict::Vector3 crossSectionPosition = lane.positionSum * (1.0f / vertexDivisor);
+			const Dict::Vector3 sourceNormal = Dict::Normalize(lane.normalSum * (1.0f / vertexDivisor));
+			const Dict::Vector2 startUv = lane.startUvCount > 0 ?
 				lane.startUvSum * (1.0f / static_cast<float>(lane.startUvCount)) :
 				lane.endUvSum * (1.0f / static_cast<float>(std::max(lane.endUvCount, 1u)));
-			const Vector2 endUv = lane.endUvCount > 0 ?
+			const Dict::Vector2 endUv = lane.endUvCount > 0 ?
 				lane.endUvSum * (1.0f / static_cast<float>(lane.endUvCount)) : startUv;
-			Vector2 uvStep = endUv - startUv;
+			Dict::Vector2 uvStep = endUv - startUv;
 			if (std::abs(uvStep.x) > 0.5f)
 			{
 				uvStep.x = std::copysign(std::round(std::abs(uvStep.x)), uvStep.x);
@@ -632,12 +632,12 @@ void Terrain::BuildContinuousCaveModel()
 				uvStep.y = std::copysign(std::round(std::abs(uvStep.y)), uvStep.y);
 			}
 
-			VertexData vertex{};
-			const Vector3 position = frame.position +
+			Dict::VertexData vertex{};
+			const Dict::Vector3 position = frame.position +
 				frame.normal * crossSectionPosition.x +
 				frame.binormal * crossSectionPosition.z;
 			vertex.position = { position.x, position.y, position.z, 1.0f };
-			vertex.normal = Normalize(
+			vertex.normal = Dict::Normalize(
 				frame.normal * sourceNormal.x -
 				frame.tangent * sourceNormal.y +
 				frame.binormal * sourceNormal.z);
@@ -681,10 +681,10 @@ void Terrain::BuildContinuousCaveModel()
 
 void Terrain::UpdateGameplayCave(
 	float deltaTime,
-	const Vector3& referencePosition,
+	const Dict::Vector3& referencePosition,
 	float railDistance,
-	const Vector3& pathWorldOffset,
-	const Matrix4x4& railFrameWorldMatrix)
+	const Dict::Vector3& pathWorldOffset,
+	const Dict::Matrix4x4& railFrameWorldMatrix)
 {
 	const CaveStageSettings& settings = caveRailPath_->GetSettings();
 	gameplayCavePathOffsetY_ = pathWorldOffset.y;
@@ -705,10 +705,10 @@ void Terrain::UpdateGameplayCave(
 		isGameplayCaveScrollAnchorInitialized_ = false;
 	}
 
-	auto* distanceFog = DistanceFogManager::GetInstance();
+	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	const bool isFogEnabled = distanceFog->IsEnabled();
 	const float fogEndDistance = distanceFog->GetEndDistance();
-	const Vector3 pathOffset = { 0.0f, gameplayCavePathOffsetY_, 0.0f };
+	const Dict::Vector3 pathOffset = { 0.0f, gameplayCavePathOffsetY_, 0.0f };
 	const float caveStartDistance = caveRailPath_->GetTotalEntryLength();
 	const float repeatLength = caveRailPath_->GetRepeatLength();
 	const int64_t viewerCycle = repeatLength > 0.0f ?
@@ -719,10 +719,10 @@ void Terrain::UpdateGameplayCave(
 	for (size_t i = 0; i < caveObjects_.size(); ++i)
 	{
 		const int64_t cycleIndex = firstCycle + static_cast<int64_t>(i);
-		const Vector3 cycleTranslation = pathOffset +
+		const Dict::Vector3 cycleTranslation = pathOffset +
 			caveRailPath_->GetSettings().repeatOffset * static_cast<float>(cycleIndex);
-		const Matrix4x4 sourceWorld = MakeTranslateMatrix(cycleTranslation);
-		const Matrix4x4 displayWorld = MakeDisplayMatrix(sourceWorld, gameplayCaveViewerDistance_);
+		const Dict::Matrix4x4 sourceWorld = Dict::MakeTranslateMatrix(cycleTranslation);
+		const Dict::Matrix4x4 displayWorld = MakeDisplayMatrix(sourceWorld, gameplayCaveViewerDistance_);
 		caveVisibility_[i] = true;
 		caveObjects_[i]->Update(&displayWorld, nullptr, false);
 	}
@@ -755,14 +755,14 @@ void Terrain::UpdateGameplayCave(
 		}
 
 		const RailFrame frame = caveRailPath_->GetFrame(placement->distance);
-		const Matrix4x4 sourceWorld = MakeCrystalMatrix(
+		const Dict::Matrix4x4 sourceWorld = MakeCrystalMatrix(
 			frame, pathOffset, placement->angle, settings.crystal.wallRadius,
 			placement->scale, placement->roll);
-		const Matrix4x4 displayWorld = MakeDisplayMatrix(sourceWorld, gameplayCaveViewerDistance_);
-		const Vector3 displayPosition =
+		const Dict::Matrix4x4 displayWorld = MakeDisplayMatrix(sourceWorld, gameplayCaveViewerDistance_);
+		const Dict::Vector3 displayPosition =
 			{ displayWorld.m[3][0], displayWorld.m[3][1], displayWorld.m[3][2] };
 		crystalVisibility_[i] = !isFogEnabled ||
-			Length(displayPosition - referencePosition) <= fogEndDistance + 15.0f;
+			Dict::Length(displayPosition - referencePosition) <= fogEndDistance + 15.0f;
 		crystalObjects_[i]->Update(&displayWorld, nullptr, false);
 		++placement;
 	}
@@ -797,17 +797,17 @@ void Terrain::EnsureCrystalPlacements(float requiredDistance)
 	}
 }
 
-Matrix4x4 Terrain::MakeDisplayMatrix(
-	const Matrix4x4& sourceWorld, float viewerDistance) const
+Dict::Matrix4x4 Terrain::MakeDisplayMatrix(
+	const Dict::Matrix4x4& sourceWorld, float viewerDistance) const
 {
 	if (!isGameplayCaveScrolling_ || !isGameplayCaveScrollAnchorInitialized_)
 	{
 		return sourceWorld;
 	}
 	const RailFrame viewerFrame = caveRailPath_->GetFrame(viewerDistance);
-	const Matrix4x4 viewerWorld = MakeRailFrameMatrix(
+	const Dict::Matrix4x4 viewerWorld = MakeRailFrameMatrix(
 		viewerFrame, { 0.0f, gameplayCavePathOffsetY_, 0.0f });
-	return sourceWorld * Inverse(viewerWorld) * gameplayCaveScrollAnchor_;
+	return sourceWorld * Dict::Inverse(viewerWorld) * gameplayCaveScrollAnchor_;
 }
 
 void Terrain::SetGameplayCaveScrolling(bool enabled)

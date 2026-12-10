@@ -5,6 +5,9 @@
 #include "Logger.h"
 #include <cassert>
 
+namespace Dict
+{
+
 void Darken::Initialize(uint32_t width, uint32_t height)
 {
     (void)width;
@@ -110,3 +113,5 @@ void Darken::UpdateConstantBuffer()
 {
     *constantBufferMappedData_ = param_;
 }
+
+} // namespace Dict

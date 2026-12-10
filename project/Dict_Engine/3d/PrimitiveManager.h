@@ -5,6 +5,9 @@
 #include <memory>
 #include <cstdint>
 
+namespace Dict
+{
+
 class PrimitiveManager
 {
 public:
@@ -173,3 +176,4 @@ private:
 	static float ApplyFlipV(float v, float scaleV, bool flipV);
 };
 
+} // namespace Dict

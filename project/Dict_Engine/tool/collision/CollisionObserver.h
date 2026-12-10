@@ -1,5 +1,8 @@
 #pragma once
 
+namespace Dict
+{
+
 class Collider;
 struct CollisionContact;
 
@@ -18,3 +21,5 @@ public:
 private: 
     bool isHit_ = true;
 };
+
+} // namespace Dict

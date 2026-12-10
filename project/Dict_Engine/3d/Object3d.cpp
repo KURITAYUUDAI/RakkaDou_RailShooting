@@ -8,6 +8,9 @@
 #include "CameraManager.h"
 #include "DistanceFogManager.h"
 
+namespace Dict
+{
+
 void Object3d::Initialize()
 {
 
@@ -371,3 +374,5 @@ void Object3d::SetAlphaReference(const float alphaReference, const uint32_t * ma
 //	transformationMatrixData_->WVP = MakeIdentity4x4();
 //
 //}
+
+} // namespace Dict

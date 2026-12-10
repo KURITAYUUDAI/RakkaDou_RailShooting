@@ -1,5 +1,8 @@
 #include "SplineCurve.h"
 
+namespace Dict
+{
+
 Vector3 CatmullRom(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Vector3& p3, float t)
 {
 	return 0.5f * (
@@ -104,3 +107,5 @@ Vector3 GetLoopSplinePosition(const std::vector<Vector3>& controlPoints, float g
 //		debugManager->AddSphere(controlPoints[i], 0.01f, sphereColor);
 //	}
 //}
+
+} // namespace Dict

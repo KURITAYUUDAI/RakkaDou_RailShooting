@@ -11,6 +11,9 @@
 #include <optional>
 #include <span>
 
+namespace Dict
+{
+
 template <typename tValue>
 struct Keyframe
 {
@@ -122,4 +125,4 @@ Matrix4x4 PlayAnimation(
 	float& animationTime,
 	const float& DeltaTime);
 
-
+} // namespace Dict

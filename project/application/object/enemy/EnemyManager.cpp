@@ -30,7 +30,7 @@ void EnemyManager::Update(
 	const float& deltaTime, const EnemyUpdateContext& context)
 {
 	(void)deltaTime;
-	deltaTime_ = DeltaTimeManager::GetInstance()->GetDeltaTime(DeltaTimeGroup::Enemy);
+	deltaTime_ = Dict::DeltaTimeManager::GetInstance()->GetDeltaTime(Dict::DeltaTimeGroup::Enemy);
 
 	for (auto& enemy : enemies_)
 	{
@@ -54,7 +54,7 @@ void EnemyManager::Draw()
 
 void EnemyManager::RegisterPSO()
 {
-	PSOManager::GetInstance()->RegisterEnvironmentPSO();
+	Dict::PSOManager::GetInstance()->RegisterEnvironmentPSO();
 }
 
 EnemyID EnemyManager::AddEnemy(const EnemyCreateConfig& config)
@@ -112,7 +112,7 @@ EnemyID EnemyManager::ActivatePrewarmedEnemy(PoolHandle handle)
 
 void EnemyManager::SetRailFollowContext(
 	const CaveRailPath* path, float viewerDistance,
-	const Vector3& pathWorldOffset)
+	const Dict::Vector3& pathWorldOffset)
 {
 	railFollowContext_.path = path;
 	railFollowContext_.viewerDistance = viewerDistance;
@@ -183,7 +183,7 @@ const Enemy* EnemyManager::FindEnemy(EnemyID id) const
 	return nullptr;
 }
 
-bool EnemyManager::GetEnemyPosition(EnemyID id, Vector3& outPosition) const
+bool EnemyManager::GetEnemyPosition(EnemyID id, Dict::Vector3& outPosition) const
 {
 	for (auto& enemy : enemies_)
 	{
@@ -210,7 +210,7 @@ bool EnemyManager::GetIsDead(EnemyID id) const
 	return true;
 }
 
-EnemyID EnemyManager::FindNearestEnemyID(const Vector3& position) const
+EnemyID EnemyManager::FindNearestEnemyID(const Dict::Vector3& position) const
 {
 	const Enemy* nearestEnemy = nullptr;
 	float nearestDistance = 0.0f;
@@ -221,7 +221,7 @@ EnemyID EnemyManager::FindNearestEnemyID(const Vector3& position) const
 			continue;
 		}
 
-		const float distance = Length(enemy->GetWorldPosition() - position);
+		const float distance = Dict::Length(enemy->GetWorldPosition() - position);
 		if (!nearestEnemy || distance < nearestDistance)
 		{
 			nearestEnemy = enemy.get();
@@ -250,7 +250,7 @@ bool EnemyManager::TryGetEnemyTarget(
 }
 
 bool EnemyManager::TryGetNearestEnemyTarget(
-	const Vector3& origin, EnemyTargetInfo& outTarget) const
+	const Dict::Vector3& origin, EnemyTargetInfo& outTarget) const
 {
 	const EnemyID nearestID = FindNearestEnemyID(origin);
 	return TryGetEnemyTarget(nearestID, outTarget);

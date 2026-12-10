@@ -3,6 +3,9 @@
 #include "myMath.h"
 #include "Quaternion.h"
 
+namespace Dict
+{
+
 class WorldTransform
 {
 public:
@@ -68,3 +71,4 @@ private:
 	uint32_t lastUpdateFrame_ = 0;
 };
 
+} // namespace Dict

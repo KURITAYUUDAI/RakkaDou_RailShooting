@@ -3,6 +3,9 @@
 #include <Windows.h>
 #include "Camera.h"
 
+namespace Dict
+{
+
 /// <summary>
 ///  デバッグカメラ
 /// </summary>
@@ -41,3 +44,5 @@ private:
 	int mouseX, mouseY;
 
 };
+
+} // namespace Dict

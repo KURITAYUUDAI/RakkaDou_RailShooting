@@ -1,6 +1,9 @@
 #include "Camera.h"
 #include "WindowsAPI.h"
 
+namespace Dict
+{
+
 namespace
 {
 	// Projection defaults
@@ -82,3 +85,5 @@ const Vector3 Camera::GetCameraViewPosition() const
 
 	return cameraViewPosition;
 }
+
+} // namespace Dict

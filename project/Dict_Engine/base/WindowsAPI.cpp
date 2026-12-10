@@ -4,6 +4,9 @@
 #ifdef USE_IMGUI
 #include <imgui_impl_win32.h>
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
+namespace Dict
+{
+
 #endif
 
 #pragma comment(lib, "winmm.lib")
@@ -101,3 +104,5 @@ LRESULT WindowsAPI::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam
 	// 標準のメッセージ処理を行う
 	return DefWindowProc(hwnd, msg, wparam, lparam);
 }
+
+} // namespace Dict

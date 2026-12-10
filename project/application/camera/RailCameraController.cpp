@@ -23,9 +23,9 @@ public:
 		float deltaTime) = 0;
 	virtual void ResolveFrameBasis(
 		RailCameraController& controller,
-		Vector3& forward,
-		Vector3& right,
-		Vector3& up) = 0;
+		Dict::Vector3& forward,
+		Dict::Vector3& right,
+		Dict::Vector3& up) = 0;
 	virtual void SetVerticalStartHeight(
 		RailCameraController&, float) {}
 	virtual void DrawDebugSettings(RailCameraController& controller) = 0;
@@ -58,10 +58,10 @@ public:
 		controller.moveSpeed_ = 1.0f;
 		controller.isLoop_ = true;
 		controller.BuildLenghthTable();
-		controller.railPos_ = GetLoopSplinePosition(
+		controller.railPos_ = Dict::GetLoopSplinePosition(
 			controller.controlPoints_,
 			controller.GetTFromDistance(controller.currentDistance_));
-		controller.target_ = GetLoopSplinePosition(
+		controller.target_ = Dict::GetLoopSplinePosition(
 			controller.controlPoints_,
 			controller.GetTFromDistance(
 				controller.currentDistance_ + controller.targetRange_));
@@ -95,13 +95,13 @@ public:
 
 		const float equalT =
 			controller.GetTFromDistance(controller.currentDistance_);
-		controller.railPos_ = GetLoopSplinePosition(
+		controller.railPos_ = Dict::GetLoopSplinePosition(
 			controller.controlPoints_, equalT);
 
 		const float targetDistance =
 			controller.currentDistance_ + controller.targetRange_;
 		const float targetT = controller.GetTFromDistance(targetDistance);
-		controller.target_ = GetLoopSplinePosition(
+		controller.target_ = Dict::GetLoopSplinePosition(
 			controller.controlPoints_, targetT);
 		if (!controller.isLoop_ &&
 			controller.currentDistance_ >= controller.totalLength_ &&
@@ -109,9 +109,9 @@ public:
 		{
 			const float previousT = controller.GetTFromDistance(std::max(
 				0.0f, controller.totalLength_ - controller.targetRange_));
-			const Vector3 previousPos = GetLoopSplinePosition(
+			const Dict::Vector3 previousPos = Dict::GetLoopSplinePosition(
 				controller.controlPoints_, previousT);
-			const Vector3 tangent = Normalize(
+			const Dict::Vector3 tangent = Dict::Normalize(
 				controller.railPos_ - previousPos);
 			controller.target_ =
 				controller.railPos_ + tangent * controller.targetRange_;
@@ -120,9 +120,9 @@ public:
 
 	void ResolveFrameBasis(
 		RailCameraController& controller,
-		Vector3& forward,
-		Vector3& right,
-		Vector3& up) override
+		Dict::Vector3& forward,
+		Dict::Vector3& right,
+		Dict::Vector3& up) override
 	{
 		controller.railForward_ = forward;
 		controller.railRight_ = right;
@@ -140,7 +140,7 @@ public:
 
 	void DrawRailDebug(RailCameraController& controller) override
 	{
-		DebugDrawManager::GetInstance()->AddLoopSpline(
+		Dict::DebugDrawManager::GetInstance()->AddLoopSpline(
 			controller.controlPoints_,
 			{ 1.0f, 0.0f, 0.0f, 1.0f }, 300);
 	}
@@ -209,9 +209,9 @@ public:
 
 	void ResolveFrameBasis(
 		RailCameraController& controller,
-		Vector3& forward,
-		Vector3& right,
-		Vector3& up) override
+		Dict::Vector3& forward,
+		Dict::Vector3& right,
+		Dict::Vector3& up) override
 	{
 		if (controller.caveRailPath_)
 		{
@@ -249,29 +249,29 @@ public:
 			constexpr float kDebugBehindDistance = 100.0f;
 			constexpr float kDebugForwardDistance = 600.0f;
 			constexpr float kDebugSegmentLength = 5.0f;
-			const Vector4 railColor = { 1.0f, 0.0f, 0.0f, 1.0f };
+			const Dict::Vector4 railColor = { 1.0f, 0.0f, 0.0f, 1.0f };
 			const float startDistance = std::max(
 				0.0f, controller.currentDistance_ - kDebugBehindDistance);
 			const float endDistance =
 				controller.currentDistance_ + kDebugForwardDistance;
-			Vector3 previousPosition =
+			Dict::Vector3 previousPosition =
 				controller.caveRailPath_->GetPosition(startDistance) +
 				controller.GetPathWorldOffset();
 			for (float distance = startDistance + kDebugSegmentLength;
 				distance <= endDistance;
 				distance += kDebugSegmentLength)
 			{
-				const Vector3 position =
+				const Dict::Vector3 position =
 					controller.caveRailPath_->GetPosition(distance) +
 					controller.GetPathWorldOffset();
-				DebugDrawManager::GetInstance()->AddLine(
+				Dict::DebugDrawManager::GetInstance()->AddLine(
 					previousPosition, position, railColor);
 				previousPosition = position;
 			}
 			return;
 		}
 
-		DebugDrawManager::GetInstance()->AddLine(
+		Dict::DebugDrawManager::GetInstance()->AddLine(
 			{ 0.0f, controller.railPos_.y + 100.0f, 0.0f },
 			{ 0.0f, controller.railPos_.y - 100.0f, 0.0f },
 			{ 1.0f, 0.0f, 0.0f, 1.0f });
@@ -307,7 +307,7 @@ private:
 		}
 		controller.worldTransform_.SetTranslate(
 			controller.CalculateEyePosition());
-		Matrix4x4 cameraRotation = MakeIdentity4x4();
+		Dict::Matrix4x4 cameraRotation = Dict::MakeIdentity4x4();
 		cameraRotation.m[0][0] = controller.railRight_.x;
 		cameraRotation.m[0][1] = controller.railRight_.y;
 		cameraRotation.m[0][2] = controller.railRight_.z;
@@ -318,7 +318,7 @@ private:
 		cameraRotation.m[2][1] = controller.railForward_.y;
 		cameraRotation.m[2][2] = controller.railForward_.z;
 		controller.worldTransform_.SetRotateQuat(
-			MakeFromMatrix(Transpose(cameraRotation)));
+			Dict::MakeFromMatrix(Dict::Transpose(cameraRotation)));
 		controller.worldTransform_.UpdateMatrix();
 	}
 };
@@ -381,7 +381,7 @@ void RailCameraController::Initialize(Mode mode)
 	worldTransform_.UpdateMatrix();
 }
 
-void RailCameraController::Update(Camera* mainCamera, const float& deltaTime)
+void RailCameraController::Update(Dict::Camera* mainCamera, const float& deltaTime)
 {
 #ifdef _DEBUG
 
@@ -400,7 +400,7 @@ void RailCameraController::Update(Camera* mainCamera, const float& deltaTime)
 #endif
 
 	if (!mainCamera) return;
-	const Vector3 previousCameraPosition = worldTransform_.GetTranslate();
+	const Dict::Vector3 previousCameraPosition = worldTransform_.GetTranslate();
 
 	// 1. 毎フレーム「時間 × 速度」で実際の移動距離を加算する
 	const float moveDistance = isMovementEnabled_
@@ -409,25 +409,25 @@ void RailCameraController::Update(Camera* mainCamera, const float& deltaTime)
 	movementStrategy_->Update(*this, moveDistance, deltaTime);
 
 	// --- 以降のベクトル計算やカメラ設定はそのまま流用 ---
-	Vector3 forward = target_ - railPos_;
-	forward = Normalize(forward);
+	Dict::Vector3 forward = target_ - railPos_;
+	forward = Dict::Normalize(forward);
 
-	Vector3 upIndex = { 0.0f, 1.0f, 0.0f };
-	Vector3 xAxis = Cross(upIndex, forward);
+	Dict::Vector3 upIndex = { 0.0f, 1.0f, 0.0f };
+	Dict::Vector3 xAxis = Dict::Cross(upIndex, forward);
 	float xLength = std::sqrt(xAxis.x * xAxis.x + xAxis.y * xAxis.y + xAxis.z * xAxis.z);
 	if (xLength > kDirectionEpsilon) { xAxis.x /= xLength; xAxis.y /= xLength; xAxis.z /= xLength; } else { xAxis = { 1.0f, 0.0f, 0.0f }; }
 
-	Vector3 localUp = Cross(forward, xAxis);
+	Dict::Vector3 localUp = Dict::Cross(forward, xAxis);
 	movementStrategy_->ResolveFrameBasis(*this, forward, xAxis, localUp);
 
-	Vector3 eyePos = {
+	Dict::Vector3 eyePos = {
 		railPos_.x + xAxis.x * offset_.x + localUp.x * offset_.y + forward.x * offset_.z,
 		railPos_.y + xAxis.y * offset_.x + localUp.y * offset_.y + forward.y * offset_.z,
 		railPos_.z + xAxis.z * offset_.x + localUp.z * offset_.y + forward.z * offset_.z
 	};
 
 	worldTransform_.SetTranslate(eyePos);
-	Matrix4x4 cameraRotation = MakeIdentity4x4();
+	Dict::Matrix4x4 cameraRotation = Dict::MakeIdentity4x4();
 	cameraRotation.m[0][0] = xAxis.x;
 	cameraRotation.m[0][1] = xAxis.y;
 	cameraRotation.m[0][2] = xAxis.z;
@@ -437,7 +437,7 @@ void RailCameraController::Update(Camera* mainCamera, const float& deltaTime)
 	cameraRotation.m[2][0] = forward.x;
 	cameraRotation.m[2][1] = forward.y;
 	cameraRotation.m[2][2] = forward.z;
-	worldTransform_.SetRotateQuat(MakeFromMatrix(Transpose(cameraRotation)));
+	worldTransform_.SetRotateQuat(Dict::MakeFromMatrix(Dict::Transpose(cameraRotation)));
 	worldTransform_.UpdateMatrix();
 
 	if (isCameraFollowEnabled_)
@@ -480,14 +480,14 @@ RailCameraController::Mode RailCameraController::GetMode() const
 	return movementStrategy_->GetMode();
 }
 
-void RailCameraController::SetOffset(const Vector3& offset)
+void RailCameraController::SetOffset(const Dict::Vector3& offset)
 {
 	offset_ = offset;
 	worldTransform_.SetTranslate(CalculateEyePosition());
 	worldTransform_.UpdateMatrix();
 }
 
-Vector3 RailCameraController::CalculateEyePosition() const
+Dict::Vector3 RailCameraController::CalculateEyePosition() const
 {
 	return railPos_ +
 		railRight_ * offset_.x +
@@ -495,9 +495,9 @@ Vector3 RailCameraController::CalculateEyePosition() const
 		railForward_ * offset_.z;
 }
 
-Matrix4x4 RailCameraController::GetRailFrameWorldMatrix() const
+Dict::Matrix4x4 RailCameraController::GetRailFrameWorldMatrix() const
 {
-	Matrix4x4 matrix = MakeIdentity4x4();
+	Dict::Matrix4x4 matrix = Dict::MakeIdentity4x4();
 	matrix.m[0][0] = railRight_.x;
 	matrix.m[0][1] = railRight_.y;
 	matrix.m[0][2] = railRight_.z;
@@ -513,7 +513,7 @@ Matrix4x4 RailCameraController::GetRailFrameWorldMatrix() const
 	return matrix;
 }
 
-void RailCameraController::SetBattleSpaceParent(WorldTransform* parent)
+void RailCameraController::SetBattleSpaceParent(Dict::WorldTransform* parent)
 {
 	if (battleWorldTransform_.GetParent() == parent)
 	{
@@ -537,13 +537,13 @@ void RailCameraController::SetBattleSpaceParent(WorldTransform* parent)
 	}
 
 	// 親の切り替え前後で戦闘空間のワールド姿勢を維持する。
-	Matrix4x4 oldWorld = battleWorldTransform_.GetWorldMatrix();
+	Dict::Matrix4x4 oldWorld = battleWorldTransform_.GetWorldMatrix();
 
 	battleWorldTransform_.SetParent(parent);
-	Matrix4x4 localMatrix = oldWorld;
+	Dict::Matrix4x4 localMatrix = oldWorld;
 	if (parent)
 	{
-		localMatrix = oldWorld * Inverse(parent->GetWorldMatrix());
+		localMatrix = oldWorld * Dict::Inverse(parent->GetWorldMatrix());
 	}
 
 	battleWorldTransform_.SetTranslate(
@@ -551,7 +551,7 @@ void RailCameraController::SetBattleSpaceParent(WorldTransform* parent)
 		localMatrix.m[3][0], localMatrix.m[3][1], localMatrix.m[3][2]
 	});
 	battleWorldTransform_.SetScale({ 1.0f, 1.0f, 1.0f });
-	battleWorldTransform_.SetRotateQuat(MakeFromMatrix(localMatrix));
+	battleWorldTransform_.SetRotateQuat(Dict::MakeFromMatrix(localMatrix));
 	battleWorldTransform_.UpdateMatrix();
 	if (parent)
 	{
@@ -560,17 +560,17 @@ void RailCameraController::SetBattleSpaceParent(WorldTransform* parent)
 }
 
 void RailCameraController::RecenterBattleSpace(
-	Vector3& playerLocalPosition, Vector3& enemyLocalPosition)
+	Dict::Vector3& playerLocalPosition, Dict::Vector3& enemyLocalPosition)
 {
-	const Vector3 localMidpoint = (playerLocalPosition + enemyLocalPosition) * 0.5f;
-	if (Length(localMidpoint) <= 0.00001f)
+	const Dict::Vector3 localMidpoint = (playerLocalPosition + enemyLocalPosition) * 0.5f;
+	if (Dict::Length(localMidpoint) <= 0.00001f)
 	{
 		return;
 	}
 
 	// 原点を中点へ移し、同量を子から引くことでワールド位置を保存する。
-	const Matrix4x4 localRotation = MakeRotateMatrix(battleWorldTransform_.GetRotateQuat());
-	battleWorldTransform_.SetTranslate(battleWorldTransform_.GetTranslate() + TransformNormal(localMidpoint, localRotation));
+	const Dict::Matrix4x4 localRotation = Dict::MakeRotateMatrix(battleWorldTransform_.GetRotateQuat());
+	battleWorldTransform_.SetTranslate(battleWorldTransform_.GetTranslate() + Dict::TransformNormal(localMidpoint, localRotation));
 	playerLocalPosition -= localMidpoint;
 	enemyLocalPosition -= localMidpoint;
 
@@ -587,14 +587,14 @@ void RailCameraController::Finalize()
 	worldTransform_.Finalize();
 }
 
-void RailCameraController::DrawDebugUI(const Camera* mainCamera, bool& isDebugCamera)
+void RailCameraController::DrawDebugUI(const Dict::Camera* mainCamera, bool& isDebugCamera)
 {
 	if (isDebugCamera)
 	{
-		DebugDrawManager::GetInstance()->AddSphere(GetWorldPosition(), 0.2f, { 0.0f, 1.0f, 0.0f, 1.0f }, 12);
-		DebugDrawManager::GetInstance()->AddLine(GetWorldPosition(), railPos_, {0.0f, 0.0f, 1.0f, 1.0f});
-		DebugDrawManager::GetInstance()->AddSphere(railPos_, 0.2f, { 1.0f, 1.0f, 0.0f, 1.0f }, 12);
-		DebugDrawManager::GetInstance()->AddSphere(target_, 0.2f, { 0.0f, 1.0f, 1.0f, 1.0f }, 12);
+		Dict::DebugDrawManager::GetInstance()->AddSphere(GetWorldPosition(), 0.2f, { 0.0f, 1.0f, 0.0f, 1.0f }, 12);
+		Dict::DebugDrawManager::GetInstance()->AddLine(GetWorldPosition(), railPos_, {0.0f, 0.0f, 1.0f, 1.0f});
+		Dict::DebugDrawManager::GetInstance()->AddSphere(railPos_, 0.2f, { 1.0f, 1.0f, 0.0f, 1.0f }, 12);
+		Dict::DebugDrawManager::GetInstance()->AddSphere(target_, 0.2f, { 0.0f, 1.0f, 1.0f, 1.0f }, 12);
 	}
 	
 	movementStrategy_->DrawRailDebug(*this);
@@ -609,13 +609,13 @@ void RailCameraController::BuildLenghthTable()
 	const uint32_t sampleCount = 400;
 
 	// 始点 (t = 0.0) の座標
-	Vector3 previousP = GetLoopSplinePosition(controlPoints_, 0.0f);
+	Dict::Vector3 previousP = Dict::GetLoopSplinePosition(controlPoints_, 0.0f);
 	lengthTable_.push_back({ 0.0f, 0.0f });
 
 	for (uint32_t i = 1; i <= sampleCount; ++i)
 	{
 		float t = static_cast<float>(i) / static_cast<float>(sampleCount);
-		Vector3 currentP = GetLoopSplinePosition(controlPoints_, t);
+		Dict::Vector3 currentP = Dict::GetLoopSplinePosition(controlPoints_, t);
 
 		// 前のサンプリング点からの微小距離を計算
 		float diffX = currentP.x - previousP.x;
@@ -646,7 +646,7 @@ float RailCameraController::GetTFromDistance(float distance)
 
 	// 二分探索で distance 以上の最初の要素（It）を検索
 	auto it = std::lower_bound(lengthTable_.begin(), lengthTable_.end(), distance,
-		[](const SplineSample& sample, float dist){
+		[](const Dict::SplineSample& sample, float dist){
 			return sample.distance < dist;
 		});
 

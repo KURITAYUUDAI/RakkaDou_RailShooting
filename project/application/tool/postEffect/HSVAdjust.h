@@ -1,7 +1,7 @@
 #pragma once
 #include "PostEffect.h"
 
-class HSVAdjust : public PostEffect
+class HSVAdjust : public Dict::PostEffect
 {
 public:
 	struct Param

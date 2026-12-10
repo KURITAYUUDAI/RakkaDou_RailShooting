@@ -1,6 +1,9 @@
 #pragma once
 #include "ModelUtility.h"
 
+namespace Dict
+{
+
 class MaterialInstance
 {
 public:
@@ -55,3 +58,4 @@ private:
 	uint32_t textureIndex_ = 0;
 };
 
+} // namespace Dict

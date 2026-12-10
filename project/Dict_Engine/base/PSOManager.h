@@ -6,6 +6,9 @@
 #include <string_view>
 #include <unordered_map>
 
+namespace Dict
+{
+
 class PSOManager
 {
 public:
@@ -168,3 +171,4 @@ private:
 	std::unordered_map<std::string, PSOData> computePSODatas_;
 };
 
+} // namespace Dict

@@ -1,4 +1,5 @@
 #include "SceneManager.h"
+#include "SceneFactory.h"
 #include "GamePlayScene.h"
 #include "DissolveTransition.h"
 #include "DarkenTransition.h"
@@ -30,7 +31,7 @@ void SceneManager::Initialize(const std::string& sceneName)
 {
 	sceneFactory_ = std::make_unique<SceneFactory>();
 
-	postEffectController_ = std::make_unique<PostEffectController>();
+	postEffectController_ = std::make_unique<Dict::PostEffectController>();
 
 	scene_ = sceneName;
 	sceneRequest_ = sceneName;
@@ -67,7 +68,7 @@ void SceneManager::Update(const float& deltaTime)
 	}
 }
 
-void SceneManager::Draw(CanvasId canvasId)
+void SceneManager::Draw(Dict::CanvasId canvasId)
 {
 	if (currentScene_)
 	{
@@ -138,13 +139,13 @@ void SceneManager::SetSceneRequest(const std::string& sceneRequest)
 
 	sceneRequest_ = sceneRequest;
 
-	std::unique_ptr<ITransitionTrack> transitionTrack;
+	std::unique_ptr<Dict::ITransitionTrack> transitionTrack;
 	if (transitionEffect_ == TransitionEffect::Dissolve)
 	{
 		auto dissolveTransition =
-			std::make_unique<DissolveTransition>(postEffectController_.get());
+			std::make_unique<Dict::DissolveTransition>(postEffectController_.get());
 
-		DissolveTransition::Setting setting;
+		Dict::DissolveTransition::Setting setting;
 		setting.edgeWidth = 0.08f;
 		setting.noiseScale = 45.0f;
 		setting.fadeColor = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -155,9 +156,9 @@ void SceneManager::SetSceneRequest(const std::string& sceneRequest)
 	else
 	{
 		auto darkenTransition =
-			std::make_unique<DarkenTransition>(postEffectController_.get());
+			std::make_unique<Dict::DarkenTransition>(postEffectController_.get());
 
-		DarkenTransition::Setting setting;
+		Dict::DarkenTransition::Setting setting;
 		setting.maxIntensity = 1.0f;
 		setting.fadeColor = { 0.0f, 0.0f, 0.0f, 1.0f };
 		darkenTransition->SetSetting(setting);

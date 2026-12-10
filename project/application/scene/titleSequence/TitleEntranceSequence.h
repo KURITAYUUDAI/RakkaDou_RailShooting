@@ -3,31 +3,31 @@
 #include "TitleSequence.h"
 #include "myMath.h"
 
-class Camera;
+namespace Dict { class Camera; }
 class DefaultCameraController;
 class Player;
-class Sprite;
+namespace Dict { class Sprite; }
 
 struct TitleEntranceDependencies
 {
 	Player& player;
-	Camera& camera;
+	Dict::Camera& camera;
 	DefaultCameraController& cameraController;
-	Sprite& titleSprite;
-	Sprite& openingFadeSprite;
+	Dict::Sprite& titleSprite;
+	Dict::Sprite& openingFadeSprite;
 };
 
 struct TitleEntranceConfig
 {
 	TitleEntranceConfig();
 
-	Vector3 playerStartPosition{};
-	Vector3 playerFinalPosition{};
-	Vector3 cameraStartPosition{};
-	Vector3 cameraSidePosition{};
-	Vector3 cameraFinalPosition{};
-	Vector3 cameraSideRotation{};
-	Vector3 cameraFinalRotation{};
+	Dict::Vector3 playerStartPosition{};
+	Dict::Vector3 playerFinalPosition{};
+	Dict::Vector3 cameraStartPosition{};
+	Dict::Vector3 cameraSidePosition{};
+	Dict::Vector3 cameraFinalPosition{};
+	Dict::Vector3 cameraSideRotation{};
+	Dict::Vector3 cameraFinalRotation{};
 
 	float fallDuration = 0.0f;
 	float cameraDelay = 0.0f;
@@ -65,8 +65,8 @@ private:
 	};
 
 	void SetCameraTransform(
-		const Vector3& translate,
-		const Vector3& rotate);
+		const Dict::Vector3& translate,
+		const Dict::Vector3& rotate);
 	void Complete();
 
 private:

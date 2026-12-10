@@ -11,8 +11,8 @@ namespace
 	const char* const kControlGuideFontPath =
 		"fonts/x8y12pxTheStrongGamer.ttf";
 	const uint32_t kControlGuideFontSize = 30;
-	const Vector2 kControlGuidePosition = { 10.0f, 500.0f };
-	const Vector4 kControlGuideColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const Dict::Vector2 kControlGuidePosition = { 10.0f, 500.0f };
+	const Dict::Vector4 kControlGuideColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	// Player HP gauge layout
 	const HPGageUIConfig kPlayerHPGageConfig{
@@ -21,7 +21,7 @@ namespace
 		{ 0.8f, 0.8f, 0.8f, 1.0f },
 		{ 0.0f, 1.0f, 1.0f, 1.0f },
 		"white1x1.png", "white1x1.png",
-		HPGageDirection::LeftToRight, UILayer::Screen };
+		HPGageDirection::LeftToRight, Dict::UILayer::Screen };
 
 	// Boss HP gauge layout
 	const HPGageUIConfig kBossHPGageConfig{
@@ -30,27 +30,27 @@ namespace
 		{ 0.8f, 0.8f, 0.8f, 1.0f },
 		{ 1.0f, 0.0f, 0.0f, 1.0f },
 		"white1x1.png", "white1x1.png",
-		HPGageDirection::RightToLeft, UILayer::Screen };
+		HPGageDirection::RightToLeft, Dict::UILayer::Screen };
 
 	// Overhead enemy HP gauge layout
-	const Vector3 kOverheadHPWorldOffset = { 1.0f, 1.0f, 0.0f };
-	const Vector2 kOverheadHPGageSize = { 100.0f, 8.0f };
-	const Vector4 kOverheadHPGageBackColor = { 0.2f, 0.2f, 0.2f, 1.0f };
-	const Vector4 kOverheadHPGageFillColor = { 0.8f, 0.0f, 0.0f, 1.0f };
+	const Dict::Vector3 kOverheadHPWorldOffset = { 1.0f, 1.0f, 0.0f };
+	const Dict::Vector2 kOverheadHPGageSize = { 100.0f, 8.0f };
+	const Dict::Vector4 kOverheadHPGageBackColor = { 0.2f, 0.2f, 0.2f, 1.0f };
+	const Dict::Vector4 kOverheadHPGageFillColor = { 0.8f, 0.0f, 0.0f, 1.0f };
 
 	// Projection fallback
-	const Vector2 kOffscreenPosition = { -10000.0f, -10000.0f };
+	const Dict::Vector2 kOffscreenPosition = { -10000.0f, -10000.0f };
 }
 
 void GamePlaySceneUI::Initialize()
 {
-    uiManager_ = std::make_unique<UIManager<GameUIViewModel>>();
+    uiManager_ = std::make_unique<Dict::UIManager<GameUIViewModel>>();
     uiManager_->Initialize();
 
     gameUIController_ = std::make_unique<GameUIController>();
     gameUIController_->Initialize();
 
-	keyboardControlText_ = std::make_unique<Text>();
+	keyboardControlText_ = std::make_unique<Dict::Text>();
 	const auto keyboardLabel = [this](InputAction action)
 	{
 		return inputMapping_->GetBindingLabel(
@@ -68,7 +68,7 @@ void GamePlaySceneUI::Initialize()
 	keyboardControlText_->SetPosition(kControlGuidePosition);
 	keyboardControlText_->SetColor(kControlGuideColor);
 
-	controllerControlText_ = std::make_unique<Text>();
+	controllerControlText_ = std::make_unique<Dict::Text>();
 	const auto controllerLabel = [this](InputAction action)
 	{
 		return inputMapping_->GetBindingLabel(
@@ -156,7 +156,7 @@ void GamePlaySceneUI::Finalize()
 
 void GamePlaySceneUI::Update(float deltaTime)
 {
-    deltaTime_ = DeltaTimeManager::GetInstance()->GetDeltaTime(DeltaTimeGroup::UI);
+    deltaTime_ = Dict::DeltaTimeManager::GetInstance()->GetDeltaTime(Dict::DeltaTimeGroup::UI);
 
     gameUIController_->Update(deltaTime_);
 
@@ -169,13 +169,13 @@ void GamePlaySceneUI::Update(float deltaTime)
 	controllerControlText_->Update();
 }
 
-Vector2 GamePlaySceneUI::ProjectWorldToScreen(
-	const Vector3& worldPosition) const
+Dict::Vector2 GamePlaySceneUI::ProjectWorldToScreen(
+	const Dict::Vector3& worldPosition) const
 {
-	const Matrix4x4 vpMatrix =
-		CameraManager::GetInstance()->GetMainCamera()->GetViewProjectionMatrix();
-	const Matrix4x4 viewport = DirectXBase::GetInstance()->GetViewportMatrix();
-	const Matrix4x4 screenMatrix = vpMatrix * viewport;
+	const Dict::Matrix4x4 vpMatrix =
+		Dict::CameraManager::GetInstance()->GetMainCamera()->GetViewProjectionMatrix();
+	const Dict::Matrix4x4 viewport = Dict::DirectXBase::GetInstance()->GetViewportMatrix();
+	const Dict::Matrix4x4 screenMatrix = vpMatrix * viewport;
 
 	const float screenX = worldPosition.x * screenMatrix.m[0][0] +
 		worldPosition.y * screenMatrix.m[1][0] +
@@ -193,11 +193,11 @@ Vector2 GamePlaySceneUI::ProjectWorldToScreen(
 	return { screenX / w, screenY / w };
 }
 
-void GamePlaySceneUI::DrawLayer(const UILayer& layer)
+void GamePlaySceneUI::DrawLayer(const Dict::UILayer& layer)
 {
     uiManager_->DrawLayer(layer);
 
-	if (isVisible_ && layer == UILayer::Screen)
+	if (isVisible_ && layer == Dict::UILayer::Screen)
 	{
 		if (inputMapping_->GetActiveDevice() == InputDevice::Gamepad)
 		{
@@ -215,26 +215,26 @@ void GamePlaySceneUI::SyncScreenBossHPGage()
 
     if (!target)
     {
-        if (screenBossHPGageUIID_ != kInvalidUIID)
+        if (screenBossHPGageUIID_ != Dict::kInvalidUIID)
         {
             uiManager_->RemoveUI(screenBossHPGageUIID_);
-            screenBossHPGageUIID_ = kInvalidUIID;
+            screenBossHPGageUIID_ = Dict::kInvalidUIID;
             screenBossEnemyID_ = 0;
         }
 
         return;
     }
 
-    if (screenBossHPGageUIID_ != kInvalidUIID &&
+    if (screenBossHPGageUIID_ != Dict::kInvalidUIID &&
         screenBossEnemyID_ == target->enemyID)
     {
         return;
     }
 
-    if (screenBossHPGageUIID_ != kInvalidUIID)
+    if (screenBossHPGageUIID_ != Dict::kInvalidUIID)
     {
         uiManager_->RemoveUI(screenBossHPGageUIID_);
-        screenBossHPGageUIID_ = kInvalidUIID;
+        screenBossHPGageUIID_ = Dict::kInvalidUIID;
     }
 
     screenBossEnemyID_ = target->enemyID;
@@ -298,7 +298,7 @@ void GamePlaySceneUI::SyncOverHeadEnemyHPGages()
         auto hpGage = std::make_unique<HPGageUI>();
 
         HPGageUIConfig config{};
-        const Vector2 screenPosition =
+        const Dict::Vector2 screenPosition =
 			ProjectWorldToScreen(enemyHP.worldPosition + kOverheadHPWorldOffset);
         config.backPos = screenPosition;
         config.fillPos = screenPosition;
@@ -307,7 +307,7 @@ void GamePlaySceneUI::SyncOverHeadEnemyHPGages()
         config.backColor = kOverheadHPGageBackColor;
         config.fillColor = kOverheadHPGageFillColor;
         config.direction = HPGageDirection::RightToLeft;
-        config.layer = UILayer::Screen;
+        config.layer = Dict::UILayer::Screen;
 
         hpGage->SetConfig(config);
 
@@ -327,7 +327,7 @@ void GamePlaySceneUI::SyncOverHeadEnemyHPGages()
         );
 
         hpGage->SetPositionGetter(
-            [this, enemyID](const GameUIViewModel& viewModel) -> Vector2{
+            [this, enemyID](const GameUIViewModel& viewModel) -> Dict::Vector2{
                 for (const auto& enemyHP : viewModel.enemyHitPoints)
                 {
                     if (enemyHP.enemyID == enemyID)
@@ -343,7 +343,7 @@ void GamePlaySceneUI::SyncOverHeadEnemyHPGages()
 
         hpGage->Initialize();
 
-        UIID uiID = uiManager_->AddUI(std::move(hpGage));
+        Dict::UIID uiID = uiManager_->AddUI(std::move(hpGage));
         overHeadHPGageUIIDs_[enemyID] = uiID;
     }
 
@@ -391,16 +391,16 @@ void GamePlaySceneUI::SyncLockOnUI()
     if (!viewModel.isLockOn)
     {
         // すでにUIが存在するなら削除する
-        if (lockOnUIID_ != kInvalidUIID)
+        if (lockOnUIID_ != Dict::kInvalidUIID)
         {
             uiManager_->RemoveUI(lockOnUIID_);
-            lockOnUIID_ = kInvalidUIID; // 無効値に戻す
+            lockOnUIID_ = Dict::kInvalidUIID; // 無効値に戻す
         }
         return;
     }
 
     // 2. ロックオン中、かつすでにUIが生成されている場合は何もしない
-    if (lockOnUIID_ != kInvalidUIID)
+    if (lockOnUIID_ != Dict::kInvalidUIID)
     {
         return;
     }
@@ -411,7 +411,7 @@ void GamePlaySceneUI::SyncLockOnUI()
 
     // 座標取得用ラムダの登録
     lockOnUI->SetPositionGetter(
-        [this](const GameUIViewModel& viewModel) -> Vector2
+        [this](const GameUIViewModel& viewModel) -> Dict::Vector2
         {
 			return ProjectWorldToScreen(viewModel.targetEnemyWorldPosition);
         }

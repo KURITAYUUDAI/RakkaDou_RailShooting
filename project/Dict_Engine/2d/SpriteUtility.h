@@ -5,6 +5,9 @@
 #include <memory>
 #include <string>
 
+namespace Dict
+{
+
 class SpriteUtility
 {
 public:
@@ -13,3 +16,5 @@ public:
 		const Vector2& position,
 		const Vector2& anchorPoint = { 0.5f, 0.5f });
 };
+
+} // namespace Dict

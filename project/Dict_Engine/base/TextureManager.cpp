@@ -4,6 +4,9 @@
 #include "SrvManager.h"
 #include "ResourcePath.h"
 
+namespace Dict
+{
+
 std::unique_ptr<TextureManager> TextureManager::instance_ = nullptr;
 
 // ImGuiで0番を使用するため、1番から使用
@@ -152,4 +155,4 @@ const uint32_t TextureManager::GetTextureIndexByFilePath(const std::string& file
 	}
 }
 
-
+} // namespace Dict

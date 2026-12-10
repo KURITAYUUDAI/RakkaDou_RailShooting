@@ -11,11 +11,11 @@
 namespace
 {
 	// Camera path
-	const Vector3 kDefaultCameraStartPosition = { 0.0f, 15.0f, -12.0f };
-	const Vector3 kDefaultCameraSidePosition = { 0.0f, 0.0f, -12.0f };
-	const Vector3 kDefaultCameraFinalPosition = { 0.0f, 20.0f, 0.0f };
-	const Vector3 kDefaultCameraSideRotation = { 0.0f, 0.0f, 0.0f };
-	const Vector3 kDefaultCameraFinalRotation = { pi / 2.0f, 0.0f, 0.0f };
+	const Dict::Vector3 kDefaultCameraStartPosition = { 0.0f, 15.0f, -12.0f };
+	const Dict::Vector3 kDefaultCameraSidePosition = { 0.0f, 0.0f, -12.0f };
+	const Dict::Vector3 kDefaultCameraFinalPosition = { 0.0f, 20.0f, 0.0f };
+	const Dict::Vector3 kDefaultCameraSideRotation = { 0.0f, 0.0f, 0.0f };
+	const Dict::Vector3 kDefaultCameraFinalRotation = { Dict::pi / 2.0f, 0.0f, 0.0f };
 
 	// Entrance timing
 	const float kDefaultFallDuration = 4.0f;
@@ -67,13 +67,13 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 		stateTimer_ += deltaTime;
 		const float duration = std::max(config_.fallDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
-		dependencies_.player.SetTranslate(Lerp(
+		dependencies_.player.SetTranslate(Dict::Lerp(
 			config_.playerStartPosition,
 			config_.playerFinalPosition,
 			progress * progress));
-		dependencies_.player.SetTitleOpacity(SmoothStep01(progress));
+		dependencies_.player.SetTitleOpacity(Dict::SmoothStep01(progress));
 		SetCameraTransform(
-			Lerp(
+			Dict::Lerp(
 				config_.cameraStartPosition,
 				config_.cameraSidePosition,
 				progress),
@@ -116,13 +116,13 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 		const float duration =
 			std::max(config_.cameraMoveDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
-		const float cameraProgress = SmoothStep01(progress);
+		const float cameraProgress = Dict::SmoothStep01(progress);
 		SetCameraTransform(
-			Lerp(
+			Dict::Lerp(
 				config_.cameraSidePosition,
 				config_.cameraFinalPosition,
 				cameraProgress),
-			Lerp(
+			Dict::Lerp(
 				config_.cameraSideRotation,
 				config_.cameraFinalRotation,
 				cameraProgress));
@@ -144,7 +144,7 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 			std::max(config_.titleFadeDuration, kMinimumDuration);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		dependencies_.titleSprite.SetColor(
-			{ 1.0f, 1.0f, 1.0f, SmoothStep01(progress) });
+			{ 1.0f, 1.0f, 1.0f, Dict::SmoothStep01(progress) });
 		if (progress >= 1.0f)
 		{
 			Complete();
@@ -197,8 +197,8 @@ void TitleEntranceSequence::DrawOverlay(bool drawTitle)
 }
 
 void TitleEntranceSequence::SetCameraTransform(
-	const Vector3& translate,
-	const Vector3& rotate)
+	const Dict::Vector3& translate,
+	const Dict::Vector3& rotate)
 {
 	dependencies_.cameraController.GetWorldTransform()->SetTranslate(translate);
 	dependencies_.cameraController.GetWorldTransform()->SetRotate(rotate);

@@ -7,7 +7,7 @@
 #include "collision/CollisionObserver.h"
 #include "collision/Collider.h"
 
-class Bullet : public ICollisionObserver
+class Bullet : public Dict::ICollisionObserver
 {
 public:
 	Bullet();
@@ -23,8 +23,8 @@ public:
 	/// 弾を初期化する。parent指定時はpositionとvelocityを親のローカル座標として扱う。
 	/// </summary>
 	void Initialize(
-		const Vector3& position, const Vector3& velocity, const ID& id,
-		const std::string& modelName, const WorldTransform* parent = nullptr);
+		const Dict::Vector3& position, const Dict::Vector3& velocity, const ID& id,
+		const std::string& modelName, const Dict::WorldTransform* parent = nullptr);
 
 	/// <summary>
 	/// 更新
@@ -43,50 +43,50 @@ public:
 	/*void OnCollision(const Player* player);*/
 
 	void OnCollision(
-		Collider* self, Collider* other, const CollisionContact& contact) override;
+		Dict::Collider* self, Dict::Collider* other, const Dict::CollisionContact& contact) override;
 
 	// 敵弾を近接攻撃で相殺し、同一フレーム内の後続衝突も無効化する。
 	bool TryParry();
 
 public: // 外部入出力
-	const Vector3& GetScale() { return transform_.scale; }
-	const Vector3& GetRotation() { return transform_.rotate; }
-	const Vector3& GetTranslation() { return transform_.translate; }
-	const Vector3& GetVelocity() { return velocity_; }
+	const Dict::Vector3& GetScale() { return transform_.scale; }
+	const Dict::Vector3& GetRotation() { return transform_.rotate; }
+	const Dict::Vector3& GetTranslation() { return transform_.translate; }
+	const Dict::Vector3& GetVelocity() { return velocity_; }
 	const int32_t& GetDeathTimer(){ return deathTimer_; }
 	bool GetIsRemove() const { return isRemove_; }
 	const ID& GetID() { return id_; }
 
 	// ワールドポジション
-	const Vector3 GetWorldPosition() const;
+	const Dict::Vector3 GetWorldPosition() const;
 	// AABB
-	AABB GetAABB();
+	Dict::AABB GetAABB();
 
-	Collider* GetCollider() { return collider_.get(); }
+	Dict::Collider* GetCollider() { return collider_.get(); }
 
-	void SetRotation(const Vector3& rotation) { transform_.rotate = rotation; }
-	void SetSize(const Vector3& size) { size_ = size; }
-	void SetTranslation(const Vector3& translation) { transform_.translate = translation; }
-	void SetVelocity(const Vector3& velocity) { velocity_ = velocity; }
+	void SetRotation(const Dict::Vector3& rotation) { transform_.rotate = rotation; }
+	void SetSize(const Dict::Vector3& size) { size_ = size; }
+	void SetTranslation(const Dict::Vector3& translation) { transform_.translate = translation; }
+	void SetVelocity(const Dict::Vector3& velocity) { velocity_ = velocity; }
 
 	void SetPsoName(const std::string& psoName){ object3d_->SetPsoName(psoName); }
 
 private:
 	void UpdateObjectAndCollider();
 
-	std::unique_ptr<Object3d> object3d_;
-	std::unique_ptr<Collider> collider_;
-	const WorldTransform* parent_ = nullptr;
+	std::unique_ptr<Dict::Object3d> object3d_;
+	std::unique_ptr<Dict::Collider> collider_;
+	const Dict::WorldTransform* parent_ = nullptr;
 
-	EulerTransform transform_;
+	Dict::EulerTransform transform_;
 
-	Vector3 size_{};
+	Dict::Vector3 size_{};
 
 	float speed_ = 0.0f;
 
-	Vector3 direction_;
+	Dict::Vector3 direction_;
 
-	Vector3 velocity_;
+	Dict::Vector3 velocity_;
 
 	ID id_;
 

@@ -2,6 +2,9 @@
 #include "Camera.h"
 #include "ImGuiManager.h"
 
+namespace Dict
+{
+
 std::unique_ptr<LightManager> LightManager::instance_ = nullptr;
 
 LightManager* LightManager::GetInstance()
@@ -177,3 +180,5 @@ void LightManager::CreateLightResource()
 	// 現在有効なスポットライト数の初期値を書き込む
 	lightsData->numSpotLights = 0;
 }
+
+} // namespace Dict

@@ -13,6 +13,9 @@
 #pragma comment(lib, "Mfreadwrite.lib")
 #pragma comment(lib, "mfuuid.lib")
 
+namespace Dict
+{
+
 class SoundManager
 {
 public:
@@ -112,3 +115,4 @@ private:
 	std::unordered_map<std::string, SoundData> soundDatas_;
 };
 
+} // namespace Dict

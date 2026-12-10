@@ -7,6 +7,9 @@
 #include <memory>
 #include "DissolveUtility.h"
 
+namespace Dict
+{
+
 class DissolveManager
 {
 public:
@@ -74,3 +77,4 @@ private:
 
 };
 
+} // namespace Dict

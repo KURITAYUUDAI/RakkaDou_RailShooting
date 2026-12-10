@@ -20,13 +20,13 @@ void JustAvoidDarken::Play()
     stateTimer_ = 0.0f;
     currentIntensity_ = 0.0f;
 
-    handle_ = controller_->Emit<Darken>(
+    handle_ = controller_->Emit<Dict::Darken>(
         "Darken",
         setting_.duration,
-        [this](Darken& darken, float progress, float elapsedTime){
+        [this](Dict::Darken& darken, float progress, float elapsedTime){
             float intensity = ApplyIntensity(progress);
 
-            stateTimer_ += DeltaTimeManager::GetInstance()->GetDeltaTime(DeltaTimeGroup::UI);
+            stateTimer_ += Dict::DeltaTimeManager::GetInstance()->GetDeltaTime(Dict::DeltaTimeGroup::UI);
             float keepRate = setting_.duration - (setting_.attackRate + setting_.returnRate);
 
             switch (state_)
@@ -95,7 +95,7 @@ void JustAvoidDarken::Play()
                     darken.SetIntensity(0.0f);
 
                     controller_->Cancel(handle_);
-                    handle_ = kInvalidPostEffectHandle;
+                    handle_ = Dict::kInvalidPostEffectHandle;
                     state_ = State::None;
                     return;
                 }
@@ -122,7 +122,7 @@ void JustAvoidDarken::Play()
                     darken.SetIntensity(0.0f);
 
                     controller_->Cancel(handle_);
-                    handle_ = kInvalidPostEffectHandle;
+                    handle_ = Dict::kInvalidPostEffectHandle;
                     state_ = State::None;
                     return;
                 }
@@ -152,7 +152,7 @@ void JustAvoidDarken::Stop()
         controller_->Cancel(handle_);
     }
 
-    handle_ = kInvalidPostEffectHandle;
+    handle_ = Dict::kInvalidPostEffectHandle;
     state_ = State::None;
     currentIntensity_ = 0.0f;
 }

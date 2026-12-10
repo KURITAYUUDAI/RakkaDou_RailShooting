@@ -1,5 +1,8 @@
 #pragma once
 
+namespace Dict
+{
+
 enum class TransitionPhase
 {
     FadeOut,
@@ -20,4 +23,4 @@ public:
     virtual void Cancel() = 0;
 };
 
-
+} // namespace Dict

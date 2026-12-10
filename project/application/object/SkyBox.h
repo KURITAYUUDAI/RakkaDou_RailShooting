@@ -22,7 +22,7 @@ public:
 	void Finalize();
 
 public:
-	void SetCamera(Camera* camera){ camera_ = camera; }
+	void SetCamera(Dict::Camera* camera){ camera_ = camera; }
 
 	uint32_t GetEnvironmentTextureIndex() const;
 private:
@@ -33,16 +33,16 @@ private:
 	// IndexResourceを作成
 	void CreateIndexResource();
 
-	ModelData CreateSkyBox();
+	Dict::ModelData CreateSkyBox();
 
 private:
 	std::string psoName_ = "SkyBox";
-	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
-	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
+	Dict::PSOManager::BlendMode blendMode_ = Dict::PSOManager::BlendMode::Normal;
+	Dict::PSOManager::FillMode fillMode_ = Dict::PSOManager::FillMode::kSolid;
 
-	Camera* camera_;
-	std::unique_ptr<ModelData> modelData_;
-	std::unique_ptr<MaterialInstance> material_;
+	Dict::Camera* camera_;
+	std::unique_ptr<Dict::ModelData> modelData_;
+	std::unique_ptr<Dict::MaterialInstance> material_;
 
-	WorldTransform worldTransform_;
+	Dict::WorldTransform worldTransform_;
 };

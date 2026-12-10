@@ -2,6 +2,9 @@
 #include <Windows.h>
 #include <cstdint>
 
+namespace Dict
+{
+
 class WindowsAPI
 {
 public:
@@ -35,3 +38,4 @@ private:
 
 };
 
+} // namespace Dict

@@ -8,7 +8,7 @@ class IRailCameraMovementStrategy;
 class LoopRailCameraStrategy;
 class VerticalDescentRailCameraStrategy;
 
-class RailCameraController :public ICameraController
+class RailCameraController :public Dict::ICameraController
 {
 public:
 	enum class Mode
@@ -22,9 +22,9 @@ public:
 
 	void Initialize() override;
 	void Initialize(Mode mode);
-	void Update(Camera* mainCamera, const float& deltaTime) override;
+	void Update(Dict::Camera* mainCamera, const float& deltaTime) override;
 	void Finalize() override;
-	void DrawDebugUI(const Camera* mainCamera, bool& isDebugCamera) override;
+	void DrawDebugUI(const Dict::Camera* mainCamera, bool& isDebugCamera) override;
 
 	void BuildLenghthTable();
 	float GetTFromDistance(float distance);
@@ -40,8 +40,8 @@ public:
 	void StartCameraCoast(float decelerationDuration, float endSpeedRate);
 	void SetMoveSpeed(float speed) { moveSpeed_ = speed < 0.0f ? 0.0f : speed; }
 	float GetMoveSpeed() const { return moveSpeed_; }
-	void SetOffset(const Vector3& offset);
-	const Vector3& GetOffset() const { return offset_; }
+	void SetOffset(const Dict::Vector3& offset);
+	const Dict::Vector3& GetOffset() const { return offset_; }
 	void ResetTravelledDistance() { travelledDistance_ = 0.0f; }
 	void SetTravelledDistance(float distance)
 	{
@@ -50,14 +50,14 @@ public:
 	void SetVerticalStartHeight(float height);
 	Mode GetMode() const;
 	void SetCaveRailPath(const CaveRailPath* caveRailPath) { caveRailPath_ = caveRailPath; }
-	const Vector3& GetRailPosition() const { return railPos_; }
-	Vector3 GetPathWorldOffset() const { return { 0.0f, verticalPathOffset_, 0.0f }; }
-	Matrix4x4 GetRailFrameWorldMatrix() const;
+	const Dict::Vector3& GetRailPosition() const { return railPos_; }
+	Dict::Vector3 GetPathWorldOffset() const { return { 0.0f, verticalPathOffset_, 0.0f }; }
+	Dict::Matrix4x4 GetRailFrameWorldMatrix() const;
 
-	WorldTransform* GetBattleWorldTransform() { return &battleWorldTransform_; }
-	const WorldTransform* GetBattleWorldTransform() const { return &battleWorldTransform_; }
-	void SetBattleSpaceParent(WorldTransform* parent);
-	void RecenterBattleSpace(Vector3& playerLocalPosition, Vector3& enemyLocalPosition);
+	Dict::WorldTransform* GetBattleWorldTransform() { return &battleWorldTransform_; }
+	const Dict::WorldTransform* GetBattleWorldTransform() const { return &battleWorldTransform_; }
+	void SetBattleSpaceParent(Dict::WorldTransform* parent);
+	void RecenterBattleSpace(Dict::Vector3& playerLocalPosition, Dict::Vector3& enemyLocalPosition);
 
 private:
 	static constexpr float kDirectionEpsilon = 0.001f;
@@ -66,20 +66,20 @@ private:
 	friend class LoopRailCameraStrategy;
 	friend class VerticalDescentRailCameraStrategy;
 
-	Vector3 CalculateEyePosition() const;
+	Dict::Vector3 CalculateEyePosition() const;
 
 	std::unique_ptr<IRailCameraMovementStrategy> movementStrategy_;
 
-	std::vector<Vector3> controlPoints_;
+	std::vector<Dict::Vector3> controlPoints_;
 
-	Vector3 railPos_ = {0.0f, 0.0f, 0.0f};
-	Vector3 target_ = {0.0f, 0.0f, 0.0f};
-	Vector3 railRight_ = { 1.0f, 0.0f, 0.0f };
-	Vector3 railUp_ = { 0.0f, 0.0f, 1.0f };
-	Vector3 railForward_ = { 0.0f, -1.0f, 0.0f };
+	Dict::Vector3 railPos_ = {0.0f, 0.0f, 0.0f};
+	Dict::Vector3 target_ = {0.0f, 0.0f, 0.0f};
+	Dict::Vector3 railRight_ = { 1.0f, 0.0f, 0.0f };
+	Dict::Vector3 railUp_ = { 0.0f, 0.0f, 1.0f };
+	Dict::Vector3 railForward_ = { 0.0f, -1.0f, 0.0f };
 	const CaveRailPath* caveRailPath_ = nullptr;
 
-	std::vector<SplineSample> lengthTable_; // 距離逆引き用テーブル
+	std::vector<Dict::SplineSample> lengthTable_; // 距離逆引き用テーブル
 	float totalLength_ = 0.0f;              // レール全体の総延長（長さ）
 
 	float currentDistance_ = 0.0f;          // カメラが実際に進んだ表示上の距離
@@ -91,7 +91,7 @@ private:
 	bool isMovementEnabled_ = true;
 	bool isCameraFollowEnabled_ = true;
 	bool isCameraCoasting_ = false;
-	Vector3 cameraCoastPosition_{};
+	Dict::Vector3 cameraCoastPosition_{};
 	float cameraCoastTimer_ = 0.0f;
 	float cameraCoastDuration_ = 1.0f;
 	float cameraCoastEndSpeedRate_ = 0.0f;
@@ -99,8 +99,8 @@ private:
 
 	float targetRange_ = 0.5f;
 	
-	Vector3 offset_ = { 1.0f, 1.0f, 0.0f };
+	Dict::Vector3 offset_ = { 1.0f, 1.0f, 0.0f };
 
-	WorldTransform battleWorldTransform_;
+	Dict::WorldTransform battleWorldTransform_;
 };
 

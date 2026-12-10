@@ -7,6 +7,9 @@
 #include "json.hpp"
 #include "myMath.h"
 
+namespace Dict
+{
+
 class JSONManager
 {
 public:
@@ -132,3 +135,4 @@ private:
 
 };
 
+} // namespace Dict

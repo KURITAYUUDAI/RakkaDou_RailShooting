@@ -27,13 +27,13 @@ public:
 
 	void Initialize(Mode mode = Mode::Gameplay, const CaveRailPath* caveRailPath = nullptr);
 	void Update(float deltaTime);
-	void Update(float deltaTime, const Vector3& referencePosition);
+	void Update(float deltaTime, const Dict::Vector3& referencePosition);
 	void Update(
 		float deltaTime,
-		const Vector3& referencePosition,
+		const Dict::Vector3& referencePosition,
 		float railDistance,
-		const Vector3& pathWorldOffset,
-		const Matrix4x4& railFrameWorldMatrix);
+		const Dict::Vector3& pathWorldOffset,
+		const Dict::Matrix4x4& railFrameWorldMatrix);
 	void Draw();
 	void Finalize();
 	void SetGameplayCaveScrolling(bool enabled);
@@ -49,13 +49,13 @@ private:
 
 	void InitializeLegacyCave(bool centeredAroundOrigin);
 	void UpdateLegacyGameplayCave(
-		float deltaTime, const Vector3& referencePosition);
+		float deltaTime, const Dict::Vector3& referencePosition);
 	void DrawCaveObjects(bool useVisibility);
 	void DrawCaveDebugUI(bool showVisibility);
 
-	std::unique_ptr<Object3d> object3d_;
-	std::vector<std::unique_ptr<Object3d>> caveObjects_;
-	std::vector<EulerTransform> caveTransforms_;
+	std::unique_ptr<Dict::Object3d> object3d_;
+	std::vector<std::unique_ptr<Dict::Object3d>> caveObjects_;
+	std::vector<Dict::EulerTransform> caveTransforms_;
 	std::vector<bool> caveVisibility_;
 
 	struct CrystalPlacement
@@ -67,26 +67,26 @@ private:
 	};
 
 	const CaveRailPath* caveRailPath_ = nullptr;
-	std::vector<std::unique_ptr<Object3d>> crystalObjects_;
+	std::vector<std::unique_ptr<Dict::Object3d>> crystalObjects_;
 	std::vector<bool> crystalVisibility_;
 	std::vector<CrystalPlacement> crystalPlacements_;
 	float gameplayCaveViewerDistance_ = 0.0f;
 	float gameplayCavePathOffsetY_ = 0.0f;
-	Matrix4x4 gameplayCaveScrollAnchor_{};
+	Dict::Matrix4x4 gameplayCaveScrollAnchor_{};
 	bool isGameplayCaveScrollAnchorInitialized_ = false;
 
 	void InitializeGameplayCave();
 	void BuildContinuousCaveModel();
 	void UpdateGameplayCave(
 		float deltaTime,
-		const Vector3& referencePosition,
+		const Dict::Vector3& referencePosition,
 		float railDistance,
-		const Vector3& pathWorldOffset,
-		const Matrix4x4& railFrameWorldMatrix);
+		const Dict::Vector3& pathWorldOffset,
+		const Dict::Matrix4x4& railFrameWorldMatrix);
 	void EnsureCrystalPlacements(float requiredDistance);
-	Matrix4x4 MakeDisplayMatrix(const Matrix4x4& sourceWorld, float viewerDistance) const;
+	Dict::Matrix4x4 MakeDisplayMatrix(const Dict::Matrix4x4& sourceWorld, float viewerDistance) const;
 
-	EulerTransform transform_;
+	Dict::EulerTransform transform_;
 	std::unique_ptr<ITerrainModeStrategy> modeStrategy_;
 	float caveSpeed_ = 100.0f;
 	bool isGameplayCaveScrolling_ = false;

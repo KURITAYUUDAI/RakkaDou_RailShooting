@@ -5,7 +5,10 @@
 #include "TextureManager.h"
 #include "Logger.h"
 #include <cassert>
-#include "../tool/effect/DissolveManager.h"
+#include "../effect/DissolveManager.h"
+
+namespace Dict
+{
 
 void Dissolve::Initialize(uint32_t width, uint32_t height)
 {
@@ -108,3 +111,4 @@ void Dissolve::RegisterPSOs()
     PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
 }
 
+} // namespace Dict

@@ -1,7 +1,7 @@
 #pragma once
 #include "PostEffect.h"
 
-class GaussianBlur : public PostEffect
+class GaussianBlur : public Dict::PostEffect
 {
 public:
     // GPUに渡す定数バッファ構造体

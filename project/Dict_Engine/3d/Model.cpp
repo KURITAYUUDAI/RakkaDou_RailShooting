@@ -11,6 +11,9 @@
 
 #include "ResourcePath.h"
 
+namespace Dict
+{
+
 void Model::Initialize()
 {
 	// スプライトの共通処理を受け取る
@@ -643,3 +646,4 @@ void Model::CreateSphere()
 
 }
 
+} // namespace Dict

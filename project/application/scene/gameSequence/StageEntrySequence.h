@@ -7,31 +7,31 @@
 #include <array>
 #include <memory>
 
-class CameraManager;
+namespace Dict { class CameraManager; }
 class DefaultCameraController;
-class Object3d;
+namespace Dict { class Object3d; }
 class Player;
 class RailCameraController;
-class Sprite;
+namespace Dict { class Sprite; }
 
 struct StageEntryDependencies
 {
 	Player& player;
-	CameraManager& cameraManager;
+	Dict::CameraManager& cameraManager;
 	DefaultCameraController& defaultCamera;
 	RailCameraController& railCamera;
-	PostEffectController& postEffects;
+	Dict::PostEffectController& postEffects;
 };
 
 struct StageEntryConfig
 {
 	StageEntryConfig();
 
-	Vector3 doorPosition{};
-	Vector3 playerStartPosition{};
-	Vector3 playerDoorPosition{};
-	Vector3 playerDiveEndPosition{};
-	Vector3 gameplayPlayerRailPosition{};
+	Dict::Vector3 doorPosition{};
+	Dict::Vector3 playerStartPosition{};
+	Dict::Vector3 playerDoorPosition{};
+	Dict::Vector3 playerDiveEndPosition{};
+	Dict::Vector3 gameplayPlayerRailPosition{};
 
 	float skydivingStartHeight = 0.0f;
 	float skydivingInitialSpeed = 0.0f;
@@ -102,12 +102,12 @@ private:
 	float lookDownCameraTurnTimer_ = 0.0f;
 	bool assetsInitialized_ = false;
 
-	std::unique_ptr<Object3d> backdrop_;
-	std::unique_ptr<Object3d> light_;
-	std::unique_ptr<Object3d> leftDoor_;
-	std::unique_ptr<Object3d> rightDoor_;
-	std::array<std::unique_ptr<Object3d>, 3> doorFrames_;
-	std::unique_ptr<Sprite> whiteOverlay_;
+	std::unique_ptr<Dict::Object3d> backdrop_;
+	std::unique_ptr<Dict::Object3d> light_;
+	std::unique_ptr<Dict::Object3d> leftDoor_;
+	std::unique_ptr<Dict::Object3d> rightDoor_;
+	std::array<std::unique_ptr<Dict::Object3d>, 3> doorFrames_;
+	std::unique_ptr<Dict::Sprite> whiteOverlay_;
 
-	PostEffectHandle blurHandle_ = kInvalidPostEffectHandle;
+	Dict::PostEffectHandle blurHandle_ = Dict::kInvalidPostEffectHandle;
 };

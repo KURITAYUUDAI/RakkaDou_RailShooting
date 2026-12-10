@@ -28,7 +28,7 @@ class TitleFallingPlayerModeStrategy;
 class StageEntryPlayerModeStrategy;
 class StageClearPlayerModeStrategy;
 
-class Player : public ICollisionObserver
+class Player : public Dict::ICollisionObserver
 {
 public:
 	enum class Mode
@@ -42,7 +42,7 @@ public:
 	Player();
 	~Player() override;
 
-	static constexpr Vector3 GetGameplayInitialPosition()
+	static constexpr Dict::Vector3 GetGameplayInitialPosition()
 	{
 		return { 0.0f, -1.9f, -7.5f };
 	}
@@ -60,7 +60,7 @@ public:
 	void ChangeState(std::unique_ptr<IPlayerState> newState);
 
 	void OnCollision(
-		Collider* self, Collider* other, const CollisionContact& contact) override;
+		Dict::Collider* self, Dict::Collider* other, const Dict::CollisionContact& contact) override;
 
 	void Damage(int damage);
 
@@ -82,8 +82,8 @@ public:	// Command
 	void MeleeAttack();
 	void CounterMeleeAttack();
 	void EndMeleeAttack();
-	void Avoid(const Vector2& direction);
-	void JustAvoid(const Vector3& avoidDirection);
+	void Avoid(const Dict::Vector2& direction);
+	void JustAvoid(const Dict::Vector3& avoidDirection);
 	void StopJustAvoid(const float& returnRate);
 
 	void PlayDefaultAnimation();
@@ -93,31 +93,31 @@ public:	// Command
 
 public: // Command対応
 
-	void MoveAvoid(const Vector3& direction, float speed);
-	void SetTargetRoll(const Vector3& rollRadian);
-	void MoveJustAvoid(const Vector3& direction, float speed);
+	void MoveAvoid(const Dict::Vector3& direction, float speed);
+	void SetTargetRoll(const Dict::Vector3& rollRadian);
+	void MoveJustAvoid(const Dict::Vector3& direction, float speed);
 
 public:	//外部入出力
 
 	IInputHandler* GetInputHandler() { return inputAdapter_.GetHandler(); }
 	
-	const Vector3& GetScale() const { return transform_.scale; }
-	const Vector3& GetRotate() const { return transform_.rotate; }
-	const Vector3& GetTranslate() const { return transform_.translate; }
-	Vector3& GetLocalPositionReference() { return transform_.translate; }
-	const EulerTransform& GetTransform() const { return transform_; }
-	const Vector3& GetVelocity() const { return velocity_; }
+	const Dict::Vector3& GetScale() const { return transform_.scale; }
+	const Dict::Vector3& GetRotate() const { return transform_.rotate; }
+	const Dict::Vector3& GetTranslate() const { return transform_.translate; }
+	Dict::Vector3& GetLocalPositionReference() { return transform_.translate; }
+	const Dict::EulerTransform& GetTransform() const { return transform_; }
+	const Dict::Vector3& GetVelocity() const { return velocity_; }
 
-	const Vector3 GetWorldPosition() const;
-	const Vector3 GetWorldRotate() const;
-	const Matrix4x4& GetWorldMatrix() const { return object3d_->GetWorldTransform()->GetWorldMatrix(); }
+	const Dict::Vector3 GetWorldPosition() const;
+	const Dict::Vector3 GetWorldRotate() const;
+	const Dict::Matrix4x4& GetWorldMatrix() const { return object3d_->GetWorldTransform()->GetWorldMatrix(); }
 
-	Collider* GetCollider() { return collider_.get(); }
-	Collider* GetAttackCollider() { return colliderAttack_.get(); }
+	Dict::Collider* GetCollider() { return collider_.get(); }
+	Dict::Collider* GetAttackCollider() { return colliderAttack_.get(); }
 	bool GetIsAttackColliderActive() const { return isAttackColliderActive_; }
 	bool TryGetNearestEnemyTarget(EnemyTargetInfo& outTarget) const;
 	bool CanApproachNearestEnemy() const;
-	WorldTransform* GetParentWorldTransform() const { return parentTransform_; }
+	Dict::WorldTransform* GetParentWorldTransform() const { return parentTransform_; }
 
 	// HP
 	const int& GetHitPoint() const { return hitPoint_; }
@@ -136,7 +136,7 @@ public:	//外部入出力
 	}
 
 	const float& GetThreshold() { return dissolveParams_.threshold; }
-	const Vector4& GetEdgeColor() { return dissolveParams_.edgeColor; }
+	const Dict::Vector4& GetEdgeColor() { return dissolveParams_.edgeColor; }
 
 	const bool GetJustAvoidAccept() { return justAvoidAccept_; }
 
@@ -145,41 +145,41 @@ public:	//外部入出力
 
 	float GetAnimationDuration() const  
 	{  
-		const Animation* animation = object3d_->GetAnimationPlayer().GetCurrentAnimation();
+		const Dict::Animation* animation = object3d_->GetAnimationPlayer().GetCurrentAnimation();
 		return animation ? animation->duration : 0.0f;
 	}
 
 	bool GetIsAnimationFinished() const { return object3d_->GetAnimationPlayer().GetIsFinished(); }
 
-	void SetScale(const Vector3& scale) { transform_.scale = scale; }
-	void SetRotate(const Vector3& rotate) { transform_.rotate = rotate; }
-	void SetTranslate(const Vector3& translate) { transform_.translate = translate; }
-	void SetTransform(const EulerTransform& transform) { transform_ = transform; }
-	void SetVelocity(const Vector3& velocity) { velocity_ = velocity; }
+	void SetScale(const Dict::Vector3& scale) { transform_.scale = scale; }
+	void SetRotate(const Dict::Vector3& rotate) { transform_.rotate = rotate; }
+	void SetTranslate(const Dict::Vector3& translate) { transform_.translate = translate; }
+	void SetTransform(const Dict::EulerTransform& transform) { transform_ = transform; }
+	void SetVelocity(const Dict::Vector3& velocity) { velocity_ = velocity; }
 
 	void SetEnvironmentTextureIndex(const uint32_t& srvIndex){ environmentTextureIndex_ = srvIndex; }
-	void SetEventBus(EventBus* eventBus) { eventBus_ = eventBus; }
+	void SetEventBus(Dict::EventBus* eventBus) { eventBus_ = eventBus; }
 	void SetEnemyQueryProvider(const IEnemyQueryProvider* provider)
 	{
 		enemyQueryProvider_ = provider;
 	}
 
-	void SetParent(WorldTransform* worldTransform);
+	void SetParent(Dict::WorldTransform* worldTransform);
 
 	void SetIsHPChanged(const int isHPChanged){ isHPChanged_ = isHPChanged; }
 
 
 	void SetThreshold(const float threshold) { dissolveParams_.threshold = threshold; }
-	void SetEdgeColor(const Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
+	void SetEdgeColor(const Dict::Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
 
-	void SetAvoidDirection(const Vector3& avoidDirection){ avoidDirection_ = avoidDirection; }
+	void SetAvoidDirection(const Dict::Vector3& avoidDirection){ avoidDirection_ = avoidDirection; }
 	void SetJustAvoidAccept(const bool justAvoidAccept) { justAvoidAccept_ = justAvoidAccept; }
 	void SetAttackColliderActive(bool active);
 	void SetAttackColliderDamage(int damage) { colliderAttack_->SetDamage(damage); }
 	void ResetMeleeAttackDamage() { SetAttackColliderDamage(kMeleeDamage_); }
-	void SetMeleeAttackDirection(const Vector3& direction) { meleeAttackDirection_ = direction; }
+	void SetMeleeAttackDirection(const Dict::Vector3& direction) { meleeAttackDirection_ = direction; }
 	void SetMeleeHandVisible(bool visible) { isMeleeHandVisible_ = visible; }
-	void SetMeleeHandTranslate(const Vector3& translate) { meleeHandTransform_.translate = translate; }
+	void SetMeleeHandTranslate(const Dict::Vector3& translate) { meleeHandTransform_.translate = translate; }
 	void SetTitleOpacity(float opacity);
 	void FinishStageEntry();
 	void StartStageClearSequence();
@@ -198,19 +198,19 @@ private:
 	friend class StageEntryPlayerModeStrategy;
 	friend class StageClearPlayerModeStrategy;
 
-	Vector3 CalculateShotDirection();
+	Dict::Vector3 CalculateShotDirection();
 	void UpdateParentWorldVelocity(float deltaTime);
 	void UpdateMeleeFollowUpEffect(float deltaTime);
-	void EmitBulletParryEffect(const Vector3& worldPosition);
+	void EmitBulletParryEffect(const Dict::Vector3& worldPosition);
 	void UpdatePresentationObjects();
 	void ApplyPresentationOpacity(float opacity);
 	void CompleteStageEntryTransition();
 	void PrepareStageClearTransition();
 	void FireStandardShot(
-		const Vector3& bulletPosition, const Vector3& bulletVelocity);
+		const Dict::Vector3& bulletPosition, const Dict::Vector3& bulletVelocity);
 	void FireStandardShotWithoutStateChange();
 	void FireCounterShot(
-		const Vector3& bulletPosition, const Vector3& bulletVelocity);
+		const Dict::Vector3& bulletPosition, const Dict::Vector3& bulletVelocity);
 	void SyncParticleParent();
 	float CalculateDamageRecoilAngle() const;
 	bool TryGetEnemyTarget(EnemyID id, EnemyTargetInfo& outTarget) const;
@@ -222,51 +222,51 @@ private:
 	std::unique_ptr<IPlayerState> state_;
 
 	// イベント
-	EventBus* eventBus_ = nullptr;
+	Dict::EventBus* eventBus_ = nullptr;
 	const IEnemyQueryProvider* enemyQueryProvider_ = nullptr;
 
 	
 	float deltaTime_ = 0.0f;
 
 	std::string psoName_ = "LightingDissolve";
-	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
-	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
+	Dict::PSOManager::BlendMode blendMode_ = Dict::PSOManager::BlendMode::Normal;
+	Dict::PSOManager::FillMode fillMode_ = Dict::PSOManager::FillMode::kSolid;
 
-	std::shared_ptr<const AnimatedModelAsset> animatedModelAsset_;
-	std::unique_ptr<AnimatedObject3d> object3d_;
-	std::unique_ptr<Object3d> objectMeleeHand_;
-	std::unique_ptr<Object3d> objectLeftHand_;
-	std::unique_ptr<Object3d> objectChargeRing_;
-	std::unique_ptr<Object3d> objectMeleeFollowUpEffect_;
+	std::shared_ptr<const Dict::AnimatedModelAsset> animatedModelAsset_;
+	std::unique_ptr<Dict::AnimatedObject3d> object3d_;
+	std::unique_ptr<Dict::Object3d> objectMeleeHand_;
+	std::unique_ptr<Dict::Object3d> objectLeftHand_;
+	std::unique_ptr<Dict::Object3d> objectChargeRing_;
+	std::unique_ptr<Dict::Object3d> objectMeleeFollowUpEffect_;
 
-	EulerTransform meleeHandTransform_{};
-	EulerTransform leftHandTransform_{};
-	EulerTransform chargeRingTransform_{};
-	EulerTransform meleeFollowUpEffectTransform_{};
+	Dict::EulerTransform meleeHandTransform_{};
+	Dict::EulerTransform leftHandTransform_{};
+	Dict::EulerTransform chargeRingTransform_{};
+	Dict::EulerTransform meleeFollowUpEffectTransform_{};
 	bool isMeleeHandVisible_ = false;
 	std::unique_ptr<IPlayerModeStrategy> modeStrategy_;
 	bool isMeleeFollowUpEffectActive_ = false;
 	float meleeFollowUpEffectTimer_ = 0.0f;
 	static constexpr float kMeleeFollowUpEffectDuration_ = 0.18f;
-	static constexpr Vector3 kMeleeFollowUpEffectLocalPosition_ =
+	static constexpr Dict::Vector3 kMeleeFollowUpEffectLocalPosition_ =
 		{ -1.0f, 0.2f, 1.5f };
 
 	
 
-	std::unique_ptr<Collider> collider_;
-	std::unique_ptr<Collider> colliderAttack_;
+	std::unique_ptr<Dict::Collider> collider_;
+	std::unique_ptr<Dict::Collider> colliderAttack_;
 	bool isAttackColliderActive_ = false;
 	static constexpr int kMeleeDamage_ = 5;
 	static constexpr int kMeleeFollowUpDamage_ = 3;
-	Vector3 meleeAttackDirection_{ 0.0f, 0.0f, 1.0f };
-	std::unordered_set<ICollisionObserver*> meleeHitEnemies_;
+	Dict::Vector3 meleeAttackDirection_{ 0.0f, 0.0f, 1.0f };
+	std::unordered_set<Dict::ICollisionObserver*> meleeHitEnemies_;
 
-	EulerTransform transform_;
+	Dict::EulerTransform transform_;
 
-	Vector3 velocity_ = { 0.0f, 0.0f, 0.0f };
-	Vector3 maxSpeed_ = { 12.0f, 12.0f, 12.0f }; // スティック全倒し時の最高速度
+	Dict::Vector3 velocity_ = { 0.0f, 0.0f, 0.0f };
+	Dict::Vector3 maxSpeed_ = { 12.0f, 12.0f, 12.0f }; // スティック全倒し時の最高速度
 	float lerpFactor_ = 0.2f;                  // 追従の滑らかさ（0〜1）
-	Vector3 targetRoll_ = {0.0f, 0.0f, 0.0f};                   // 目標のロール角Z（回転の傾き）
+	Dict::Vector3 targetRoll_ = {0.0f, 0.0f, 0.0f};                   // 目標のロール角Z（回転の傾き）
 
 	// 環境テクスチャのsrvIndex
 	uint32_t environmentTextureIndex_ = 0;
@@ -282,7 +282,7 @@ private:
 
 	float damageTimer_ = 0.0f;
 	const float kDamageInvincible_ = 1.0f;
-	static constexpr float kDamageRecoilAngle_ = -pi / 6.0f;
+	static constexpr float kDamageRecoilAngle_ = -Dict::pi / 6.0f;
 	static constexpr float kDamageRecoilImpactDuration_ = 0.12f;
 
 	// デスフラグ
@@ -302,9 +302,9 @@ private:
 	float gameOverRecoilTimer_ = 0.0f;
 	float gameOverRecoilStartRotationX_ = 0.0f;
 	float gameOverRecoilAngle_ = 0.0f;
-	const float kGameOverImpactAngle_ = -pi / 3.0f;
-	const float kGameOverDecelerationAngle_ = -2.0f * pi / 3.0f;
-	const float kGameOverGravityAngle_ = -pi;
+	const float kGameOverImpactAngle_ = -Dict::pi / 3.0f;
+	const float kGameOverDecelerationAngle_ = -2.0f * Dict::pi / 3.0f;
+	const float kGameOverGravityAngle_ = -Dict::pi;
 	const float kGameOverImpactDuration_ = 0.12f;
 	const float kGameOverDecelerationDuration_ = 0.55f;
 	const float kGameOverGravityDuration_ = 0.9f;
@@ -317,20 +317,20 @@ private:
 	bool isLockOnHeld_ = false;
 	EnemyID lockOnEnemyID_ = 0;
 
-	DissolveParams dissolveParams_;
+	Dict::DissolveParams dissolveParams_;
 
-	Vector3 avoidDirection_ = {};
+	Dict::Vector3 avoidDirection_ = {};
 	bool justAvoidAccept_ = false;
 
-	std::unique_ptr<ParticleEmitter> justAvoidEmitter_;
-	ParticleParentHandle particleParentHandle_{};
-	ParticleParentHandle effectSpaceParticleParentHandle_{};
+	std::unique_ptr<Dict::ParticleEmitter> justAvoidEmitter_;
+	Dict::ParticleParentHandle particleParentHandle_{};
+	Dict::ParticleParentHandle effectSpaceParticleParentHandle_{};
 	bool isChargeEffectActive_ = false;
 
 
 	std::unique_ptr<JustAvoidDarken> justAvoidDarken_;
-	WorldTransform* parentTransform_ = nullptr;
-	Matrix4x4 previousParentWorldMatrix_{};
-	Vector3 parentWorldVelocity_{};
+	Dict::WorldTransform* parentTransform_ = nullptr;
+	Dict::Matrix4x4 previousParentWorldMatrix_{};
+	Dict::Vector3 parentWorldVelocity_{};
 	bool hasParentWorldMatrixSample_ = false;
 };

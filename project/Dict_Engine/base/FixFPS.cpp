@@ -1,5 +1,8 @@
 #include "FixFPS.h"
 
+namespace Dict
+{
+
 namespace
 {
 	// Frame pacing
@@ -77,3 +80,5 @@ void FixFPS::Update()
 	}
 
 }
+
+} // namespace Dict

@@ -5,6 +5,9 @@
 #include "Logger.h"
 #include "WindowsAPI.h"
 
+namespace Dict
+{
+
 std::unique_ptr<OffscreenRender> OffscreenRender::instance_ = nullptr;
 
 OffscreenRender* OffscreenRender::GetInstance()
@@ -144,3 +147,5 @@ void OffscreenRender::Draw()
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	commandList->DrawInstanced(3, 1, 0, 0);
 }
+
+} // namespace Dict

@@ -4,6 +4,9 @@
 #include "TextureManager.h"
 
 
+namespace Dict
+{
+
 void MaterialInstance::Initialize()
 {
 	CreateMaterialResource();	
@@ -67,3 +70,5 @@ void MaterialInstance::SetMaterialAsset(const MaterialAsset& materialAsset)
 	textureFilePath_ = materialAsset_->textureFilePath;
 	textureIndex_ = materialAsset_->textureIndex;
 }
+
+} // namespace Dict

@@ -28,14 +28,14 @@ private:
 	void RefreshSelection();
 
 private:
-	std::unique_ptr<Sprite> backdrop_;
-	std::unique_ptr<Sprite> panel_;
-	std::unique_ptr<Sprite> selection_;
-	std::unique_ptr<Text> heading_;
-	std::unique_ptr<Text> continueText_;
-	std::unique_ptr<Text> titleText_;
-	std::unique_ptr<Text> keyboardHelpText_;
-	std::unique_ptr<Text> controllerHelpText_;
+	std::unique_ptr<Dict::Sprite> backdrop_;
+	std::unique_ptr<Dict::Sprite> panel_;
+	std::unique_ptr<Dict::Sprite> selection_;
+	std::unique_ptr<Dict::Text> heading_;
+	std::unique_ptr<Dict::Text> continueText_;
+	std::unique_ptr<Dict::Text> titleText_;
+	std::unique_ptr<Dict::Text> keyboardHelpText_;
+	std::unique_ptr<Dict::Text> controllerHelpText_;
 	InputMapping* inputMapping_ = InputMapping::GetInstance();
 
 	bool isVisible_ = false;

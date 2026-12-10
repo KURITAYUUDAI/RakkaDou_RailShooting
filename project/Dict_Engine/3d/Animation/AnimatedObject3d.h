@@ -6,6 +6,9 @@
 #include "Animation/MeshSkin.h"
 #include "Model.h"
 
+namespace Dict
+{
+
 struct AnimatedModelAsset
 {
 	std::string modelName;
@@ -127,3 +130,4 @@ private:
     std::string computePsoName_ = "Skinning";
 };
 
+} // namespace Dict

@@ -1,7 +1,7 @@
 #pragma once
 #include "PostEffect.h"
 
-class Outline : public PostEffect
+class Outline : public Dict::PostEffect
 {
 public:
     void Initialize(uint32_t width, uint32_t height) override;

@@ -1,5 +1,8 @@
 #include "UIManager.h"
 
+namespace Dict
+{
+
 //void UIManager::Initialize()
 //{
 //
@@ -50,3 +53,5 @@
 //    uiList_.push_back(std::move(uiBase));
 //}
 //
+
+} // namespace Dict

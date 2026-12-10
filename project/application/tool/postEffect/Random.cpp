@@ -20,7 +20,7 @@ void Random::Finalize()
 
 }
 
-std::vector<PostEffect::PassFunc> Random::GetPasses()
+std::vector<Dict::PostEffect::PassFunc> Random::GetPasses()
 {
     return
     {
@@ -31,7 +31,7 @@ std::vector<PostEffect::PassFunc> Random::GetPasses()
     };
 }
 
-std::vector<std::vector<PostEffect::PassBarrier>> Random::GetBarriers()
+std::vector<std::vector<Dict::PostEffect::PassBarrier>> Random::GetBarriers()
 {
     return {};
 }
@@ -47,7 +47,7 @@ void Random::Pass(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 void Random::CreateConstantBuffer()
 {
     constantBufferResource_ =
-        DirectXBase::GetInstance()->CreateConstantBufferResource(sizeof(LONGLONG));
+        Dict::DirectXBase::GetInstance()->CreateConstantBufferResource(sizeof(LONGLONG));
 
     HRESULT hr = constantBufferResource_->Map(
         0, nullptr, reinterpret_cast<void**>(&constantBufferMappedData_));
@@ -78,7 +78,7 @@ void Random::RegisterPSOs()
 
         // バイリニア + クランプ（線形サンプリング最適化に必須）
         D3D12_STATIC_SAMPLER_DESC sampler =
-            PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+            Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
         sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -91,24 +91,24 @@ void Random::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(sigDesc);
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(sigDesc);
         };
 
     auto makeInputLayout = [](){
         return std::vector<D3D12_INPUT_ELEMENT_DESC>{};
         };
 
-    PSOManager::PSOConfig config{};
+    Dict::PSOManager::PSOConfig config{};
     config.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     config.pixelShaderPath = L"resources/shaders/PostEffect/Random.PS.hlsl";
     config.rootSignatureGenerator = makeRootSignature;
     config.inputLayoutGenerator = makeInputLayout;
     config.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
 }
 
 void Random::UpdateConstantBuffer()
 {
-    time_ = ChronoManager::GetInstance()->GetTime();
+    time_ = Dict::ChronoManager::GetInstance()->GetTime();
     *constantBufferMappedData_ = time_;
 }

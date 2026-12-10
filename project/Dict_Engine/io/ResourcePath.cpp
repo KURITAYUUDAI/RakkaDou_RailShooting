@@ -2,6 +2,9 @@
 #include "Logger.h"
 #include <algorithm>
 
+namespace Dict
+{
+
 std::filesystem::path ResourcePath::Root()
 {
     return "resources";
@@ -39,3 +42,5 @@ std::string ResourcePath::MakeString(const std::string& relativePath)
 {
     return Make(relativePath).generic_string();
 }
+
+} // namespace Dict

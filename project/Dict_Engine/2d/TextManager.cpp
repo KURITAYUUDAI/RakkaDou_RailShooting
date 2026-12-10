@@ -1,6 +1,9 @@
 #include "TextManager.h"
 #include "Logger.h"
 
+namespace Dict
+{
+
 std::unique_ptr<TextManager> TextManager::instance_ = nullptr;
 
 TextManager* TextManager::GetInstance()
@@ -94,5 +97,4 @@ void TextManager::RegisterPSO()
     PSOManager::GetInstance()->RegisterPSOConfig(psoName_, config);
 }
 
-
-
+} // namespace Dict

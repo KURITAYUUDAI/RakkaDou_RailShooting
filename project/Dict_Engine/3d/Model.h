@@ -6,6 +6,9 @@
 
 #include <assimp/scene.h>
 
+namespace Dict
+{
+
 // 3Dモデル
 class Model
 {
@@ -110,3 +113,4 @@ private:
 	uint32_t materialTextureIndex_ = 0;
 };
 
+} // namespace Dict

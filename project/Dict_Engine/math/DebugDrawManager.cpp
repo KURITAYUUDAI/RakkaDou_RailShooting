@@ -4,6 +4,9 @@
 #include "Logger.h"
 #include "SplineCurve.h"
 
+namespace Dict
+{
+
 std::unique_ptr<DebugDrawManager> DebugDrawManager::instance_ = nullptr;
 
 DebugDrawManager* DebugDrawManager::GetInstance()
@@ -384,3 +387,5 @@ void DebugDrawManager::CreateTransformationResource()
     // 座標変換行列データの初期値を書き込む
     *transformationData_ = MakeIdentity4x4();
 }
+
+} // namespace Dict

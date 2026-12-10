@@ -15,7 +15,7 @@
 
 void Game::Initialize()
 {
-	Dict_Framework::Initialize();
+	Dict::Framework::Initialize();
 	InputMapping::GetInstance()->Initialize();
 
 	// 使えるエフェクトの種類を登録
@@ -28,11 +28,11 @@ void Game::Initialize()
 	postEffectManager_->RegisterFactory("RadialBlur",
 		[]{ return std::make_unique<RadialBlur>(); });
 	postEffectManager_->RegisterFactory("Dissolve",
-		[]{ return std::make_unique<Dissolve>(); });
+		[]{ return std::make_unique<Dict::Dissolve>(); });
 	postEffectManager_->RegisterFactory("Random",
 		[]{ return std::make_unique<Random>(); });
 	postEffectManager_->RegisterFactory("Darken",
-		[]{ return std::make_unique<Darken>(); });
+		[]{ return std::make_unique<Dict::Darken>(); });
 	postEffectManager_->RegisterFactory("Grayscale",
 		[]{ return std::make_unique<Grayscale>(); });
 	postEffectManager_->RegisterFactory("Vignette",
@@ -58,13 +58,13 @@ void Game::Finalize()
 
 	InputMapping::Finalize();
 
-	Dict_Framework::Finalize();
+	Dict::Framework::Finalize();
 }
 
 void Game::Update()
 {
 	// 規定クラスの更新処理
-	Dict_Framework::Update();
+	Dict::Framework::Update();
 
 	imguiManager_->Begin();
 
@@ -80,15 +80,15 @@ void Game::Draw()
 	dissolveManager_->BeginFrame();
 
 	// World Canvasへ既存のシーン描画をまとめる。
-	canvasManager_->BeginDraw(BuiltinCanvas::World);
+	canvasManager_->BeginDraw(Dict::BuiltinCanvas::World);
 	srvManager_->PreDraw();
-	sceneManager_->Draw(BuiltinCanvas::World);
+	sceneManager_->Draw(Dict::BuiltinCanvas::World);
 	canvasManager_->EndDraw();
 
 	// PostEffectの影響を受けないUIを別Canvasへ描画する。
-	canvasManager_->BeginDraw(BuiltinCanvas::UI);
+	canvasManager_->BeginDraw(Dict::BuiltinCanvas::UI);
 	srvManager_->PreDraw();
-	sceneManager_->Draw(BuiltinCanvas::UI);
+	sceneManager_->Draw(Dict::BuiltinCanvas::UI);
 	canvasManager_->EndDraw();
 
 	canvasManager_->ApplyPostEffects();

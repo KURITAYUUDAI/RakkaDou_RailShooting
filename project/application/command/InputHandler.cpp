@@ -1,6 +1,6 @@
 #include "InputHandler.h"
 
-Vector2 MappedInputHandler::GetDirection()
+Dict::Vector2 MappedInputHandler::GetDirection()
 {
 	return inputMapping_->GetAxis(InputAction::Move);
 }

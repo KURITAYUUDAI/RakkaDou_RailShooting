@@ -24,7 +24,7 @@ void GaussianBlur::Finalize()
 
 }
 
-std::vector<PostEffect::PassFunc> GaussianBlur::GetPasses()
+std::vector<Dict::PostEffect::PassFunc> GaussianBlur::GetPasses()
 {
     // thisキャプチャでメンバ関数を関数オブジェクトとして返す
     return 
@@ -38,7 +38,7 @@ std::vector<PostEffect::PassFunc> GaussianBlur::GetPasses()
     };
 }
 
-std::vector<std::vector<PostEffect::PassBarrier>> GaussianBlur::GetBarriers()
+std::vector<std::vector<Dict::PostEffect::PassBarrier>> GaussianBlur::GetBarriers()
 {
     return {};
 }
@@ -60,7 +60,7 @@ void GaussianBlur::PassV(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destR
 void GaussianBlur::CreateConstantBuffer()
 {
     constantBufferResource_ =
-        DirectXBase::GetInstance()->CreateConstantBufferResource(sizeof(BlurParams));
+        Dict::DirectXBase::GetInstance()->CreateConstantBufferResource(sizeof(BlurParams));
 
     HRESULT hr = constantBufferResource_->Map(
         0, nullptr, reinterpret_cast<void**>(&constantBufferMappedData_));
@@ -96,7 +96,7 @@ void GaussianBlur::RegisterPSOs()
 
         // バイリニア + クランプ（線形サンプリング最適化に必須）
         D3D12_STATIC_SAMPLER_DESC sampler =
-            PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
+            Dict::PSOManager::GetInstance()->GetDefaultStaticSamplerDesc();
         sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -109,7 +109,7 @@ void GaussianBlur::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		return PSOManager::GetInstance()->CreateRootSignature(
+		return Dict::PSOManager::GetInstance()->CreateRootSignature(
 			sigDesc, "GaussianBlur");
         };
 
@@ -117,19 +117,19 @@ void GaussianBlur::RegisterPSOs()
         return std::vector<D3D12_INPUT_ELEMENT_DESC>{};
         };
 
-    PSOManager::PSOConfig configH{};
+    Dict::PSOManager::PSOConfig configH{};
     configH.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     configH.pixelShaderPath = L"resources/shaders/PostEffect/GaussianBlurH.PS.hlsl";
     configH.rootSignatureGenerator = makeRootSignature;
     configH.inputLayoutGenerator = makeInputLayout;
     configH.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameH_, configH);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameH_, configH);
 
-    PSOManager::PSOConfig configV{};
+    Dict::PSOManager::PSOConfig configV{};
     configV.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
     configV.pixelShaderPath = L"resources/shaders/PostEffect/GaussianBlurV.PS.hlsl";
     configV.rootSignatureGenerator = makeRootSignature;
     configV.inputLayoutGenerator = makeInputLayout;
     configV.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameV_, configV);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameV_, configV);
 }

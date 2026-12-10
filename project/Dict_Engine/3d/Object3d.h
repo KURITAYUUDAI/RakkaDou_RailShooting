@@ -6,6 +6,9 @@
 #include "WorldTransform.h"
 #include "MaterialInstance.h"
 
+namespace Dict
+{
+
 class Model;
 
 class Camera;
@@ -130,3 +133,4 @@ private:
 	int32_t enableLighting_ = true;
 };
 
+} // namespace Dict

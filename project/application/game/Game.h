@@ -6,7 +6,7 @@
 #include <memory>
 
 // ゲーム全体
-class Game : public Dict_Framework
+class Game : public Dict::Framework
 {
 public:
 
@@ -23,7 +23,7 @@ public:
 	void Draw() override;
 
 private:
-
+	SceneManager* sceneManager_ = SceneManager::GetInstance();
 
 };
 

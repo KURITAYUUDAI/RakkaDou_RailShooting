@@ -4,6 +4,9 @@
 #include "Logger.h"
 
 
+namespace Dict
+{
+
 std::unique_ptr<DissolveManager> DissolveManager::instance_ = nullptr;
 
 DissolveManager* DissolveManager::GetInstance()
@@ -92,3 +95,5 @@ void DissolveManager::CreateDissolveResource()
     dissolveResource_ = dxBase->CreateConstantBufferResource(kConstBufferSize * kMaxObjects);
     dissolveResource_->Map(0, nullptr, reinterpret_cast<void**>(&dissolveDataBegin_));
 }
+
+} // namespace Dict

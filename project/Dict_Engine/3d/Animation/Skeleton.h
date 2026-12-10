@@ -1,6 +1,9 @@
 #pragma once
 #include "AnimationUtility.h"
 
+namespace Dict
+{
+
 struct JointAsset
 {
 	std::string name;	// 名前
@@ -55,3 +58,4 @@ private:
 	std::vector<JointPose> joints_;
 };
 
+} // namespace Dict

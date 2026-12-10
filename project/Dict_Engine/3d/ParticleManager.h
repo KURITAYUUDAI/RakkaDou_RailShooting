@@ -14,6 +14,9 @@
 
 #include "Particle/ComputeParticle.h"
 
+namespace Dict
+{
+
 class Model;
 class Camera;
 
@@ -280,3 +283,4 @@ private:
 	std::unique_ptr<ComputeEmitter> computeEmitter_;
 };
 
+} // namespace Dict

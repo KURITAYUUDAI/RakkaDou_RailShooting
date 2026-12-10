@@ -8,6 +8,9 @@
 #include <algorithm>
 #include <cassert>
 
+namespace Dict
+{
+
 void PostEffectChain::Initialize(
 	uint32_t width,
 	uint32_t height,
@@ -301,3 +304,5 @@ void PostEffectChain::Sort()
 			return left.insertionOrder < right.insertionOrder;
 		});
 }
+
+} // namespace Dict

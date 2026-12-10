@@ -4,6 +4,9 @@
 #include "PostEffectManager.h"
 #include "Dissolve.h"
 
+namespace Dict
+{
+
 class FadeManager
 {
 public:
@@ -80,3 +83,4 @@ private:
     std::unordered_map<FadeType, FadeState> fadeStates_;
 };
 
+} // namespace Dict

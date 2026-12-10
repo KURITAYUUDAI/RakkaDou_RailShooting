@@ -4,7 +4,7 @@
 
 void MoveHorizontalCommand::Execute(Player* player)
 {
-	Vector2 direction = inputHandler_->GetDirection();
+	Dict::Vector2 direction = inputHandler_->GetDirection();
     if (direction.x == 0.0f && direction.y == 0.0f)
     {
         player->Decelerate(); // 入力なし → 減速
@@ -70,7 +70,7 @@ void LongPressShotCommand::Cancel(Player* player)
 
 void AvoidCommand::Execute(Player* player)
 {
-    Vector2 direction = inputHandler_->GetDirection();
+    Dict::Vector2 direction = inputHandler_->GetDirection();
     player->Avoid(direction);
 }
 

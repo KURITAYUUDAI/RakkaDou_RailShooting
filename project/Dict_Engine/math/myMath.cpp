@@ -1,6 +1,9 @@
 #define NOMINAMX
 #include "myMath.h"
 
+namespace Dict
+{
+
 Vector3 Lerp(const Vector3& start, const Vector3& end, float t)
 {
 	return {
@@ -986,3 +989,4 @@ Vector3 GetWorldPosition(const Matrix4x4& m)
 	return worldPos;
 }
 
+} // namespace Dict
