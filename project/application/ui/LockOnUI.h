@@ -21,7 +21,7 @@ public: // 外部入出力
 	void SetPositionGetter(PositionGetter getter);
 	void SetVisibilityGetter(VisibilityGetter getter);
 
-	Dict::UILayer GetLayer() const override { return layer; }
+	Dict::UILayer GetLayer() const override { return layer_; }
 
 
 private:
@@ -30,7 +30,7 @@ private:
 	VisibilityGetter visibilityGetter_;
 
 	float hpRate_ = 1.0f;
-	Dict::UILayer layer = Dict::UILayer::Screen;
+	Dict::UILayer layer_ = Dict::UILayer::Screen;
 
 	std::unique_ptr<Dict::Sprite> lockOnSprite_;
 };

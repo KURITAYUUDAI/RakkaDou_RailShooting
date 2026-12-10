@@ -104,7 +104,7 @@ private:
 	uint32_t height_ = 0;
 	bool isReady_ = false;
 
-	static constexpr const char* kPassthroughPsoName_ =
+	static constexpr const char* kPassthroughPsoName =
 		"PostEffectPassthrough";
 };
 

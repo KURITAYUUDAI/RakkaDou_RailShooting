@@ -278,7 +278,7 @@ void PostEffectChain::DrawPassthrough(
 	auto* commandList = DirectXBase::GetInstance()->GetCommandList();
 	commandList->OMSetRenderTargets(1, &destinationRTV, false, nullptr);
 	auto psoSet = PSOManager::GetInstance()->GetPSOData(
-		kPassthroughPsoName_,
+		kPassthroughPsoName,
 		PSOManager::BlendMode::None,
 		PSOManager::FillMode::kSolid);
 	commandList->SetGraphicsRootSignature(psoSet.rootSignature.Get());

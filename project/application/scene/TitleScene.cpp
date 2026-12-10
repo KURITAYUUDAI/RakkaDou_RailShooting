@@ -32,7 +32,7 @@ void TitleScene::Initialize()
 	const char* textureOptions[] = { "Checker", "monsterBall" };
 
 	// シーン初期化始め
-	/*camera_->SetRotate({ pi / 3.0f, pi, 0.0f });
+	/*camera_->SetRotate({ kPi / 3.0f, kPi, 0.0f });
 	camera_->SetTranslate({ 0.0f, 9.0f, 5.0f });*/
 	camera_->SetRotate(entranceConfig.cameraSideRotation);
 	camera_->SetTranslate(entranceConfig.cameraStartPosition);
@@ -81,7 +81,7 @@ void TitleScene::Initialize()
 
 	terrain_ = std::make_unique<Terrain>();
 	terrain_->Initialize(Terrain::Mode::TitleCave);
-	terrain_->SetCaveSpeed(kTitleCaveSpeed_);
+	terrain_->SetCaveSpeed(kTitleCaveSpeed);
 
 	sprites_.push_back(Dict::SpriteUtility::Create(
 		"title.png", Dict::Vector2{ 640.0f, 200.0f }));
@@ -142,12 +142,12 @@ void TitleScene::Initialize()
 
 	Dict::PrimitiveManager::GetInstance()->Initialize();
 	Dict::PrimitiveManager::GetInstance()->CreateBox("title_wind_line_box");
-	particleManager_->CreateParticleGroup(kWindLineGroup_, "white1x1.png");
-	particleManager_->SetModel(kWindLineGroup_, "title_wind_line_box");
-	particleManager_->SetIsMoveAccelerationField(kWindLineGroup_, false);
-	particleManager_->SetIsBillboard(kWindLineGroup_, false);
+	particleManager_->CreateParticleGroup(kWindLineGroup, "white1x1.png");
+	particleManager_->SetModel(kWindLineGroup, "title_wind_line_box");
+	particleManager_->SetIsMoveAccelerationField(kWindLineGroup, false);
+	particleManager_->SetIsBillboard(kWindLineGroup, false);
 	particleManager_->SetBlendMode(
-		kWindLineGroup_, Dict::PSOManager::BlendMode::Normal);
+		kWindLineGroup, Dict::PSOManager::BlendMode::Normal);
 	windLineEmitAccumulator_ = 0.0f;
 
 	Dict::PrimitiveManager::RingConfig ringConfig;
@@ -160,7 +160,7 @@ void TitleScene::Initialize()
 	ringConfig.uvScaleU = 2.0f;
 	ringConfig.uvScaleV = 0.1f;
 	ringConfig.startAngle = 0.0f;
-	ringConfig.endAngle = 2.0f * Dict::pi;
+	ringConfig.endAngle = 2.0f * Dict::kPi;
 	Dict::PrimitiveManager::GetInstance()->CreateRing("title_shockwave", ringConfig);
 
 	particleManager_->CreateParticleGroup("title_shockwave", "gradationLine.png");
@@ -195,7 +195,7 @@ void TitleScene::Initialize()
 	cylinderConfig.uvScaleU = 2.0f;
 	cylinderConfig.uvScaleV = 1.0f;
 	cylinderConfig.startAngle = 0.0f;
-	cylinderConfig.endAngle = 2.0f * Dict::pi;
+	cylinderConfig.endAngle = 2.0f * Dict::kPi;
 	cylinderConfig.alphaFade.startFadeRange = 0.15f;
 	cylinderConfig.alphaFade.endFadeRange = 0.15f;
 	Dict::PrimitiveManager::GetInstance()->CreateCylinder("cylinder_primitive", cylinderConfig);
@@ -482,8 +482,8 @@ void TitleScene::Update(const float& deltaTime)
 
 	/*worldMatrixSphere = MakeAffineMatrix(transformSphere.scale, transformSphere.rotate, transformSphere.translate);
 	wvpMatrixSphere = Multiply(worldMatrixSphere, Multiply(viewMatrix, projectionMatrix));
-	transformationMatrixDataSphere->World = worldMatrixSphere;
-	transformationMatrixDataSphere->WVP = wvpMatrixSphere;*/
+	transformationMatrixDataSphere->world = worldMatrixSphere;
+	transformationMatrixDataSphere->wvp = wvpMatrixSphere;*/
 
 	mousePosition_.x = static_cast<float>(inputManager_->MousePoint().x);
 	mousePosition_.y = static_cast<float>(inputManager_->MousePoint().y);
@@ -565,7 +565,7 @@ void TitleScene::UpdateCaveFogEndPlane()
 	const float halfWidth = halfHeight * camera->GetAspectRatio();
 	const Dict::Quaternion faceCameraRotation = Dict::Multiply(
 		camera->GetRotateQuat(),
-		Dict::MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, Dict::pi));
+		Dict::MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, Dict::kPi));
 
 	caveFogEndPlane_->SetScale(
 		{ std::max(caveFogEndPlaneScale_, halfWidth),
@@ -579,21 +579,21 @@ void TitleScene::UpdateCaveFogEndPlane()
 
 void TitleScene::UpdateWindLines(float deltaTime)
 {
-	windLineEmitAccumulator_ += kWindLineEmitRate_ * deltaTime;
+	windLineEmitAccumulator_ += kWindLineEmitRate * deltaTime;
 
 	auto* random = Dict::SeedManager::GetInstance();
 	while (windLineEmitAccumulator_ >= 1.0f)
 	{
 		windLineEmitAccumulator_ -= 1.0f;
 
-		const float angle = random->GenerateFloat(0.0f, 2.0f * Dict::pi);
+		const float angle = random->GenerateFloat(0.0f, 2.0f * Dict::kPi);
 		const float radius = random->GenerateFloat(
-			kWindLineMinRadius_, kWindLineMaxRadius_);
+			kWindLineMinRadius, kWindLineMaxRadius);
 		const float depth = random->GenerateFloat(
-			kWindLineMinDepth_, kWindLineMaxDepth_);
+			kWindLineMinDepth, kWindLineMaxDepth);
 		const float width = random->GenerateFloat(0.035f, 0.10f);
 		const float length = random->GenerateFloat(
-			kWindLineMinLength_, kWindLineMaxLength_);
+			kWindLineMinLength, kWindLineMaxLength);
 		const Dict::Vector3 playerPosition = player_->GetWorldPosition();
 
 		Dict::EulerTransform transform{};
@@ -606,12 +606,12 @@ void TitleScene::UpdateWindLines(float deltaTime)
 			playerPosition.z + std::sin(angle) * radius,
 		};
 
-		const float upwardSpeed = 20.0f + kTitleCaveSpeed_ * 0.25f;
+		const float upwardSpeed = 20.0f + kTitleCaveSpeed * 0.25f;
 		const float lifeTime = random->GenerateFloat(0.35f, 0.70f);
 		particleManager_->EmitParticle(
-			kWindLineGroup_, transform,
+			kWindLineGroup, transform,
 			{ 0.0f, upwardSpeed, 0.0f },
-			{ 0.72f, 0.88f, 1.0f, kWindLineAlpha_ }, lifeTime);
+			{ 0.72f, 0.88f, 1.0f, kWindLineAlpha }, lifeTime);
 	}
 }
 
@@ -744,7 +744,7 @@ void TitleScene::FinishFadeIn()
 
 void TitleScene::Draw(Dict::CanvasId canvasId)
 {
-	if (canvasId != Dict::BuiltinCanvas::World)
+	if (canvasId != Dict::BuiltinCanvas::kWorld)
 	{
 		return;
 	}

@@ -30,7 +30,7 @@
 #include <dxcapi.h>
 #pragma comment(lib, "dxcompiler.lib")
 #include <DirectXMath.h>
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <fstream>
 #include <sstream>
@@ -186,7 +186,7 @@ protected:
 
 private:
 
-	D3DResourceLeakChecker LeakCheck_;
+	D3DResourceLeakChecker leakCheck_;
 
 };
 

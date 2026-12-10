@@ -189,13 +189,13 @@ void EnemyStageDirector::DrawDebugUI() const
 	ImGui::Text("Next spawn index: %zu / %zu",
 		nextSmallEnemyIndex_, stageConfig_.smallEnemies.size());
 
-	constexpr ImGuiTableFlags tableFlags =
+	constexpr ImGuiTableFlags kTableFlags =
 		ImGuiTableFlags_Borders |
 		ImGuiTableFlags_RowBg |
 		ImGuiTableFlags_Resizable |
 		ImGuiTableFlags_ScrollX;
 	if (ImGui::BeginTable(
-		"ActiveEnemies", 7, tableFlags, ImVec2(0.0f, 260.0f)))
+		"ActiveEnemies", 7, kTableFlags, ImVec2(0.0f, 260.0f)))
 	{
 		ImGui::TableSetupColumn("Enemy ID");
 		ImGui::TableSetupColumn("Role");

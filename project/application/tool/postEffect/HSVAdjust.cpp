@@ -33,7 +33,7 @@ void HSVAdjust::Pass(
 	uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
 	UpdateConstantBuffer();
-	DrawFullscreenPass(destRTV, srcSRVIndex, kPsoName_,
+	DrawFullscreenPass(destRTV, srcSRVIndex, kPsoName,
 		constantBufferResource_->GetGPUVirtualAddress());
 }
 
@@ -92,7 +92,7 @@ void HSVAdjust::RegisterPSOs()
 	config.inputLayoutGenerator = []()
 		{ return std::vector<D3D12_INPUT_ELEMENT_DESC>{}; };
 	config.depthEnable = false;
-	Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+	Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName, config);
 }
 
 void HSVAdjust::UpdateConstantBuffer()

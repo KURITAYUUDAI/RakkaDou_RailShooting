@@ -7,7 +7,7 @@
 #include <cstdint>
 #include "PostEffect.h"
 #include "PostEffectChain.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <optional>
 
@@ -205,7 +205,7 @@ private:
     uint32_t height_ = 0;
 
     // フォールバック用PSOの名前
-    const std::string kPsoNamePassthrough_ = "PostEffectPassthrough";
+    const std::string kPsoNamePassthrough = "PostEffectPassthrough";
 
     bool isReady_ = false;
 };

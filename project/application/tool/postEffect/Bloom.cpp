@@ -47,13 +47,13 @@ void Bloom::PassExtract(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRT
     /*OutputDebugStringA(("Bloom mainSceneSRVIndex_ = "
         + std::to_string(mainSceneSRVIndex_) + "\n").c_str());*/
 
-    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameExtract_);
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameExtract);
 }
 
 void Bloom::PassBlurH(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
     UpdateConstantBuffer();
-    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameBlurH_,
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameBlurH,
         constantBufferResource_->GetGPUVirtualAddress());
 }
 
@@ -62,7 +62,7 @@ void Bloom::PassComposite(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE dest
     auto* cmdList = Dict::DirectXBase::GetInstance()->GetCommandList();
     auto* srvManager = Dict::SrvManager::GetInstance();
 
-    BeginFullscreenPass(destRTV, srcSRVIndex, kPsoNameComposite_);
+    BeginFullscreenPass(destRTV, srcSRVIndex, kPsoNameComposite);
     cmdList->SetGraphicsRootConstantBufferView(
         1, constantBufferResource_->GetGPUVirtualAddress());
     cmdList->SetGraphicsRootDescriptorTable(
@@ -125,7 +125,7 @@ void Bloom::RegisterPSOs()
     configExtract.rootSignatureGenerator = makeRootSignatureExtract;
     configExtract.inputLayoutGenerator = makeInputLayout;
     configExtract.depthEnable = false;
-    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameExtract_, configExtract);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameExtract, configExtract);
 
 
     auto makeRootSignatureBlur = []() -> ComPtr<ID3D12RootSignature>{
@@ -171,7 +171,7 @@ void Bloom::RegisterPSOs()
     configBlurH.rootSignatureGenerator = makeRootSignatureBlur;
     configBlurH.inputLayoutGenerator = makeInputLayout;
     configBlurH.depthEnable = false;
-    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameBlurH_, configBlurH);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameBlurH, configBlurH);
 
 
     auto makeRootSignatureComposite = []() -> ComPtr<ID3D12RootSignature>{
@@ -227,7 +227,7 @@ void Bloom::RegisterPSOs()
     configComposite.rootSignatureGenerator = makeRootSignatureComposite;
     configComposite.inputLayoutGenerator = makeInputLayout;
     configComposite.depthEnable = false;
-    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameComposite_, configComposite);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameComposite, configComposite);
     
 }
 

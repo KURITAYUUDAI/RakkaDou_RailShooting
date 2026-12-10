@@ -1,6 +1,6 @@
 #pragma once
 #include "DirectXBase.h"
-#include "myMath.h"
+#include "MyMath.h"
 #include "Quaternion.h"
 
 namespace Dict
@@ -12,8 +12,8 @@ public:
 
 	struct TransformationMatrix
 	{
-		Matrix4x4 WVP;
-		Matrix4x4 World;
+		Matrix4x4 wvp;
+		Matrix4x4 world;
 	};
 
 public:

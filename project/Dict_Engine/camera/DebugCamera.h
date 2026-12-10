@@ -1,5 +1,5 @@
 #pragma once
-#include "../math/myMath.h"
+#include "../math/MyMath.h"
 #include <Windows.h>
 #include "Camera.h"
 
@@ -33,15 +33,15 @@ private:
 
 	WorldTransform* target_ = nullptr;
 
-	float radius = 0.0f;    // 原点からの距離
+	float radius_ = 0.0f;    // 原点からの距離
 	float distanceOffset_ = 0.0f;
-	float rotationSpeed = 0.0f; // ドラッグ速度の調整係数
+	float rotationSpeed_ = 0.0f; // ドラッグ速度の調整係数
 
-	float theta = 0.0f;
-	float phi = 0.0f;
+	float theta_ = 0.0f;
+	float phi_ = 0.0f;
 
 	// マウス座標を取得
-	int mouseX, mouseY;
+	int mouseX_, mouseY_;
 
 };
 

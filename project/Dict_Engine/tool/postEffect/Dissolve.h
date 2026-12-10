@@ -41,7 +41,7 @@ private:
 
 	std::string maskTextureFilePath_ = "Noise0.png";
 
-	const std::string kPsoName_ = "Dissolve";
+	const std::string kPsoName = "Dissolve";
 };
 
 } // namespace Dict

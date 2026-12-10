@@ -25,7 +25,7 @@
 namespace
 {
 	// Title presentation transform
-	const Dict::Vector3 kTitlePlayerRotation = { Dict::pi / 2.0f, 0.0f, 0.0f };
+	const Dict::Vector3 kTitlePlayerRotation = { Dict::kPi / 2.0f, 0.0f, 0.0f };
 	const Dict::Vector3 kTitlePlayerPosition = { 0.0f, 0.0f, -2.0f };
 	const Dict::Vector3 kTitleRightHandScale = { 0.35f, 0.35f, 0.35f };
 	const Dict::Vector3 kTitleRightHandRotation = { 0.0f, -1.84f, 0.05f };
@@ -64,7 +64,7 @@ namespace
 		config.outerColor = { 0.0f, 5.0f, 5.0f, 1.0f };
 		config.uvScaleU = 2.0f;
 		config.uvScaleV = 0.1f;
-		config.endAngle = 2.0f * Dict::pi;
+		config.endAngle = 2.0f * Dict::kPi;
 		config.alphaFade.startFadeRange = 0.1f;
 		config.alphaFade.endFadeRange = 0.1f;
 		return config;
@@ -245,7 +245,7 @@ void Player::Initialize(Mode mode)
 	objectMeleeHand_->SetSpecularStrength(kPlayerSpecularStrength);
 	objectMeleeHand_->SetParent(object3d_->GetWorldTransform());
 	meleeHandTransform_.scale = kMeleeHandScale;
-	meleeHandTransform_.rotate = { 0.0f, Dict::pi, 0.0f };
+	meleeHandTransform_.rotate = { 0.0f, Dict::kPi, 0.0f };
 	meleeHandTransform_.translate = kMeleeHandPosition;
 
 	objectLeftHand_ = std::make_unique<Dict::Object3d>();
@@ -257,7 +257,7 @@ void Player::Initialize(Mode mode)
 	objectLeftHand_->SetSpecularStrength(kPlayerSpecularStrength);
 	objectLeftHand_->SetParent(object3d_->GetWorldTransform());
 	leftHandTransform_.scale = kLeftHandScale;
-	leftHandTransform_.rotate = { 0.0f, 0.0f, -Dict::pi / 2.0f };
+	leftHandTransform_.rotate = { 0.0f, 0.0f, -Dict::kPi / 2.0f };
 	leftHandTransform_.translate = kLeftHandPosition;
 
 	objectMeleeFollowUpEffect_ = std::make_unique<Dict::Object3d>();
@@ -292,7 +292,7 @@ void Player::Initialize(Mode mode)
 	colliderAttack_->SetRadius(kMeleeColliderRadius);
 	colliderAttack_->SetAttribute(Dict::CollisionAttribute::PlayerAttack);
 	colliderAttack_->SetMask(Dict::CollisionAttribute::Player);
-	colliderAttack_->SetDamage(kMeleeDamage_);
+	colliderAttack_->SetDamage(kMeleeDamage);
 
 	transform_.scale = { 1.0f, 1.0f, 1.0f };
 	transform_.rotate = { 0.0f, 0.0f, 0.0f };
@@ -551,23 +551,23 @@ float Player::CalculateDamageRecoilAngle() const
 		return 0.0f;
 	}
 
-	const float elapsedTime = kDamageInvincible_ - damageTimer_;
-	if (elapsedTime < kDamageRecoilImpactDuration_)
+	const float elapsedTime = kDamageInvincible - damageTimer_;
+	if (elapsedTime < kDamageRecoilImpactDuration)
 	{
 		const float progress = std::clamp(
-			elapsedTime / kDamageRecoilImpactDuration_, 0.0f, 1.0f);
+			elapsedTime / kDamageRecoilImpactDuration, 0.0f, 1.0f);
 		const float eased = 1.0f - (1.0f - progress) * (1.0f - progress);
-		return kDamageRecoilAngle_ * eased;
+		return kDamageRecoilAngle * eased;
 	}
 
 	const float returnDuration =
 		std::max(
-			kDamageInvincible_ - kDamageRecoilImpactDuration_, kDurationEpsilon_);
+			kDamageInvincible - kDamageRecoilImpactDuration, kDurationEpsilon);
 	const float progress = std::clamp(
-		(elapsedTime - kDamageRecoilImpactDuration_) / returnDuration,
+		(elapsedTime - kDamageRecoilImpactDuration) / returnDuration,
 		0.0f, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
-	return kDamageRecoilAngle_ * (1.0f - smoothProgress);
+	return kDamageRecoilAngle * (1.0f - smoothProgress);
 }
 
 void Player::StartGameOverSequence()
@@ -609,13 +609,13 @@ void Player::UpdateGameOverSequence(float deltaTime)
 		case GameOverRecoilPhase::Impact:
 		{
 			const float progress = std::clamp(
-				gameOverRecoilTimer_ / kGameOverImpactDuration_, 0.0f, 1.0f);
+				gameOverRecoilTimer_ / kGameOverImpactDuration, 0.0f, 1.0f);
 			const float inverse = 1.0f - progress;
 			const float eased = 1.0f - inverse * inverse * inverse;
-			gameOverRecoilAngle_ = kGameOverImpactAngle_ * eased;
+			gameOverRecoilAngle_ = kGameOverImpactAngle * eased;
 			if (progress >= 1.0f)
 			{
-				gameOverRecoilAngle_ = kGameOverImpactAngle_;
+				gameOverRecoilAngle_ = kGameOverImpactAngle;
 				gameOverRecoilPhase_ = GameOverRecoilPhase::Deceleration;
 				gameOverRecoilTimer_ = 0.0f;
 			}
@@ -624,15 +624,15 @@ void Player::UpdateGameOverSequence(float deltaTime)
 		case GameOverRecoilPhase::Deceleration:
 		{
 			const float progress = std::clamp(
-				gameOverRecoilTimer_ / kGameOverDecelerationDuration_,
+				gameOverRecoilTimer_ / kGameOverDecelerationDuration,
 				0.0f, 1.0f);
 			const float inverse = 1.0f - progress;
 			const float eased = 1.0f - inverse * inverse * inverse;
 			gameOverRecoilAngle_ = std::lerp(
-				kGameOverImpactAngle_, kGameOverDecelerationAngle_, eased);
+				kGameOverImpactAngle, kGameOverDecelerationAngle, eased);
 			if (progress >= 1.0f)
 			{
-				gameOverRecoilAngle_ = kGameOverDecelerationAngle_;
+				gameOverRecoilAngle_ = kGameOverDecelerationAngle;
 				gameOverRecoilPhase_ = GameOverRecoilPhase::Gravity;
 				gameOverRecoilTimer_ = 0.0f;
 			}
@@ -641,13 +641,13 @@ void Player::UpdateGameOverSequence(float deltaTime)
 		case GameOverRecoilPhase::Gravity:
 		{
 			const float progress = std::clamp(
-				gameOverRecoilTimer_ / kGameOverGravityDuration_, 0.0f, 1.0f);
+				gameOverRecoilTimer_ / kGameOverGravityDuration, 0.0f, 1.0f);
 			const float eased = progress * progress;
 			gameOverRecoilAngle_ = std::lerp(
-				kGameOverDecelerationAngle_, kGameOverGravityAngle_, eased);
+				kGameOverDecelerationAngle, kGameOverGravityAngle, eased);
 			if (progress >= 1.0f)
 			{
-				gameOverRecoilAngle_ = kGameOverGravityAngle_;
+				gameOverRecoilAngle_ = kGameOverGravityAngle;
 				isGameOverFalling_ = true;
 				gameOverSequenceTimer_ = 0.0f;
 			}
@@ -668,7 +668,7 @@ void Player::UpdateGameOverSequence(float deltaTime)
 	SyncParticleParent();
 
 	if (isGameOverFalling_ &&
-		gameOverSequenceTimer_ >= kGameOverFallDuration_)
+		gameOverSequenceTimer_ >= kGameOverFallDuration)
 	{
 		isDraw_ = false;
 		isRemove_ = true;
@@ -737,10 +737,10 @@ void Player::CompleteStageEntryTransition()
 	velocity_ = { 0.0f, 0.0f, 0.0f };
 
 	meleeHandTransform_.scale = kMeleeHandScale;
-	meleeHandTransform_.rotate = { 0.0f, Dict::pi, 0.0f };
+	meleeHandTransform_.rotate = { 0.0f, Dict::kPi, 0.0f };
 	meleeHandTransform_.translate = { 0.8f, 0.0f, 0.5f };
 	leftHandTransform_.scale = kLeftHandScale;
-	leftHandTransform_.rotate = { 0.0f, 0.0f, -Dict::pi / 2.0f };
+	leftHandTransform_.rotate = { 0.0f, 0.0f, -Dict::kPi / 2.0f };
 	leftHandTransform_.translate = { -1.4f, 0.0f, 0.0f };
 
 	SetAttackColliderActive(false);
@@ -912,7 +912,7 @@ void Player::Damage(int damage)
 	const int previousHP = hitPoint_;
 
 	hitPoint_ -= damage;
-	damageTimer_ = kDamageInvincible_;
+	damageTimer_ = kDamageInvincible;
 	if (hitPoint_ < 0)
 	{
 		hitPoint_ = 0;
@@ -1060,7 +1060,7 @@ void Player::ChargedShot()
 
 void Player::MeleeFollowUpAttack()
 {
-	SetAttackColliderDamage(kMeleeFollowUpDamage_);
+	SetAttackColliderDamage(kMeleeFollowUpDamage);
 	SetAttackColliderActive(true);
 	isMeleeFollowUpEffectActive_ = true;
 	meleeFollowUpEffectTimer_ = 0.0f;
@@ -1080,7 +1080,7 @@ void Player::UpdateMeleeFollowUpEffect(float deltaTime)
 
 	meleeFollowUpEffectTimer_ += deltaTime;
 	const float progress = std::min(
-		meleeFollowUpEffectTimer_ / kMeleeFollowUpEffectDuration_, 1.0f);
+		meleeFollowUpEffectTimer_ / kMeleeFollowUpEffectDuration, 1.0f);
 	const float alpha = (1.0f - progress) * (1.0f - progress);
 	const float scale = 0.75f + progress * 0.45f;
 	meleeFollowUpEffectTransform_.scale = { scale, scale, scale };
@@ -1091,7 +1091,7 @@ void Player::UpdateMeleeFollowUpEffect(float deltaTime)
 		alpha });
 
 	const Dict::Vector3 worldPosition = Dict::TransformPosition(
-		kMeleeFollowUpEffectLocalPosition_, object3d_->GetWorldTransform()->GetWorldMatrix());
+		kMeleeFollowUpEffectLocalPosition, object3d_->GetWorldTransform()->GetWorldMatrix());
 	const Dict::Matrix4x4 billboard = Dict::CameraManager::GetInstance()->GetMainCamera()->
 		GetBillboardWorldMatrix(
 			meleeFollowUpEffectTransform_.scale,
@@ -1109,7 +1109,7 @@ Dict::Vector3 Player::CalculateShotDirection()
 {
 	Dict::Vector3 forward = Dict::TransformNormal(
 		{ 0.0f, 0.0f, 1.0f }, object3d_->GetWorldTransform()->GetWorldMatrix());
-	if (Dict::Length(forward) <= kDirectionEpsilon_)
+	if (Dict::Length(forward) <= kDirectionEpsilon)
 	{
 		forward = { 0.0f, 0.0f, 1.0f };
 	}
@@ -1133,7 +1133,7 @@ Dict::Vector3 Player::CalculateShotDirection()
 	const Dict::Vector3 shooterPosition = GetWorldPosition();
 	const Dict::Vector3 targetPosition = target.worldPosition;
 	const Dict::Vector3 targetOffset = targetPosition - shooterPosition;
-	if (Dict::Length(targetOffset) <= kDirectionEpsilon_)
+	if (Dict::Length(targetOffset) <= kDirectionEpsilon)
 	{
 		return forward;
 	}
@@ -1187,7 +1187,7 @@ Dict::Vector3 Player::CalculateShotDirection()
 		aimOffset = targetPosition + targetVelocity * interceptTime - shooterPosition;
 	}
 
-	return Dict::Length(aimOffset) > kDirectionEpsilon_ ? Dict::Normalize(aimOffset) : forward;
+	return Dict::Length(aimOffset) > kDirectionEpsilon ? Dict::Normalize(aimOffset) : forward;
 }
 
 void Player::StartChargeEffect()
@@ -1339,7 +1339,7 @@ const Dict::Vector3 Player::GetWorldRotate() const
 	// 行列からエウラー角を計算する（一般的な公式に基づく抽出）
 	// ※アークサイン等を使うため、XYZの回転順序に依存します
 	worldRotEuler.y = std::asin(-worldMatrix.m[0][2]);
-	if (std::cos(worldRotEuler.y) > kDirectionEpsilon_) {
+	if (std::cos(worldRotEuler.y) > kDirectionEpsilon) {
 		worldRotEuler.x = std::atan2(worldMatrix.m[1][2], worldMatrix.m[2][2]);
 		worldRotEuler.z = std::atan2(worldMatrix.m[0][1], worldMatrix.m[0][0]);
 	} else {
@@ -1385,7 +1385,7 @@ void Player::SyncParticleParent()
 
 void Player::UpdateParentWorldVelocity(float deltaTime)
 {
-	if (!parentTransform_ || deltaTime <= kTimeEpsilon_)
+	if (!parentTransform_ || deltaTime <= kTimeEpsilon)
 	{
 		parentWorldVelocity_ = {};
 		hasParentWorldMatrixSample_ = false;

@@ -20,7 +20,7 @@ namespace
 	// Boss melee tuning
 	const float kBossAttackColliderRadius = 2.0f;
 	const int kBossAttackDamage = 1;
-	const Dict::Vector3 kBossHandRotation = { -40.0f / 180.0f * Dict::pi, 0.0f, 0.0f };
+	const Dict::Vector3 kBossHandRotation = { -40.0f / 180.0f * Dict::kPi, 0.0f, 0.0f };
 	const Dict::Vector3 kBossHandPosition = { -2.5f, 0.0f, 0.0f };
 
 	// Boss damage feedback
@@ -130,7 +130,7 @@ void BossEnemy::UpdateDamageReaction(float deltaTime)
 	}
 
 	damageReactionTimer_ += deltaTime;
-	if (damageReactionTimer_ >= kDamageReactionDuration_)
+	if (damageReactionTimer_ >= kDamageReactionDuration)
 	{
 		damageReactionTimer_ = 0.0f;
 		isDamageReactionActive_ = false;
@@ -139,22 +139,22 @@ void BossEnemy::UpdateDamageReaction(float deltaTime)
 
 float BossEnemy::CalculateDamageRecoilAngle() const
 {
-	if (damageReactionTimer_ < kDamageReactionImpactDuration_)
+	if (damageReactionTimer_ < kDamageReactionImpactDuration)
 	{
 		const float progress = std::clamp(
-			damageReactionTimer_ / kDamageReactionImpactDuration_, 0.0f, 1.0f);
+			damageReactionTimer_ / kDamageReactionImpactDuration, 0.0f, 1.0f);
 		const float inverse = 1.0f - progress;
-		return kDamageReactionAngle_ * (1.0f - inverse * inverse);
+		return kDamageReactionAngle * (1.0f - inverse * inverse);
 	}
 
 	const float returnDuration = std::max(
-		kDamageReactionDuration_ - kDamageReactionImpactDuration_,
-		kDurationEpsilon_);
+		kDamageReactionDuration - kDamageReactionImpactDuration,
+		kDurationEpsilon);
 	const float progress = std::clamp(
-		(damageReactionTimer_ - kDamageReactionImpactDuration_) / returnDuration,
+		(damageReactionTimer_ - kDamageReactionImpactDuration) / returnDuration,
 		0.0f, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
-	return kDamageReactionAngle_ * (1.0f - smoothProgress);
+	return kDamageReactionAngle * (1.0f - smoothProgress);
 }
 
 void BossEnemy::UpdateAfterTransform()
@@ -208,15 +208,15 @@ void BossEnemy::StartDefeatedSequence()
 	const Dict::Vector3 cameraPosition =
 		Dict::CameraManager::GetInstance()->GetCameraWorldPosition();
 	defeatedFogEndDistance_ =
-		Dict::DistanceFogManager::GetInstance()->GetEndDistance() + kDefeatedFogMargin_;
+		Dict::DistanceFogManager::GetInstance()->GetEndDistance() + kDefeatedFogMargin;
 	defeatedRailStartZ_ = GetTranslate().z;
 	defeatedRailTravelDistance_ = 0.0f;
 	defeatedRailTargetTravelDistance_ = 0.0f;
 
 	Dict::Vector3 sampledWorldPosition{};
 	for (float travelDistance = 0.0f;
-		travelDistance <= kDefeatedRailSearchLimit_;
-		travelDistance += kDefeatedRailSearchStep_)
+		travelDistance <= kDefeatedRailSearchLimit;
+		travelDistance += kDefeatedRailSearchStep)
 	{
 		if (!TryGetRailWorldPositionAtLogicalZ(
 			defeatedRailStartZ_ + travelDistance, sampledWorldPosition))
@@ -238,7 +238,7 @@ void BossEnemy::StartDefeatedSequence()
 			defeatedFogEndDistance_ + currentCameraDistance;
 	}
 	defeatedRailAdvanceSpeed_ =
-		defeatedRailTargetTravelDistance_ / kDefeatedSequenceDuration_;
+		defeatedRailTargetTravelDistance_ / kDefeatedSequenceDuration;
 }
 
 void BossEnemy::UpdateDefeatedSequence(float deltaTime)
@@ -247,11 +247,11 @@ void BossEnemy::UpdateDefeatedSequence(float deltaTime)
 	if (defeatedPhase_ == DefeatedPhase::Recoil)
 	{
 		const float progress = std::clamp(
-			defeatedPhaseTimer_ / kDefeatedRecoilImpactDuration_, 0.0f, 1.0f);
+			defeatedPhaseTimer_ / kDefeatedRecoilImpactDuration, 0.0f, 1.0f);
 		const float inverse = 1.0f - progress;
 		const float eased = 1.0f - inverse * inverse * inverse;
-		defeatedVisualRotation_.x = kDamageReactionAngle_ * eased;
-		if (defeatedPhaseTimer_ >= kDefeatedRecoilDuration_)
+		defeatedVisualRotation_.x = kDamageReactionAngle * eased;
+		if (defeatedPhaseTimer_ >= kDefeatedRecoilDuration)
 		{
 			defeatedPhase_ = DefeatedPhase::Spinning;
 			defeatedPhaseTimer_ = 0.0f;
@@ -266,10 +266,10 @@ void BossEnemy::UpdateDefeatedSequence(float deltaTime)
 	position.z = defeatedRailStartZ_ + defeatedRailTravelDistance_;
 	SetTranslate(position);
 	const float accelerationProgress = std::clamp(
-		defeatedPhaseTimer_ / kDefeatedSpinAccelerationDuration_, 0.0f, 1.0f);
-	const float spinDirection = kDamageReactionAngle_ >= 0.0f ? 1.0f : -1.0f;
+		defeatedPhaseTimer_ / kDefeatedSpinAccelerationDuration, 0.0f, 1.0f);
+	const float spinDirection = kDamageReactionAngle >= 0.0f ? 1.0f : -1.0f;
 	defeatedAngularSpeed_ = spinDirection *
-		kDefeatedMaxAngularSpeed_ * accelerationProgress;
+		kDefeatedMaxAngularSpeed * accelerationProgress;
 	defeatedVisualRotation_.x += defeatedAngularSpeed_ * deltaTime;
 
 	if (defeatedRailTravelDistance_ >= defeatedRailTargetTravelDistance_)
@@ -376,8 +376,8 @@ void BossEnemy::SetAnimationRangeFrames(
 	if (animatedObject_)
 	{
 		animatedObject_->SetAnimationPlaybackRange(
-			startFrame / kAnimationFrameRate_,
-			endFrame / kAnimationFrameRate_, mode);
+			startFrame / kAnimationFrameRate,
+			endFrame / kAnimationFrameRate, mode);
 	}
 }
 
@@ -431,7 +431,7 @@ void BossEnemy::FireProjectile()
 {
 	Dict::Vector3 bulletDirection = { 0.0f, 0.0f, -1.0f };
 	const Dict::Vector3 toPlayer = GetPlayerLocalPosition() - GetTranslate();
-	if (Dict::Length(toPlayer) > kDirectionEpsilon_)
+	if (Dict::Length(toPlayer) > kDirectionEpsilon)
 	{
 		bulletDirection = Dict::Normalize(toPlayer);
 	}

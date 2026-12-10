@@ -1,7 +1,7 @@
 #pragma once
 #define NOMINMAX
 #include "DirectXBase.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <memory>
 #include <vector>
@@ -79,14 +79,14 @@ public:
 
 	struct TransformationMatrix
 	{
-		Matrix4x4 WVP;
-		Matrix4x4 World;
+		Matrix4x4 wvp;
+		Matrix4x4 world;
 	};
 
 	struct ParticleForGPU
 	{
-		Matrix4x4 WVP;
-		Matrix4x4 World;
+		Matrix4x4 wvp;
+		Matrix4x4 world;
 		Vector4 color;
 		Matrix4x4 uvTransform;
 	};
@@ -150,9 +150,9 @@ public:
 		Vector3 endScale = { 1.0f, 1.0f, 1.0f };
 		float fixedLifeTime = 1.0f;
 
-		std::string psoName_;										// PSOの名前
-		PSOManager::BlendMode blendMode_;							// ブレンドモード
-		PSOManager::FillMode fillMode_;								// フィルモード
+		std::string psoName;										// PSOの名前
+		PSOManager::BlendMode blendMode;							// ブレンドモード
+		PSOManager::FillMode fillMode;								// フィルモード
 	};
 
 	

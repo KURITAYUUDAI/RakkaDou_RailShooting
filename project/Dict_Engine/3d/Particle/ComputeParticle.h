@@ -1,7 +1,7 @@
 #pragma once
 #define NOMINMAX
 #include "DirectXBase.h"
-#include "../../math/myMath.h"
+#include "../../math/MyMath.h"
 
 #include <memory>
 #include <vector>

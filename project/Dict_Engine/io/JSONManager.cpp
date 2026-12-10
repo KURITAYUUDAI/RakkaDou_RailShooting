@@ -9,12 +9,12 @@ namespace Dict
 
 std::unique_ptr<JSONManager> JSONManager::instance_ = nullptr;
 
-using json = nlohmann::json;
+using Json = nlohmann::json;
 
-json JSONManager::SerializeValue(const Value& value)
+Json JSONManager::SerializeValue(const Value& value)
 {
 	return std::visit(
-		[](const auto& current) -> json
+		[](const auto& current) -> Json
 		{
 			using T = std::decay_t<decltype(current)>;
 			if constexpr (std::is_same_v<T, Vector3>)
@@ -34,7 +34,7 @@ json JSONManager::SerializeValue(const Value& value)
 }
 
 bool JSONManager::TryDeserializeValue(
-	const json& source, Value& destination)
+	const Json& source, Value& destination)
 {
 	if (source.is_number_integer())
 	{
@@ -116,12 +116,12 @@ void JSONManager::SaveFile(const std::string& groupName)
     // 未登録チェック
     assert(itGroup != datas_.end());
 
-    json root;
+    Json root;
 
-    root = json::object();
+    root = Json::object();
 
     // jsonオブジェクト登録
-    root[groupName] = json::object();
+    root[groupName] = Json::object();
 
     // 各項目について
     for (auto itItem = itGroup->second.items.begin();
@@ -142,7 +142,7 @@ void JSONManager::SaveFile(const std::string& groupName)
         const std::vector<JSONManager::Item>& list = itItemVector->second;
 
         // このリスト用のJSON配列を作成
-        json jsonList = json::array();
+        Json jsonList = Json::array();
 
 		for (const Item& item : list)
 		{
@@ -197,7 +197,7 @@ void JSONManager::LoadFile(const std::string& groupName)
         return;
     }
 
-    json j;
+    Json j;
     try 
     {
         ifs >> j;
@@ -216,13 +216,13 @@ void JSONManager::LoadFile(const std::string& groupName)
 	for (auto it = j[groupName].begin(); it != j[groupName].end(); ++it)
 	{
 		const std::string itemName = it.key();
-		const json& value = it.value();
+		const Json& value = it.value();
 
 		if (value.is_array())
 		{
 			std::vector<Item> itemList;
 			itemList.reserve(value.size());
-			for (const json& element : value)
+			for (const Json& element : value)
 			{
 				Value parsedValue;
 				if (TryDeserializeValue(element, parsedValue))

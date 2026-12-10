@@ -20,7 +20,7 @@ void DarkenTransition::Begin(TransitionPhase phase)
 	if (handle_ == kInvalidPostEffectHandle)
 	{
 		handle_ = controller_->Emit<Darken>(
-			BuiltinCanvas::Final,
+			BuiltinCanvas::kFinal,
 			"Darken",
 			std::nullopt,
 			nullptr);

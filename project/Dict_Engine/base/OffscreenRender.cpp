@@ -35,7 +35,7 @@ void OffscreenRender::Initialize()
 		WindowsAPI::kClientWidth,
 		WindowsAPI::kClientHeight,
 		DirectXBase::GetInstance()->GetRtvFormat(),
-		kRenderTargetClearValue_
+		kRenderTargetClearValue
 	);
 
 	// --- RTV登録（index=2をそのまま流用） ---

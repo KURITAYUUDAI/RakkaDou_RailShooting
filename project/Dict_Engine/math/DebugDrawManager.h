@@ -1,6 +1,6 @@
 #pragma once
 #include "DirectXBase.h"
-#include "myMath.h"
+#include "MyMath.h"
 #include "PSOManager.h"
 #include <vector>
 #include <memory>

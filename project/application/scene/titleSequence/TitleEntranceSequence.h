@@ -1,7 +1,7 @@
 #pragma once
 
 #include "TitleSequence.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 namespace Dict { class Camera; }
 class DefaultCameraController;

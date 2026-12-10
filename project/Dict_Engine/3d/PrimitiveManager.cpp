@@ -282,7 +282,7 @@ void PrimitiveManager::CreateBox(const std::string& name)
 	mesh.vertices.reserve(24);
 	mesh.indices.reserve(36);
 
-	constexpr float halfExtent = 0.5f;
+	constexpr float kHalfExtent = 0.5f;
 	const Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	const auto addFace = [&mesh, &color](
@@ -317,50 +317,50 @@ void PrimitiveManager::CreateBox(const std::string& name)
 
 	// Front (+Z)
 	addFace(
-		{ -halfExtent, halfExtent, halfExtent },
-		{ -halfExtent, -halfExtent, halfExtent },
-		{ halfExtent, -halfExtent, halfExtent },
-		{ halfExtent, halfExtent, halfExtent },
+		{ -kHalfExtent, kHalfExtent, kHalfExtent },
+		{ -kHalfExtent, -kHalfExtent, kHalfExtent },
+		{ kHalfExtent, -kHalfExtent, kHalfExtent },
+		{ kHalfExtent, kHalfExtent, kHalfExtent },
 		{ 0.0f, 0.0f, 1.0f });
 
 	// Back (-Z)
 	addFace(
-		{ halfExtent, halfExtent, -halfExtent },
-		{ halfExtent, -halfExtent, -halfExtent },
-		{ -halfExtent, -halfExtent, -halfExtent },
-		{ -halfExtent, halfExtent, -halfExtent },
+		{ kHalfExtent, kHalfExtent, -kHalfExtent },
+		{ kHalfExtent, -kHalfExtent, -kHalfExtent },
+		{ -kHalfExtent, -kHalfExtent, -kHalfExtent },
+		{ -kHalfExtent, kHalfExtent, -kHalfExtent },
 		{ 0.0f, 0.0f, -1.0f });
 
 	// Right (+X)
 	addFace(
-		{ halfExtent, halfExtent, halfExtent },
-		{ halfExtent, -halfExtent, halfExtent },
-		{ halfExtent, -halfExtent, -halfExtent },
-		{ halfExtent, halfExtent, -halfExtent },
+		{ kHalfExtent, kHalfExtent, kHalfExtent },
+		{ kHalfExtent, -kHalfExtent, kHalfExtent },
+		{ kHalfExtent, -kHalfExtent, -kHalfExtent },
+		{ kHalfExtent, kHalfExtent, -kHalfExtent },
 		{ 1.0f, 0.0f, 0.0f });
 
 	// Left (-X)
 	addFace(
-		{ -halfExtent, halfExtent, -halfExtent },
-		{ -halfExtent, -halfExtent, -halfExtent },
-		{ -halfExtent, -halfExtent, halfExtent },
-		{ -halfExtent, halfExtent, halfExtent },
+		{ -kHalfExtent, kHalfExtent, -kHalfExtent },
+		{ -kHalfExtent, -kHalfExtent, -kHalfExtent },
+		{ -kHalfExtent, -kHalfExtent, kHalfExtent },
+		{ -kHalfExtent, kHalfExtent, kHalfExtent },
 		{ -1.0f, 0.0f, 0.0f });
 
 	// Top (+Y)
 	addFace(
-		{ -halfExtent, halfExtent, -halfExtent },
-		{ -halfExtent, halfExtent, halfExtent },
-		{ halfExtent, halfExtent, halfExtent },
-		{ halfExtent, halfExtent, -halfExtent },
+		{ -kHalfExtent, kHalfExtent, -kHalfExtent },
+		{ -kHalfExtent, kHalfExtent, kHalfExtent },
+		{ kHalfExtent, kHalfExtent, kHalfExtent },
+		{ kHalfExtent, kHalfExtent, -kHalfExtent },
 		{ 0.0f, 1.0f, 0.0f });
 
 	// Bottom (-Y)
 	addFace(
-		{ -halfExtent, -halfExtent, halfExtent },
-		{ -halfExtent, -halfExtent, -halfExtent },
-		{ halfExtent, -halfExtent, -halfExtent },
-		{ halfExtent, -halfExtent, halfExtent },
+		{ -kHalfExtent, -kHalfExtent, kHalfExtent },
+		{ -kHalfExtent, -kHalfExtent, -kHalfExtent },
+		{ kHalfExtent, -kHalfExtent, -kHalfExtent },
+		{ kHalfExtent, -kHalfExtent, kHalfExtent },
 		{ 0.0f, -1.0f, 0.0f });
 
 	ModelManager::GetInstance()->InsertMesh(name, mesh);

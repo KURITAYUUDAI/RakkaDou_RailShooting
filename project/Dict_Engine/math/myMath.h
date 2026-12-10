@@ -44,7 +44,7 @@ struct EulerTransform
 static const int kColumnWidth = 60;
 static const int kRowHeight = 20;
 
-static const float pi = std::numbers::pi_v<float>;
+static const float kPi = std::numbers::pi_v<float>;
 
 static const float kDeltaTime = 1.0f / 60.0f;
 
@@ -115,8 +115,8 @@ Matrix4x4 MakeAffineMatrixB(const Vector3& scale, const Vector3& rotate, const V
 // 3次元アフィン変換行列(GPT製)（Y → X → Z）
 Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector3& rotate, const Vector3& translate);
 
-// cot（コタンジェント）関数が無いので作る
-float cot(float theta);
+// Cot（コタンジェント）関数が無いので作る
+float Cot(float theta);
 
 // 1. 透視投影行列
 Matrix4x4 MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip, float farClip);

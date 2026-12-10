@@ -15,9 +15,9 @@ using CanvasId = uint32_t;
 namespace BuiltinCanvas
 {
 	// Finalは通常の描画Canvasではなく、全Canvas合成後に適用するチェーンを表す。
-	inline constexpr CanvasId Final = 0;
-	inline constexpr CanvasId World = 1;
-	inline constexpr CanvasId UI = 2;
+	inline constexpr CanvasId kFinal = 0;
+	inline constexpr CanvasId kWorld = 1;
+	inline constexpr CanvasId kUI = 2;
 }
 
 /// <summary>
@@ -80,7 +80,7 @@ private:
 	uint32_t compositeSRVIndex_ = 0;
 	PostEffectChain finalChain_;
 
-	CanvasId nextCanvasId_ = BuiltinCanvas::UI + 1;
+	CanvasId nextCanvasId_ = BuiltinCanvas::kUI + 1;
 	uint32_t width_ = 0;
 	uint32_t height_ = 0;
 	bool isReady_ = false;

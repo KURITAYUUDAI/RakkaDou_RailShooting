@@ -1,6 +1,6 @@
 #pragma once
 #include "DirectXBase.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <memory>
 #include <string_view>

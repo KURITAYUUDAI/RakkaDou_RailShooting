@@ -73,7 +73,7 @@ void GamePlayScene::Initialize()
 	const char* textureOptions[] = { "Checker", "monsterBall" };
 
 	// シーン初期化始め
-	/*camera_->SetRotate({ pi / 3.0f, pi, 0.0f });
+	/*camera_->SetRotate({ kPi / 3.0f, kPi, 0.0f });
 	camera_->SetTranslate({ 0.0f, 9.0f, 5.0f });*/
 
 	camera_->SetRotate({ 0.0f, 0.0f, 0.0f });
@@ -131,8 +131,8 @@ void GamePlayScene::Initialize()
 	lightManager_->SetSpotLightDirection(0, { -1.0f, -1.0f, 0.0f });
 	lightManager_->SetSpotLightDistance(0, 7.0f);
 	lightManager_->SetSpotLightDecay(0, 1.0f);
-	lightManager_->SetSpotLightCosAngle(0, std::cosf(pi / 3.0f));
-	lightManager_->SetSpotLightCosFalloff(0, std::cosf(pi / 4.0f));*/
+	lightManager_->SetSpotLightCosAngle(0, std::cosf(kPi / 3.0f));
+	lightManager_->SetSpotLightCosFalloff(0, std::cosf(kPi / 4.0f));*/
 
 	auto* distanceFog = Dict::DistanceFogManager::GetInstance();
 	distanceFog->SetStartDistance(20.0f);
@@ -173,8 +173,8 @@ void GamePlayScene::Initialize()
 	ringConfig.outerColor = {0.0f, 0.5f, 0.0f, 1.0f};
 	ringConfig.uvScaleU = 2.0f;
 	ringConfig.uvScaleV = 0.1f;
-	ringConfig.startAngle = 1.0f / 5.0f * Dict::pi;
-	ringConfig.endAngle = 9.0f / 5.0f * Dict::pi;
+	ringConfig.startAngle = 1.0f / 5.0f * Dict::kPi;
+	ringConfig.endAngle = 9.0f / 5.0f * Dict::kPi;
 	ringConfig.radiusPoints = 
 	{
 		{ 0.0f, 0.5f, 0.5f },   // 開始：inner=0.2, outer=1.0
@@ -210,7 +210,7 @@ void GamePlayScene::Initialize()
 	cylinderConfig.uvScaleU = 2.0f;
 	cylinderConfig.uvScaleV = 1.0f;
 	cylinderConfig.startAngle = 0.0f;
-	cylinderConfig.endAngle = 2.0f * Dict::pi;
+	cylinderConfig.endAngle = 2.0f * Dict::kPi;
 	cylinderConfig.alphaFade.startFadeRange = 0.15f;
 	cylinderConfig.alphaFade.endFadeRange = 0.15f;
 	Dict::PrimitiveManager::GetInstance()->CreateCylinder("cylinder_primitive", cylinderConfig);
@@ -300,7 +300,7 @@ void GamePlayScene::Initialize()
 
 			auto* controller = SceneManager::GetInstance()->GetPostEffectController();
 			const Dict::PostEffectHandle handle = controller->Emit<Dict::Darken>(
-				Dict::BuiltinCanvas::Final,
+				Dict::BuiltinCanvas::kFinal,
 				"Darken",
 				kBossDefeatedFlashDuration,
 				[](Dict::Darken& flash, float, float elapsedTime)
@@ -478,7 +478,7 @@ void GamePlayScene::UpdateStageTitle(float deltaTime)
 
 	stageTitleTimer_ += deltaTime;
 	stageTitleText_->Update();
-	if (stageTitleTimer_ >= kStageTitleDelay_ + kStageTitleDuration_)
+	if (stageTitleTimer_ >= kStageTitleDelay + kStageTitleDuration)
 	{
 		isStageTitleTimerActive_ = false;
 	}
@@ -486,7 +486,7 @@ void GamePlayScene::UpdateStageTitle(float deltaTime)
 
 void GamePlayScene::DrawStageTitle()
 {
-	if (!isStageTitleTimerActive_ || !stageTitleText_ || stageTitleTimer_ < kStageTitleDelay_)
+	if (!isStageTitleTimerActive_ || !stageTitleText_ || stageTitleTimer_ < kStageTitleDelay)
 	{
 		return;
 	}
@@ -655,8 +655,8 @@ void GamePlayScene::Update(const float& deltaTime)
 
 	/*worldMatrixSphere = MakeAffineMatrix(transformSphere.scale, transformSphere.rotate, transformSphere.translate);
 	wvpMatrixSphere = Multiply(worldMatrixSphere, Multiply(viewMatrix, projectionMatrix));
-	transformationMatrixDataSphere->World = worldMatrixSphere;
-	transformationMatrixDataSphere->WVP = wvpMatrixSphere;*/
+	transformationMatrixDataSphere->world = worldMatrixSphere;
+	transformationMatrixDataSphere->wvp = wvpMatrixSphere;*/
 
 
 
@@ -938,7 +938,7 @@ void GamePlayScene::Draw(Dict::CanvasId canvasId)
 {
 	const SequencePolicy policy = GetCurrentPolicy();
 
-	if (canvasId == Dict::BuiltinCanvas::UI)
+	if (canvasId == Dict::BuiltinCanvas::kUI)
 	{
 		if (policy.hud == HudVisibility::Visible)
 		{

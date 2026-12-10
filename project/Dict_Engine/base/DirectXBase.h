@@ -21,7 +21,7 @@
 #include "d3dx12.h"
 #include <vector>
 
-#include "myMath.h"
+#include "MyMath.h"
 
 #include "queue"
 

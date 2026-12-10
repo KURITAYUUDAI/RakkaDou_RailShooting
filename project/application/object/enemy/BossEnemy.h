@@ -60,8 +60,8 @@ protected:
 	Dict::Vector3 GetVisualRotationOffset() const override;
 
 private:
-	static constexpr float kDirectionEpsilon_ = 0.0001f;
-	static constexpr float kDurationEpsilon_ = 0.001f;
+	static constexpr float kDirectionEpsilon = 0.0001f;
+	static constexpr float kDurationEpsilon = 0.001f;
 
 	enum class DefeatedPhase
 	{
@@ -92,10 +92,10 @@ private:
 
 	bool isDamageReactionActive_ = false;
 	float damageReactionTimer_ = 0.0f;
-	static constexpr float kDamageReactionAngle_ = -Dict::pi / 6.0f;
-	static constexpr float kDamageReactionImpactDuration_ = 0.12f;
-	static constexpr float kDamageReactionDuration_ = 1.0f;
-	static constexpr float kAnimationFrameRate_ = 24.0f;
+	static constexpr float kDamageReactionAngle = -Dict::kPi / 6.0f;
+	static constexpr float kDamageReactionImpactDuration = 0.12f;
+	static constexpr float kDamageReactionDuration = 1.0f;
+	static constexpr float kAnimationFrameRate = 24.0f;
 
 	DefeatedPhase defeatedPhase_ = DefeatedPhase::Recoil;
 	float defeatedPhaseTimer_ = 0.0f;
@@ -106,12 +106,12 @@ private:
 	float defeatedRailStartZ_ = 0.0f;
 	float defeatedRailTargetTravelDistance_ = 0.0f;
 	float defeatedRailTravelDistance_ = 0.0f;
-	static constexpr float kDefeatedRecoilImpactDuration_ = 0.12f;
-	static constexpr float kDefeatedRecoilDuration_ = 0.5f;
-	static constexpr float kDefeatedSequenceDuration_ = 2.5f;
-	static constexpr float kDefeatedMaxAngularSpeed_ = Dict::pi / 1.0f;
-	static constexpr float kDefeatedSpinAccelerationDuration_ = 1.0f;
-	static constexpr float kDefeatedFogMargin_ = 5.0f;
-	static constexpr float kDefeatedRailSearchStep_ = 1.0f;
-	static constexpr float kDefeatedRailSearchLimit_ = 10000.0f;
+	static constexpr float kDefeatedRecoilImpactDuration = 0.12f;
+	static constexpr float kDefeatedRecoilDuration = 0.5f;
+	static constexpr float kDefeatedSequenceDuration = 2.5f;
+	static constexpr float kDefeatedMaxAngularSpeed = Dict::kPi / 1.0f;
+	static constexpr float kDefeatedSpinAccelerationDuration = 1.0f;
+	static constexpr float kDefeatedFogMargin = 5.0f;
+	static constexpr float kDefeatedRailSearchStep = 1.0f;
+	static constexpr float kDefeatedRailSearchLimit = 10000.0f;
 };

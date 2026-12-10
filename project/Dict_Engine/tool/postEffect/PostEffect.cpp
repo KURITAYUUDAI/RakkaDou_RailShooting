@@ -34,10 +34,10 @@ void PostEffect::BeginFullscreenPass(
 	auto* commandList = DirectXBase::GetInstance()->GetCommandList();
 	auto* srvManager = SrvManager::GetInstance();
 	const float clearColor[4] = {
-		kClearColor_.x,
-		kClearColor_.y,
-		kClearColor_.z,
-		kClearColor_.w,
+		kClearColor.x,
+		kClearColor.y,
+		kClearColor.z,
+		kClearColor.w,
 	};
 
 	commandList->ClearRenderTargetView(destinationRtv, clearColor, 0, nullptr);

@@ -40,7 +40,7 @@ void RadialBlur::Pass(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
     UpdateConstantBuffer();
 	DrawFullscreenPass(
-		destRTV, srcSRVIndex, kPsoName_,
+		destRTV, srcSRVIndex, kPsoName,
 		constantBufferResource_->GetGPUVirtualAddress());
 }
 
@@ -105,7 +105,7 @@ void RadialBlur::RegisterPSOs()
     config.rootSignatureGenerator = makeRootSignature;
     config.inputLayoutGenerator = makeInputLayout;
     config.depthEnable = false;
-    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName, config);
 }
 
 void RadialBlur::UpdateConstantBuffer()

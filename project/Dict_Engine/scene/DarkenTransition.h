@@ -1,6 +1,6 @@
 #pragma once
 #include "TransitionTrack.h"
-#include "myMath.h"
+#include "MyMath.h"
 #include "PostEffectController.h"
 #include "Darken.h"
 

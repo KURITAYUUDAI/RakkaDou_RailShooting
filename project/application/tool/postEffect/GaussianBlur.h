@@ -48,6 +48,6 @@ private:
     BlurParams* constantBufferMappedData_ = nullptr;
     BlurParams  params_;
 
-    const std::string kPsoNameH_ = "GaussianBlurH";
-    const std::string kPsoNameV_ = "GaussianBlurV";
+    const std::string kPsoNameH = "GaussianBlurH";
+    const std::string kPsoNameV = "GaussianBlurV";
 };

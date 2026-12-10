@@ -46,7 +46,7 @@ private:
     DarkenParam* constantBufferMappedData_ = nullptr;
     DarkenParam param_;
 
-    const std::string kPsoName_ = "Darken";
+    const std::string kPsoName = "Darken";
 };
 
 } // namespace Dict

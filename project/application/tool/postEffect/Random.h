@@ -30,6 +30,6 @@ private:
     LONGLONG* constantBufferMappedData_ = nullptr;
     LONGLONG  time_;
 
-    const std::string kPsoName_ = "Random";
+    const std::string kPsoName = "Random";
 };
 

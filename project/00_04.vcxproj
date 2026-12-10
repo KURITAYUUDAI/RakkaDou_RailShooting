@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -238,7 +238,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
-    <ClCompile Include="Dict_Engine\math\myMath.cpp" />
+    <ClCompile Include="Dict_Engine\math\MyMath.cpp" />
     <ClCompile Include="Dict_Engine\base\WindowsAPI.cpp" />
     <ClCompile Include="Dict_Engine\base\StringUtility.cpp" />
     <ClCompile Include="Dict_Engine\2d\SpriteManager.cpp" />
@@ -581,7 +581,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Dict_Engine\base\DirectXBase.h" />
     <ClInclude Include="Dict_Engine\camera\DebugCamera.h" />
     <ClInclude Include="Dict_Engine\io\InputManager.h" />
-    <ClInclude Include="Dict_Engine\math\myMath.h" />
+    <ClInclude Include="Dict_Engine\math\MyMath.h" />
     <ClInclude Include="Dict_Engine\base\WindowsAPI.h" />
     <ClInclude Include="Dict_Engine\base\Logger.h" />
     <ClInclude Include="Dict_Engine\base\StringUtility.h" />

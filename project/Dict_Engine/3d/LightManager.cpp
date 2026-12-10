@@ -135,50 +135,50 @@ void LightManager::Update()
 
 void LightManager::SetCBufferLightsResource(UINT RootParameterIndex)
 {
-	DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootConstantBufferView(RootParameterIndex, LightsResource_->GetGPUVirtualAddress());
+	DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootConstantBufferView(RootParameterIndex, lightsResource_->GetGPUVirtualAddress());
 }
 
 void LightManager::CreateLightResource()
 {
 	// 光源リソースを作成する
-	LightsResource_ = DirectXBase::GetInstance()->CreateBufferResource(sizeof(ConstBufferLights));
+	lightsResource_ = DirectXBase::GetInstance()->CreateBufferResource(sizeof(ConstBufferLights));
 	// LightResourceにデータを書き込むためのアドレスを取得してlightDataに割り当てる
-	LightsResource_->Map(0, nullptr, reinterpret_cast<void**>(&lightsData));
+	lightsResource_->Map(0, nullptr, reinterpret_cast<void**>(&lightsData_));
 
 	// 平行光源データの初期値を書き込む
-	lightsData->directionalLight.color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
-	lightsData->directionalLight.direction = Vector3{ 0.0f, -1.0f, 0.0f };
-	lightsData->directionalLight.intensity = 0.0f;
+	lightsData_->directionalLight.color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
+	lightsData_->directionalLight.direction = Vector3{ 0.0f, -1.0f, 0.0f };
+	lightsData_->directionalLight.intensity = 0.0f;
 
 	// ポイントライトの初期値を書き込む
 	for (uint32_t i = 0; i < kMaxPointLights; ++i)
 	{
-		lightsData->pointLights[i].color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
-		lightsData->pointLights[i].position = Vector3{ 0.0f, 0.0f, 0.0f };
-		lightsData->pointLights[i].intensity = 0.0f;
-		lightsData->pointLights[i].radius = 1.0f;
-		lightsData->pointLights[i].decay = 1.0f;
+		lightsData_->pointLights[i].color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
+		lightsData_->pointLights[i].position = Vector3{ 0.0f, 0.0f, 0.0f };
+		lightsData_->pointLights[i].intensity = 0.0f;
+		lightsData_->pointLights[i].radius = 1.0f;
+		lightsData_->pointLights[i].decay = 1.0f;
 	}
 
 	// 現在有効なポイントライト数の初期値を書き込む
-	lightsData->numPointLights = 0;
+	lightsData_->numPointLights = 0;
 
 	// スポットライトの初期値を書き込む
 	for (uint32_t i = 0; i < kMaxSpotLights; ++i)
 	{
-		lightsData->spotLights[i].color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
-		lightsData->spotLights[i].position = Vector3{ 0.0f, 0.0f, 0.0f };
-		lightsData->spotLights[i].intensity = 0.0f;
-		lightsData->spotLights[i].direction = Vector3{ 0.0f, -1.0f, 0.0f };
-		lightsData->spotLights[i].distance = 1.0f;
-		lightsData->spotLights[i].decay = 1.0f;
-		lightsData->spotLights[i].cosAngle = std::cos(DirectX::XMConvertToRadians(30.0f));
+		lightsData_->spotLights[i].color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
+		lightsData_->spotLights[i].position = Vector3{ 0.0f, 0.0f, 0.0f };
+		lightsData_->spotLights[i].intensity = 0.0f;
+		lightsData_->spotLights[i].direction = Vector3{ 0.0f, -1.0f, 0.0f };
+		lightsData_->spotLights[i].distance = 1.0f;
+		lightsData_->spotLights[i].decay = 1.0f;
+		lightsData_->spotLights[i].cosAngle = std::cos(DirectX::XMConvertToRadians(30.0f));
 		// falloffが始まる角度をangleと一致させたら0除算が発生するので注意
-		lightsData->spotLights[i].cosFalloff = std::cos(DirectX::XMConvertToRadians(20.0f));
+		lightsData_->spotLights[i].cosFalloff = std::cos(DirectX::XMConvertToRadians(20.0f));
 	}
 
 	// 現在有効なスポットライト数の初期値を書き込む
-	lightsData->numSpotLights = 0;
+	lightsData_->numSpotLights = 0;
 }
 
 } // namespace Dict

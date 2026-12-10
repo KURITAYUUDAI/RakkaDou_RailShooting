@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 #include <functional>
-#include "myMath.h"
+#include "MyMath.h"
 
 namespace Dict
 {
@@ -116,10 +116,10 @@ protected:
 		D3D12_GPU_VIRTUAL_ADDRESS constantBufferAddress);
     
     // テクスチャフォーマット（OffscreenRenderに合わせる）
-    static const DXGI_FORMAT    kFormat_ = DXGI_FORMAT_R16G16B16A16_FLOAT;
+    static const DXGI_FORMAT    kFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
     // クリアカラー
-    static constexpr Vector4      kClearColor_ = { 0.0f, 0.0f, 0.0f, 1.0f };
+    static constexpr Vector4      kClearColor = { 0.0f, 0.0f, 0.0f, 1.0f };
 
 private:
     std::string name_;

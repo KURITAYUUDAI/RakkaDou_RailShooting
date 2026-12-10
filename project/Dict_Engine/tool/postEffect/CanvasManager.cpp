@@ -36,7 +36,7 @@ void CanvasManager::Initialize(uint32_t width, uint32_t height)
 	worldDesc.useDepth = true;
 	worldDesc.compositeBlend = PSOManager::BlendMode::None;
 	CreateCanvasWithId(
-		BuiltinCanvas::World,
+		BuiltinCanvas::kWorld,
 		worldDesc,
 		&PostEffectManager::GetInstance()->GetDefaultChain());
 
@@ -46,7 +46,7 @@ void CanvasManager::Initialize(uint32_t width, uint32_t height)
 	uiDesc.clearColor = { 0.0f, 0.0f, 0.0f, 0.0f };
 	uiDesc.useDepth = false;
 	uiDesc.compositeBlend = PSOManager::BlendMode::Normal;
-	CreateCanvasWithId(BuiltinCanvas::UI, uiDesc, nullptr);
+	CreateCanvasWithId(BuiltinCanvas::kUI, uiDesc, nullptr);
 
 	isReady_ = true;
 }
@@ -141,7 +141,7 @@ const RenderCanvas* CanvasManager::GetCanvas(CanvasId id) const
 
 PostEffectChain* CanvasManager::GetPostEffectChain(CanvasId id)
 {
-	if (id == BuiltinCanvas::Final)
+	if (id == BuiltinCanvas::kFinal)
 	{
 		return &finalChain_;
 	}
@@ -151,7 +151,7 @@ PostEffectChain* CanvasManager::GetPostEffectChain(CanvasId id)
 
 const PostEffectChain* CanvasManager::GetPostEffectChain(CanvasId id) const
 {
-	if (id == BuiltinCanvas::Final)
+	if (id == BuiltinCanvas::kFinal)
 	{
 		return &finalChain_;
 	}

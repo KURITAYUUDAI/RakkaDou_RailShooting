@@ -69,7 +69,7 @@ public:	// 外部入出力
 public:	// 動的変数
 
 	// SRVインデックスの開始番号
-	static uint32_t kSRVIndexTop;
+	static uint32_t srvIndexTop_;
 
 
 private:

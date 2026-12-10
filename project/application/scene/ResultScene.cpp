@@ -20,9 +20,9 @@ void ResultScene::Initialize()
 	// シーン初期化始め
 	camera_ = std::make_unique<Dict::Camera>();
 	camera_->Initialize();
-	/*camera_->SetRotate({ pi / 3.0f, pi, 0.0f });
+	/*camera_->SetRotate({ kPi / 3.0f, kPi, 0.0f });
 	camera_->SetTranslate({ 0.0f, 9.0f, 5.0f });*/
-	camera_->SetRotate({ 0.0f, Dict::pi, 0.0f });
+	camera_->SetRotate({ 0.0f, Dict::kPi, 0.0f });
 	camera_->SetTranslate({ 0.0f, 0.0f, 15.0f });
 
 
@@ -267,8 +267,8 @@ void ResultScene::Update(const float& deltaTime)
 
 	/*worldMatrixSphere = MakeAffineMatrix(transformSphere.scale, transformSphere.rotate, transformSphere.translate);
 	wvpMatrixSphere = Multiply(worldMatrixSphere, Multiply(viewMatrix, projectionMatrix));
-	transformationMatrixDataSphere->World = worldMatrixSphere;
-	transformationMatrixDataSphere->WVP = wvpMatrixSphere;*/
+	transformationMatrixDataSphere->world = worldMatrixSphere;
+	transformationMatrixDataSphere->wvp = wvpMatrixSphere;*/
 
 	mousePosition_.x = static_cast<float>(inputManager_->MousePoint().x);
 	mousePosition_.y = static_cast<float>(inputManager_->MousePoint().y);
@@ -310,7 +310,7 @@ void ResultScene::FinishFadeIn()
 
 void ResultScene::Draw(Dict::CanvasId canvasId)
 {
-	if (canvasId != Dict::BuiltinCanvas::World)
+	if (canvasId != Dict::BuiltinCanvas::kWorld)
 	{
 		return;
 	}

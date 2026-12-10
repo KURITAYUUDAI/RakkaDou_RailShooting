@@ -70,16 +70,16 @@ void Sprite::Update()
 
 	const DirectX::TexMetadata& metaData =
 		TextureManager::GetInstance()->GetMetaData(textureFilePath_);
-	float tex_left = textureLeftTop_.x / metaData.width;
-	float tex_right = (textureLeftTop_.x + textureSize_.x) / metaData.width;
-	float tex_top = textureLeftTop_.y / metaData.height;
-	float tex_bottom = (textureLeftTop_.y + textureSize_.y) / metaData.height;
+	float texLeft = textureLeftTop_.x / metaData.width;
+	float texRight = (textureLeftTop_.x + textureSize_.x) / metaData.width;
+	float texTop = textureLeftTop_.y / metaData.height;
+	float texBottom = (textureLeftTop_.y + textureSize_.y) / metaData.height;
 
 	// 頂点リソースにデータを書き込む
-	vertexData_[0].texcoord = { tex_left, tex_bottom };
-	vertexData_[1].texcoord = { tex_left, tex_top };
-	vertexData_[2].texcoord = { tex_right, tex_bottom };
-	vertexData_[3].texcoord = { tex_right, tex_top };
+	vertexData_[0].texcoord = { texLeft, texBottom };
+	vertexData_[1].texcoord = { texLeft, texTop };
+	vertexData_[2].texcoord = { texRight, texBottom };
+	vertexData_[3].texcoord = { texRight, texTop };
 
 	uvTransformMatrix_ = MakeScaleMatrix(uvTransform_.scale);
 	uvTransformMatrix_ = Multiply(uvTransformMatrix_, MakeRotateZMatrix(uvTransform_.rotate.z));

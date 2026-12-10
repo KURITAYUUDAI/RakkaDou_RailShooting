@@ -5,7 +5,7 @@
 #include <memory>
 
 #include "json.hpp"
-#include "myMath.h"
+#include "MyMath.h"
 
 namespace Dict
 {

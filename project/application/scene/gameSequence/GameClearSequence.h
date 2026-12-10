@@ -2,7 +2,7 @@
 
 #include "GamePlaySequence.h"
 #include "PostEffectController.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <memory>
 

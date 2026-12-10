@@ -196,7 +196,7 @@ void PostEffectManager::RegisterPassthroughPSO()
 
     config.depthEnable = false;
 
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoNamePassthrough_, config);
+    PSOManager::GetInstance()->RegisterPSOConfig(kPsoNamePassthrough, config);
 }
 
 std::unique_ptr<PostEffect> PostEffectManager::CreateEffect(

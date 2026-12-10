@@ -459,11 +459,11 @@ void StageEntrySequence::UpdateLookDownCamera()
 
 void StageEntrySequence::UpdateEntryObjects()
 {
-	constexpr float doorHalfWidth = 2.0f;
+	constexpr float kDoorHalfWidth = 2.0f;
 	const float leftHingeX = config_.doorPosition.x - 4.0f;
 	const float rightHingeX = config_.doorPosition.x + 4.0f;
-	const float leftAngle = -doorProgress_ * (Dict::pi / 2.0f);
-	const float rightAngle = doorProgress_ * (Dict::pi / 2.0f);
+	const float leftAngle = -doorProgress_ * (Dict::kPi / 2.0f);
+	const float rightAngle = doorProgress_ * (Dict::kPi / 2.0f);
 
 	backdrop_->SetTranslate({
 		config_.doorPosition.x,
@@ -477,15 +477,15 @@ void StageEntrySequence::UpdateEntryObjects()
 	});
 	leftDoor_->SetRotate({ 0.0f, leftAngle, 0.0f });
 	leftDoor_->SetTranslate({
-		leftHingeX + std::cos(leftAngle) * doorHalfWidth,
+		leftHingeX + std::cos(leftAngle) * kDoorHalfWidth,
 		config_.doorPosition.y,
-		config_.doorPosition.z - std::sin(leftAngle) * doorHalfWidth,
+		config_.doorPosition.z - std::sin(leftAngle) * kDoorHalfWidth,
 	});
 	rightDoor_->SetRotate({ 0.0f, rightAngle, 0.0f });
 	rightDoor_->SetTranslate({
-		rightHingeX - std::cos(rightAngle) * doorHalfWidth,
+		rightHingeX - std::cos(rightAngle) * kDoorHalfWidth,
 		config_.doorPosition.y,
-		config_.doorPosition.z + std::sin(rightAngle) * doorHalfWidth,
+		config_.doorPosition.z + std::sin(rightAngle) * kDoorHalfWidth,
 	});
 	doorFrames_[0]->SetTranslate({
 		config_.doorPosition.x - 4.3f,

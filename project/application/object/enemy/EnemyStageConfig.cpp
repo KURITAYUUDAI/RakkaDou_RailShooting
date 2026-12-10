@@ -12,7 +12,7 @@
 
 namespace
 {
-	using json = nlohmann::json;
+	using Json = nlohmann::json;
 	constexpr size_t kSmallEnemyRoleCount =
 		static_cast<size_t>(SmallEnemyRole::Count);
 	using SmallEnemyRoleConfigs = std::array<EnemyCreateConfig, kSmallEnemyRoleCount>;
@@ -98,7 +98,7 @@ namespace
 		return static_cast<size_t>(role);
 	}
 
-	Dict::Vector3 ReadSmallEnemyPosition(const json& value, const Dict::Vector3& fallback)
+	Dict::Vector3 ReadSmallEnemyPosition(const Json& value, const Dict::Vector3& fallback)
 	{
 		if (!value.is_array())
 		{
@@ -118,7 +118,7 @@ namespace
 		return role.value_or(SmallEnemyRole::Basic);
 	}
 
-	void ApplyEnemyValues(const json& source, EnemyCreateConfig& config)
+	void ApplyEnemyValues(const Json& source, EnemyCreateConfig& config)
 	{
 		if (source.contains("scale"))
 		{
@@ -244,7 +244,7 @@ bool EnemyStageConfig::Load(const std::string& relativePath)
 
 	try
 	{
-		json root;
+		Json root;
 		input >> root;
 
 		EnemyStageConfig loaded = CreateDefault();
@@ -284,7 +284,7 @@ bool EnemyStageConfig::Load(const std::string& relativePath)
 		if (root.contains("smallEnemies") && root["smallEnemies"].is_array())
 		{
 			loaded.smallEnemies.clear();
-			for (const json& value : root["smallEnemies"])
+			for (const Json& value : root["smallEnemies"])
 			{
 				const std::string roleName = value.value("role", "basic");
 				bool recognized = false;

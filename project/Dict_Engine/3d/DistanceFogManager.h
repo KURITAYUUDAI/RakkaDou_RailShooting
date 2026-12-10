@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DirectXBase.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <cstdint>
 #include <memory>
@@ -49,7 +49,7 @@ public:
 	const Vector4& GetColor() const;
 
 private:
-	static constexpr float kMinimumFogRange_ = 0.001f;
+	static constexpr float kMinimumFogRange = 0.001f;
 
 	static std::unique_ptr<DistanceFogManager> instance_;
 

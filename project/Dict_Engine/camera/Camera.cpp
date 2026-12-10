@@ -46,7 +46,7 @@ void Camera::Update()
 
 	projectionMatrix_ = MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearClip_, farClip_);
 
-	Matrix4x4 backToFrontMatrix = MakeRotateYMatrix(pi);
+	Matrix4x4 backToFrontMatrix = MakeRotateYMatrix(kPi);
 	billboardMatrix_ = Multiply(backToFrontMatrix, worldMatrix_);
 	billboardMatrix_.m[3][0] = 0.0f;
 	billboardMatrix_.m[3][1] = 0.0f;

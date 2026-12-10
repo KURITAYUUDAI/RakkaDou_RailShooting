@@ -1,7 +1,7 @@
 #pragma once
 #include "DirectXBase.h"
 #include "object3d.h"
-#include "myMath.h"
+#include "MyMath.h"
 #include "Model.h"
 #include <memory>
 #include <vector>
@@ -40,7 +40,7 @@ public:
 	bool IsGameplayCaveScrolling() const { return isGameplayCaveScrolling_; }
 	void SetCaveSpeed(float speed) { caveSpeed_ = speed < 0.0f ? 0.0f : speed; }
 	void SetGameplayCaveEntryMode(bool enabled);
-	float GetGameplayCaveForwardLength() const { return kCaveRecycleHalfDistance_; }
+	float GetGameplayCaveForwardLength() const { return kCaveRecycleHalfDistance; }
 
 private:
 	friend class GameplayTerrainStrategy;
@@ -91,13 +91,13 @@ private:
 	float caveSpeed_ = 100.0f;
 	bool isGameplayCaveScrolling_ = false;
 	bool isGameplayCaveEntryMode_ = false;
-	static constexpr size_t kCaveObjectCount_ = 20;
-	static constexpr float kCaveSegmentLength_ = 50.0f;
-	static constexpr float kCaveRecycleDistance_ =
-		kCaveSegmentLength_ * static_cast<float>(kCaveObjectCount_);
-	static constexpr float kCaveRecycleHalfDistance_ = kCaveRecycleDistance_ * 0.5f;
-	static constexpr float kOutFieldBoundingRadius_ = 55.3f;
-	static constexpr float kOutFieldVisibilityMargin_ = kCaveSegmentLength_;
+	static constexpr size_t kCaveObjectCount = 20;
+	static constexpr float kCaveSegmentLength = 50.0f;
+	static constexpr float kCaveRecycleDistance =
+		kCaveSegmentLength * static_cast<float>(kCaveObjectCount);
+	static constexpr float kCaveRecycleHalfDistance = kCaveRecycleDistance * 0.5f;
+	static constexpr float kOutFieldBoundingRadius = 55.3f;
+	static constexpr float kOutFieldVisibilityMargin = kCaveSegmentLength;
 
 	bool isDraw_ = true;
 };

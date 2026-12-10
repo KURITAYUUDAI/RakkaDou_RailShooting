@@ -56,14 +56,14 @@ void DistanceFogManager::SetStartDistance(float startDistance)
 	assert(data_);
 	data_->startDistance = std::max(0.0f, startDistance);
 	data_->endDistance =
-		std::max(data_->endDistance, data_->startDistance + kMinimumFogRange_);
+		std::max(data_->endDistance, data_->startDistance + kMinimumFogRange);
 }
 
 void DistanceFogManager::SetEndDistance(float endDistance)
 {
 	assert(data_);
 	data_->endDistance =
-		std::max(endDistance, data_->startDistance + kMinimumFogRange_);
+		std::max(endDistance, data_->startDistance + kMinimumFogRange);
 }
 
 void DistanceFogManager::SetColor(const Vector4& color)

@@ -32,13 +32,13 @@ void WorldTransform::TransferMatrix(const Matrix4x4& viewProjection, const Matri
 {
 	if (worldMatrixMultiply)
 	{
-		transformationMatrixData_->World = *worldMatrixMultiply * worldMatrix_;
-		transformationMatrixData_->WVP = *worldMatrixMultiply * Multiply(worldMatrix_, viewProjection);
+		transformationMatrixData_->world = *worldMatrixMultiply * worldMatrix_;
+		transformationMatrixData_->wvp = *worldMatrixMultiply * Multiply(worldMatrix_, viewProjection);
 		return;
 	}
 	
-	transformationMatrixData_->World = worldMatrix_;
-	transformationMatrixData_->WVP = Multiply(worldMatrix_, viewProjection);
+	transformationMatrixData_->world = worldMatrix_;
+	transformationMatrixData_->wvp = Multiply(worldMatrix_, viewProjection);
 }
 
 //void WorldTransform::UpdateTransform()
@@ -58,14 +58,14 @@ void WorldTransform::TransferMatrix(const Matrix4x4& viewProjection, const Matri
 //		worldMatrix_ = worldMatrix_ * parent_->worldMatrix_;
 //	}
 //
-//	transformationMatrixData_->World = worldMatrix_;	
+//	transformationMatrixData_->world = worldMatrix_;	
 //
 //	lastUpdateFrame_ = currentFrame_;
 //}
 //
 //void WorldTransform::UpdateWVP(const Matrix4x4& viewProjection)
 //{
-//	transformationMatrixData_->WVP = Multiply(worldMatrix_, viewProjection);
+//	transformationMatrixData_->wvp = Multiply(worldMatrix_, viewProjection);
 //}
 
 void WorldTransform::Finalize()
@@ -99,8 +99,8 @@ void WorldTransform::CreateTransformationMatrixResource()
 	transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 
 	// 座標変換行列データの初期値を書き込む
-	transformationMatrixData_->World = MakeIdentity4x4();
-	transformationMatrixData_->WVP = MakeIdentity4x4();
+	transformationMatrixData_->world = MakeIdentity4x4();
+	transformationMatrixData_->wvp = MakeIdentity4x4();
 }
 
 } // namespace Dict

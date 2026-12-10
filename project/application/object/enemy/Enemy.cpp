@@ -174,7 +174,7 @@ void Enemy::Initialize(const EnemyCreateConfig& config)
 	Dict::ParticleManager::GetInstance()->SetScaleOverLife(
 		"enemy_hit_ring", kEnemyHitStartScale, kEnemyHitEndScale);
 	Dict::ParticleManager::GetInstance()->SetParticleLifeTime(
-		"enemy_hit_ring", kHitCircleDuration_);
+		"enemy_hit_ring", kHitCircleDuration);
 	Dict::ParticleManager::GetInstance()->SetBlendMode(
 		"enemy_hit_ring", Dict::PSOManager::BlendMode::Add);
 
@@ -255,7 +255,7 @@ void Enemy::Update(const float& deltaTime, const EnemyUpdateContext& context)
 	Dict::ParticleManager::GetInstance()->UpdateParticleParent(
 		particleParentHandle_, object3d_->GetWorldTransform()->GetWorldMatrix());
 	const Dict::Vector3 currentWorldPosition = GetWorldPosition();
-	if (hasWorldVelocitySample_ && deltaTime_ > kTimeEpsilon_)
+	if (hasWorldVelocitySample_ && deltaTime_ > kTimeEpsilon)
 	{
 		worldVelocity_ = (currentWorldPosition - previousWorldPosition) / deltaTime_;
 	}
@@ -357,7 +357,7 @@ void Enemy::OnCollision(
 	if (damageTimer_ == 0.0f && other->GetDamage() > 0)
 	{
 		Damage(other->GetDamage(), contact.position);
-		damageTimer_ = kDamageInvincible_;
+		damageTimer_ = kDamageInvincible;
 		//PlaySEHit();
 	}
 	if (hitPoint_ <= 0)
@@ -392,10 +392,10 @@ void Enemy::Damage(int damage, const Dict::Vector3& hitPosition)
 	// コライダー表面はモデル表面より外側にあるため、敵原点側へ寄せて
 	// ビルボードのヒットエフェクトが手前に浮いて見えるのを抑える。
 	const Dict::Vector3 localHitPosition =
-		localContactPosition * kHitEffectPositionRatio_;
+		localContactPosition * kHitEffectPositionRatio;
 	slashEmitter_->SetTranslate(localHitPosition);
 	slashEmitter_->EmitSlash(
-		{ 1.0f, 1.0f, 1.0f, 1.0f }, 2.0f, kHitCircleDuration_);
+		{ 1.0f, 1.0f, 1.0f, 1.0f }, 2.0f, kHitCircleDuration);
 	SpawnHitCircle(localHitPosition);
 
 	if (eventBus_)
@@ -436,7 +436,7 @@ void Enemy::UpdateDefeatedSequence(float deltaTime)
 	deathEffectElapsedTime_ += deltaTime;
 	dissolveParams_.threshold = GetDeathEffectProgress();
 	ApplyVisualColor();
-	if (deathEffectElapsedTime_ >= kDeathEffectDuration_)
+	if (deathEffectElapsedTime_ >= kDeathEffectDuration)
 	{
 		FinishDefeatedSequenceAndRemove();
 	}
@@ -499,7 +499,7 @@ void Enemy::SpawnHitCircle(const Dict::Vector3& localHitPosition)
 		{ { 0.2f, 0.2f, 0.2f }, {}, localHitPosition },
 		{},
 		{ 1.0f, 1.0f, 1.0f, 1.0f },
-		kHitCircleDuration_,
+		kHitCircleDuration,
 		particleParentHandle_);
 }
 
@@ -526,7 +526,7 @@ void Enemy::FinishDefeatedSequenceAndRemove()
 float Enemy::GetDeathEffectProgress() const
 {
 	return std::clamp(
-		deathEffectElapsedTime_ / kDeathEffectDuration_, 0.0f, 1.0f);
+		deathEffectElapsedTime_ / kDeathEffectDuration, 0.0f, 1.0f);
 }
 
 void Enemy::UpdateCameraFade()
@@ -537,7 +537,7 @@ void Enemy::UpdateCameraFade()
 	const float nearDistance = std::min(fadeNearDistance_, fadeFarDistance_);
 	const float farDistance = std::max(fadeNearDistance_, fadeFarDistance_);
 	const float range =
-		std::max(farDistance - nearDistance, kDirectionEpsilon_);
+		std::max(farDistance - nearDistance, kDirectionEpsilon);
 	const float fade = std::clamp((distance - nearDistance) / range, 0.0f, 1.0f);
 	ApplyVisualColor(minimumAlpha_ + (1.0f - minimumAlpha_) * fade);
 }
@@ -575,7 +575,7 @@ const Dict::Vector3 Enemy::GetWorldRotate() const
 	// 行列からエウラー角を計算する（一般的な公式に基づく抽出）
 	// ※アークサイン等を使うため、XYZの回転順序に依存します
 	worldRotEuler.y = std::asin(-worldMatrix.m[0][2]);
-	if (std::cos(worldRotEuler.y) > kDirectionEpsilon_) {
+	if (std::cos(worldRotEuler.y) > kDirectionEpsilon) {
 		worldRotEuler.x = std::atan2(worldMatrix.m[1][2], worldMatrix.m[2][2]);
 		worldRotEuler.z = std::atan2(worldMatrix.m[0][1], worldMatrix.m[0][0]);
 	} else {

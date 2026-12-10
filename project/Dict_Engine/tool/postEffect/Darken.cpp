@@ -42,7 +42,7 @@ void Darken::Pass(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
     UpdateConstantBuffer();
 	DrawFullscreenPass(
-		destRTV, srcSRVIndex, kPsoName_,
+		destRTV, srcSRVIndex, kPsoName,
 		constantBufferResource_->GetGPUVirtualAddress());
 }
 
@@ -106,7 +106,7 @@ void Darken::RegisterPSOs()
     config.rootSignatureGenerator = makeRootSignature;
     config.inputLayoutGenerator = makeInputLayout;
     config.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+    PSOManager::GetInstance()->RegisterPSOConfig(kPsoName, config);
 }
 
 void Darken::UpdateConstantBuffer()

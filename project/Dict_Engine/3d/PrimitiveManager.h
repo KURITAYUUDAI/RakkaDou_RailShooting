@@ -1,6 +1,6 @@
 #pragma once
 #include "DirectXBase.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <memory>
 #include <cstdint>
@@ -71,7 +71,7 @@ public:
 
 		// 角度範囲（ラジアン、デフォルトは全周）
 		float startAngle = 0.0f;
-		float endAngle = 2.0f * pi;
+		float endAngle = 2.0f * kPi;
 
 		// UV スケール
 		float uvScaleU = 1.0f;
@@ -119,7 +119,7 @@ public:
 
 		// 角度範囲（ラジアン、デフォルトは全周）
 		float startAngle = 0.0f;
-		float endAngle = 2.0f * pi;
+		float endAngle = 2.0f * kPi;
 
 		// UV スケール
 		float uvScaleU = 1.0f;

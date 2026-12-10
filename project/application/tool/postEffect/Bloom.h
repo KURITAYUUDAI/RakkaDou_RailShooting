@@ -50,9 +50,9 @@ private:
 
     uint32_t mainSceneSRVIndex_ = 0;
 
-    const std::string kPsoNameBlurH_ = "BloomBlurH";
-    const std::string kPsoNameExtract_ = "BloomExtract";
-    const std::string kPsoNameComposite_ = "BloomComposite";
+    const std::string kPsoNameBlurH = "BloomBlurH";
+    const std::string kPsoNameExtract = "BloomExtract";
+    const std::string kPsoNameComposite = "BloomComposite";
 
 };
 

@@ -42,7 +42,7 @@ std::vector<std::vector<PostEffect::PassBarrier>> Dissolve::GetBarriers()
 
 void Dissolve::Pass(D3D12_CPU_DESCRIPTOR_HANDLE destRTV, uint32_t srcSRVIndex)
 {
-	BeginFullscreenPass(destRTV, srcSRVIndex, kPsoName_);
+	BeginFullscreenPass(destRTV, srcSRVIndex, kPsoName);
 	DissolveManager::GetInstance()->SetCbufferDissolveResource(1, params_);
     DissolveManager::GetInstance()->SetCbufferMaskTexture(2, maskTextureFilePath_);
 	DrawFullscreenTriangle();
@@ -108,7 +108,7 @@ void Dissolve::RegisterPSOs()
     config.rootSignatureGenerator = makeRootSignature;
     config.inputLayoutGenerator = makeInputLayout;
     config.depthEnable = false;
-    PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, config);
+    PSOManager::GetInstance()->RegisterPSOConfig(kPsoName, config);
 }
 
 } // namespace Dict

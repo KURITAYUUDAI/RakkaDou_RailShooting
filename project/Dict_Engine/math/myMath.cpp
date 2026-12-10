@@ -1,5 +1,5 @@
 #define NOMINAMX
-#include "myMath.h"
+#include "MyMath.h"
 
 namespace Dict
 {
@@ -194,7 +194,7 @@ Matrix4x4 Inverse(const Matrix4x4& a)
 }
 
 // 3×3 の小行列式を計算するヘルパー
-float det3(const Matrix4x4& a,
+float Det3(const Matrix4x4& a,
 	int r0, int c0,
 	int r1, int c1,
 	int r2, int c2)
@@ -210,32 +210,32 @@ Matrix4x4 Inverse4(const Matrix4x4& a)
 {
 	// 行列式を 1 行目展開で計算
 	float A =
-		a.m[0][0] * det3(a, 1, 1, 2, 2, 3, 3)
-		- a.m[0][1] * det3(a, 1, 0, 2, 2, 3, 3)
-		+ a.m[0][2] * det3(a, 1, 0, 2, 1, 3, 3)
-		- a.m[0][3] * det3(a, 1, 0, 2, 1, 3, 2);
+		a.m[0][0] * Det3(a, 1, 1, 2, 2, 3, 3)
+		- a.m[0][1] * Det3(a, 1, 0, 2, 2, 3, 3)
+		+ a.m[0][2] * Det3(a, 1, 0, 2, 1, 3, 3)
+		- a.m[0][3] * Det3(a, 1, 0, 2, 1, 3, 2);
 
 	// 余因子行列 C を求める
 	Matrix4x4 C;
-	C.m[0][0] = det3(a, 1, 1, 2, 2, 3, 3);
-	C.m[0][1] = -det3(a, 0, 1, 2, 2, 3, 3);
-	C.m[0][2] = det3(a, 0, 1, 1, 2, 3, 3);
-	C.m[0][3] = -det3(a, 0, 1, 1, 2, 2, 3);
+	C.m[0][0] = Det3(a, 1, 1, 2, 2, 3, 3);
+	C.m[0][1] = -Det3(a, 0, 1, 2, 2, 3, 3);
+	C.m[0][2] = Det3(a, 0, 1, 1, 2, 3, 3);
+	C.m[0][3] = -Det3(a, 0, 1, 1, 2, 2, 3);
 
-	C.m[1][0] = -det3(a, 1, 0, 2, 2, 3, 3);
-	C.m[1][1] = det3(a, 0, 0, 2, 2, 3, 3);
-	C.m[1][2] = -det3(a, 0, 0, 1, 2, 3, 3);
-	C.m[1][3] = det3(a, 0, 0, 1, 2, 2, 3);
+	C.m[1][0] = -Det3(a, 1, 0, 2, 2, 3, 3);
+	C.m[1][1] = Det3(a, 0, 0, 2, 2, 3, 3);
+	C.m[1][2] = -Det3(a, 0, 0, 1, 2, 3, 3);
+	C.m[1][3] = Det3(a, 0, 0, 1, 2, 2, 3);
 
-	C.m[2][0] = det3(a, 1, 0, 2, 1, 3, 3);
-	C.m[2][1] = -det3(a, 0, 0, 2, 1, 3, 3);
-	C.m[2][2] = det3(a, 0, 0, 1, 1, 3, 3);
-	C.m[2][3] = -det3(a, 0, 0, 1, 1, 2, 3);
+	C.m[2][0] = Det3(a, 1, 0, 2, 1, 3, 3);
+	C.m[2][1] = -Det3(a, 0, 0, 2, 1, 3, 3);
+	C.m[2][2] = Det3(a, 0, 0, 1, 1, 3, 3);
+	C.m[2][3] = -Det3(a, 0, 0, 1, 1, 2, 3);
 
-	C.m[3][0] = -det3(a, 1, 0, 2, 1, 3, 2);
-	C.m[3][1] = det3(a, 0, 0, 2, 1, 3, 2);
-	C.m[3][2] = -det3(a, 0, 0, 1, 1, 3, 2);
-	C.m[3][3] = det3(a, 0, 0, 1, 1, 2, 2);
+	C.m[3][0] = -Det3(a, 1, 0, 2, 1, 3, 2);
+	C.m[3][1] = Det3(a, 0, 0, 2, 1, 3, 2);
+	C.m[3][2] = -Det3(a, 0, 0, 1, 1, 3, 2);
+	C.m[3][3] = Det3(a, 0, 0, 1, 1, 2, 2);
 
 	// 余因子行列の転置（＝随伴行列）を行列式で割る
 	Matrix4x4 inv;
@@ -386,8 +386,8 @@ Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector3& rotate, const Ve
 	return m;
 }
 
-// cot（コタンジェント）関数が無いので作る
-float cot(float theta)
+// Cot（コタンジェント）関数が無いので作る
+float Cot(float theta)
 {
 	return 1.0f / std::tan(theta);
 }
@@ -397,8 +397,8 @@ Matrix4x4 MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip
 {
 	return
 	{
-		(1.0f / aspectRatio) * cot(fovY / 2.0f), 0.0f, 0.0f, 0.0f,
-		0.0f, cot(fovY / 2.0f), 0.0f, 0.0f,
+		(1.0f / aspectRatio) * Cot(fovY / 2.0f), 0.0f, 0.0f, 0.0f,
+		0.0f, Cot(fovY / 2.0f), 0.0f, 0.0f,
 		0.0f, 0.0f, farClip / (farClip - nearClip), 1.0f,
 		0.0f, 0.0f, (-nearClip * farClip) / (farClip - nearClip), 0.0f,
 	};
@@ -822,10 +822,10 @@ bool IsCollision(const OBB (&obb)[2])
 			}
 
 			// 最小値と最大値を求める
-			auto it_max = std::max_element(projection.begin(), projection.end());
-			max[index] = (it_max != projection.end()) ? *it_max : 0.0f;
-			auto it_min = std::min_element(projection.begin(), projection.end());
-			min[index] = (it_min != projection.end()) ? *it_min : 0.0f;
+			auto maxIterator = std::max_element(projection.begin(), projection.end());
+			max[index] = (maxIterator != projection.end()) ? *maxIterator : 0.0f;
+			auto minIterator = std::min_element(projection.begin(), projection.end());
+			min[index] = (minIterator != projection.end()) ? *minIterator : 0.0f;
 			L[index] = max[index] - min[index];
 		}
 

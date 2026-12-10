@@ -1,6 +1,6 @@
 #pragma once
 
-#include "myMath.h"
+#include "MyMath.h"
 
 struct EnemyUpdateContext
 {

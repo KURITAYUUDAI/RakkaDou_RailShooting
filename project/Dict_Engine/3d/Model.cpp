@@ -514,13 +514,13 @@ void Model::CreateSphere()
 	//	reinterpret_cast<void**>(&vertexData_));
 
 	//// 経度分割1つ分の角度 Φ
-	//const float kLonEvery = pi * 2.0f / static_cast<float>(kSubdivision);
+	//const float kLonEvery = kPi * 2.0f / static_cast<float>(kSubdivision);
 	//// 緯度分割1つ分の角度 Θ
-	//const float kLatEvery = pi / static_cast<float>(kSubdivision);
+	//const float kLatEvery = kPi / static_cast<float>(kSubdivision);
 	//// 緯度の方向に分割
 	//for (int latIndex = 0; latIndex < kSubdivision; ++latIndex)
 	//{
-	//	float lat = -pi / 2.0f + kLatEvery * latIndex;
+	//	float lat = -kPi / 2.0f + kLatEvery * latIndex;
 	//	// 経度の方向に分割しながら線を描く
 	//	for (int lonIndex = 0; lonIndex < kSubdivision; ++lonIndex)
 	//	{

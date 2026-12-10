@@ -1,7 +1,7 @@
 #pragma once
 #include "DirectXBase.h"
 #include "object3d.h"
-#include "myMath.h"
+#include "MyMath.h"
 #include "Model.h"
 #include <memory>
 
@@ -218,8 +218,8 @@ protected:
 	void SetBodyCollisionDamage(int damage) { collider_->SetDamage(damage); }
 
 private:
-	static constexpr float kDirectionEpsilon_ = 0.0001f;
-	static constexpr float kTimeEpsilon_ = 0.000001f;
+	static constexpr float kDirectionEpsilon = 0.0001f;
+	static constexpr float kTimeEpsilon = 0.000001f;
 
 	void UpdateObjectTransform();
 	bool BuildRailFollowLocalMatrix(Dict::Matrix4x4& localMatrix);
@@ -269,7 +269,7 @@ private:
 	int maxHitPoint_ = kMaxHitPoint;
 
 	float damageTimer_ = 0.0f;
-	const float kDamageInvincible_ = 0.1f;
+	const float kDamageInvincible = 0.1f;
 
 	// デスフラグ
 	bool isDead_ = false;
@@ -277,10 +277,10 @@ private:
 	// システム的な削除許可フラグ
 	bool isRemove_ = false;
 	float deathEffectElapsedTime_ = 0.0f;
-	static constexpr float kDeathEffectDuration_ = 0.8f;
+	static constexpr float kDeathEffectDuration = 0.8f;
 
-	static constexpr float kHitCircleDuration_ = 0.25f;
-	static constexpr float kHitEffectPositionRatio_ = 0.5f;
+	static constexpr float kHitCircleDuration = 0.25f;
+	static constexpr float kHitEffectPositionRatio = 0.5f;
 
 	bool isHPChanged_ = false;
 

@@ -265,8 +265,8 @@ void ParticleManager::Update(const float& deltaTime)
 				const Matrix4x4& viewProjectionMatrix = CameraManager::GetInstance()->GetMainCamera()->GetViewProjectionMatrix();
 				worldViewProjectionMatrix = Multiply(worldMatrix, viewProjectionMatrix);
 
-				particleGroup.second.instancingData[particleGroup.second.instanceNum].WVP = worldViewProjectionMatrix;
-				particleGroup.second.instancingData[particleGroup.second.instanceNum].World = worldMatrix;
+				particleGroup.second.instancingData[particleGroup.second.instanceNum].wvp = worldViewProjectionMatrix;
+				particleGroup.second.instancingData[particleGroup.second.instanceNum].world = worldMatrix;
 				particleGroup.second.instancingData[particleGroup.second.instanceNum].color = particle.color;
 				particleGroup.second.instancingData[particleGroup.second.instanceNum].uvTransform = uvTransformMatrix;
 
@@ -298,7 +298,7 @@ void ParticleManager::DrawCPU()
 	for (auto& particleGroup : particleGroups_)
 	{
 		auto psoSet = PSOManager::GetInstance()->GetPSOData(
-			particleGroup.second.psoName_, particleGroup.second.blendMode_, particleGroup.second.fillMode_);
+			particleGroup.second.psoName, particleGroup.second.blendMode, particleGroup.second.fillMode);
 
 		// RootSignatureを設定。PSOに設定しているけど別途設定が必要
 		dxBase_->GetCommandList()->SetGraphicsRootSignature(psoSet.rootSignature.Get());
@@ -391,8 +391,8 @@ void ParticleManager::CreateParticleGroup(
 	// インスタンスごとの座標変換行列データを書き込む
 	for (size_t i = 0; i < particleGroup.maxInstanceNum; ++i)
 	{
-		particleGroup.instancingData[i].World = MakeIdentity4x4();
-		particleGroup.instancingData[i].WVP = MakeIdentity4x4();
+		particleGroup.instancingData[i].world = MakeIdentity4x4();
+		particleGroup.instancingData[i].wvp = MakeIdentity4x4();
 		particleGroup.instancingData[i].color = Vector4{ 1.0f, 1.0f, 1.0f, 1.0f };
 		particleGroup.instancingData[i].uvTransform = MakeIdentity4x4();
 	}
@@ -408,9 +408,9 @@ void ParticleManager::CreateParticleGroup(
 	particleGroup.isMoveAccelerationField = true;
 
 	// PSOは一旦デフォルトで
-	particleGroup.psoName_ = psoName_;
-	particleGroup.blendMode_ = PSOManager::BlendMode::Add;
-	particleGroup.fillMode_ = PSOManager::FillMode::kSolid;
+	particleGroup.psoName = psoName_;
+	particleGroup.blendMode = PSOManager::BlendMode::Add;
+	particleGroup.fillMode = PSOManager::FillMode::kSolid;
 }
 
 void ParticleManager::RandomEmit(const std::string& name, const Vector3& position,
@@ -481,7 +481,7 @@ void ParticleManager::EmitSlash(const std::string& name, const Vector3& position
 	{
 		Particle particle;
 		particle.transform.scale = { 0.1f, length, 1.0f };
-		particle.transform.rotate = { 0.0f, 0.0f, SeedManager::GetInstance()->GenerateFloat(-pi, pi) };
+		particle.transform.rotate = { 0.0f, 0.0f, SeedManager::GetInstance()->GenerateFloat(-kPi, kPi) };
 		particle.transform.translate = position;
 		particle.velocity = { 0.0f, 0.0f, 0.0f };
 		particle.color = color;
@@ -653,7 +653,7 @@ void ParticleManager::SetBlendMode(
 		return;
 	}
 
-	particleGroups_[name].blendMode_ = blendMode;
+	particleGroups_[name].blendMode = blendMode;
 }
 
 const std::list<std::string> ParticleManager::GetParticleGroupName()

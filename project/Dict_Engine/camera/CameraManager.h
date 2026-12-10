@@ -1,5 +1,5 @@
 #pragma once
-#include "myMath.h"
+#include "MyMath.h"
 #include "DirectXBase.h"
 #include <unordered_map>
 #include "Camera.h"

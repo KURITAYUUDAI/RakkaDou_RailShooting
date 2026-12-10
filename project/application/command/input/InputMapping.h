@@ -1,7 +1,7 @@
 #pragma once
 
 #include "InputAction.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <cstdint>
 #include <memory>

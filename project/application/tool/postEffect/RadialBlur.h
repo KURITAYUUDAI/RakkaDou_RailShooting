@@ -44,6 +44,6 @@ private:
     BlurParams* constantBufferMappedData_ = nullptr;
     BlurParams  params_;
 
-    const std::string kPsoName_ = "RadialBlur";
+    const std::string kPsoName = "RadialBlur";
 };
 

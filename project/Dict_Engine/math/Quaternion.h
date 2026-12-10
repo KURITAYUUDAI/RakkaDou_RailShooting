@@ -2,7 +2,7 @@
 #include <cmath>
 #include <algorithm>
 #include <stdlib.h>
-#include "myMath.h"
+#include "MyMath.h"
 
 namespace Dict
 {
@@ -96,7 +96,7 @@ Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Quaternion& rotate, const
 
 //Quaternion rotation0 = MakeRotateAxisAngleQuaternion({ 0.71f, 0.71f, 0.0f }, 0.3f);
 //
-//Quaternion rotation1 = MakeRotateAxisAngleQuaternion({ 0.71f, 0.0f, 0.71f }, pi);
+//Quaternion rotation1 = MakeRotateAxisAngleQuaternion({ 0.71f, 0.0f, 0.71f }, kPi);
 //
 //
 //

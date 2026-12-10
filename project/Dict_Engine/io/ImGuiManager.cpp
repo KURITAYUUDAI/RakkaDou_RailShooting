@@ -51,15 +51,15 @@ void ImGuiManager::Initialize([[maybe_unused]] WindowsAPI* winAPI, [[maybe_unuse
 	srvHandleCPU_ = SrvManager::GetInstance()->GetCPUDescriptorHandle(srvIndex_);
 	srvHandleGPU_ = SrvManager::GetInstance()->GetGPUDescriptorHandle(srvIndex_);
 
-	ImGui_ImplDX12_InitInfo init_info = {};
-	init_info.Device = DirectXBase::GetInstance()->GetDevice();
-	init_info.CommandQueue = DirectXBase::GetInstance()->GetCommandQueue();
-	init_info.NumFramesInFlight = static_cast<int>(DirectXBase::GetInstance()->GetSwapChainResourceNum());
-	init_info.RTVFormat = DirectXBase::GetInstance()->GetRtvFormat();
-	init_info.LegacySingleSrvCpuDescriptor = srvHandleCPU_;
-	init_info.LegacySingleSrvGpuDescriptor = srvHandleGPU_;
+	ImGui_ImplDX12_InitInfo initInfo = {};
+	initInfo.Device = DirectXBase::GetInstance()->GetDevice();
+	initInfo.CommandQueue = DirectXBase::GetInstance()->GetCommandQueue();
+	initInfo.NumFramesInFlight = static_cast<int>(DirectXBase::GetInstance()->GetSwapChainResourceNum());
+	initInfo.RTVFormat = DirectXBase::GetInstance()->GetRtvFormat();
+	initInfo.LegacySingleSrvCpuDescriptor = srvHandleCPU_;
+	initInfo.LegacySingleSrvGpuDescriptor = srvHandleGPU_;
 
-	ImGui_ImplDX12_Init(&init_info);
+	ImGui_ImplDX12_Init(&initInfo);
 
 #endif
 }

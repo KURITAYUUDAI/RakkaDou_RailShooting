@@ -1,5 +1,5 @@
 #pragma once
-#include "myMath.h"
+#include "MyMath.h"
 #include <memory>
 #include "AIHandler.h"
 #include "EnemyCommand.h"
@@ -88,21 +88,21 @@ private:
 	Dict::Vector3 handStartPosition_{};
 	Dict::Vector3 trackedPlayerPosition_{};
 
-	static constexpr float kRangedDuration_ = 8.0f;
-	static constexpr float kShotInterval_ = 1.0f;
-	static constexpr float kMoveToRangedDuration_ = 0.3f;
-	static constexpr float kApproachDuration_ = 0.3f;
-	static constexpr float kCloseWaitDuration_ = 3.0f;
-	static constexpr float kCloseAttackDuration_ = 1.0f;
-	static constexpr float kBossAnimationFrameRate_ = 24.0f;
-	static constexpr float kMeleeColliderEndFrame_ = 8.0f;
-	static constexpr float kRecoveryDuration_ = 3.0f;
+	static constexpr float kRangedDuration = 8.0f;
+	static constexpr float kShotInterval = 1.0f;
+	static constexpr float kMoveToRangedDuration = 0.3f;
+	static constexpr float kApproachDuration = 0.3f;
+	static constexpr float kCloseWaitDuration = 3.0f;
+	static constexpr float kCloseAttackDuration = 1.0f;
+	static constexpr float kBossAnimationFrameRate = 24.0f;
+	static constexpr float kMeleeColliderEndFrame = 8.0f;
+	static constexpr float kRecoveryDuration = 3.0f;
 	// 接近中は攻撃中より遅く追従させ、Playerの移動に少し遅れて左右へ動かす。
-	static constexpr float kApproachHomingSpeed_ = 4.0f;
-	static constexpr float kCloseAttackHomingSpeed_ = 8.0f;
-	static constexpr Dict::Vector3 kRangedOffset_ = { 0.0f, 0.0f, 20.0f };
+	static constexpr float kApproachHomingSpeed = 4.0f;
+	static constexpr float kCloseAttackHomingSpeed = 8.0f;
+	static constexpr Dict::Vector3 kRangedOffset = { 0.0f, 0.0f, 20.0f };
 	// 2倍サイズの腕先だけがPlayer付近へ届く距離で止まり、モデルのめり込みを防ぐ。
-	static constexpr Dict::Vector3 kCloseOffset_ = { 0.0f, 0.0f, 6.0f };
+	static constexpr Dict::Vector3 kCloseOffset = { 0.0f, 0.0f, 6.0f };
 };
 
 class EnemyShotState : public IEnemyState

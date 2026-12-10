@@ -11,14 +11,14 @@
 #include <fstream>
 #include <json.hpp>
 
-using json = nlohmann::json;
+using Json = nlohmann::json;
 
 namespace
 {
 	constexpr float kEpsilon = 0.00001f;
 
 	std::vector<Dict::Vector3> ReadControlPoints(
-		const json& value, const std::vector<Dict::Vector3>& fallback, size_t minimumCount)
+		const Json& value, const std::vector<Dict::Vector3>& fallback, size_t minimumCount)
 	{
 		if (!value.is_array())
 		{
@@ -27,7 +27,7 @@ namespace
 
 		std::vector<Dict::Vector3> points;
 		points.reserve(value.size());
-		for (const json& point : value)
+		for (const Json& point : value)
 		{
 			if (!point.is_array() || point.size() != 3)
 			{
@@ -121,16 +121,16 @@ bool CaveStageSettings::Load(const std::string& relativePath)
 
 	try
 	{
-		json root;
+		Json root;
 		input >> root;
 
 		if (root.contains("rail") && root["rail"].is_object())
 		{
-			const json& rail = root["rail"];
+			const Json& rail = root["rail"];
 			entryControlPoints = ReadControlPoints(
-				rail.value("entryControlPoints", json::array()), entryControlPoints, 2);
+				rail.value("entryControlPoints", Json::array()), entryControlPoints, 2);
 			repeatControlPoints = ReadControlPoints(
-				rail.value("repeatControlPoints", json::array()), repeatControlPoints, 4);
+				rail.value("repeatControlPoints", Json::array()), repeatControlPoints, 4);
 			if (rail.contains("repeatOffset"))
 			{
 				repeatOffset = Dict::JSONUtility::ReadVector3Or(
@@ -142,7 +142,7 @@ bool CaveStageSettings::Load(const std::string& relativePath)
 
 		if (root.contains("field") && root["field"].is_object())
 		{
-			const json& value = root["field"];
+			const Json& value = root["field"];
 			field.spacing = std::clamp(value.value("spacing", field.spacing), 1.0f, 10.0f);
 			field.poolCount = std::clamp<size_t>(
 				value.value("poolCount", field.poolCount), 8, 256);
@@ -152,7 +152,7 @@ bool CaveStageSettings::Load(const std::string& relativePath)
 
 		if (root.contains("crystal") && root["crystal"].is_object())
 		{
-			const json& value = root["crystal"];
+			const Json& value = root["crystal"];
 			crystal.enabled = value.value("enabled", crystal.enabled);
 			const std::string spacingMode = value.value("spacingMode", "random");
 			crystal.spacingMode = spacingMode == "fixed" ?

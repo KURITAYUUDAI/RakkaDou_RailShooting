@@ -80,15 +80,15 @@ void Game::Draw()
 	dissolveManager_->BeginFrame();
 
 	// World Canvasへ既存のシーン描画をまとめる。
-	canvasManager_->BeginDraw(Dict::BuiltinCanvas::World);
+	canvasManager_->BeginDraw(Dict::BuiltinCanvas::kWorld);
 	srvManager_->PreDraw();
-	sceneManager_->Draw(Dict::BuiltinCanvas::World);
+	sceneManager_->Draw(Dict::BuiltinCanvas::kWorld);
 	canvasManager_->EndDraw();
 
 	// PostEffectの影響を受けないUIを別Canvasへ描画する。
-	canvasManager_->BeginDraw(Dict::BuiltinCanvas::UI);
+	canvasManager_->BeginDraw(Dict::BuiltinCanvas::kUI);
 	srvManager_->PreDraw();
-	sceneManager_->Draw(Dict::BuiltinCanvas::UI);
+	sceneManager_->Draw(Dict::BuiltinCanvas::kUI);
 	canvasManager_->EndDraw();
 
 	canvasManager_->ApplyPostEffects();

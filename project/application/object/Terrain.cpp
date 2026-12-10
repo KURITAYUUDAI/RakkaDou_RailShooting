@@ -14,7 +14,7 @@
 
 namespace
 {
-	constexpr float kTwoPi = Dict::pi * 2.0f;
+	constexpr float kTwoPi = Dict::kPi * 2.0f;
 
 	uint32_t HashValue(uint32_t value)
 	{
@@ -151,10 +151,10 @@ public:
 		{
 			terrain.caveTransforms_[i].translate.y += terrain.caveSpeed_ * deltaTime;
 			while (terrain.caveTransforms_[i].translate.y >=
-				Terrain::kCaveSegmentLength_)
+				Terrain::kCaveSegmentLength)
 			{
 				terrain.caveTransforms_[i].translate.y -=
-					Terrain::kCaveRecycleDistance_;
+					Terrain::kCaveRecycleDistance;
 			}
 			terrain.caveObjects_[i]->SetTransform(terrain.caveTransforms_[i]);
 			terrain.caveObjects_[i]->Update();
@@ -257,7 +257,7 @@ public:
 		{
 			terrain.caveTransforms_[i].translate = {
 				0.0f,
-				-Terrain::kCaveSegmentLength_ * (static_cast<float>(i) + 0.5f),
+				-Terrain::kCaveSegmentLength * (static_cast<float>(i) + 0.5f),
 				0.0f,
 			};
 		}
@@ -331,11 +331,11 @@ void Terrain::Update(
 void Terrain::InitializeLegacyCave(bool centeredAroundOrigin)
 {
 	Dict::ModelManager::GetInstance()->LoadModel("Field", "OutField.obj");
-	caveObjects_.reserve(kCaveObjectCount_);
-	caveTransforms_.reserve(kCaveObjectCount_);
-	caveVisibility_.reserve(kCaveObjectCount_);
+	caveObjects_.reserve(kCaveObjectCount);
+	caveTransforms_.reserve(kCaveObjectCount);
+	caveVisibility_.reserve(kCaveObjectCount);
 
-	for (size_t i = 0; i < kCaveObjectCount_; ++i)
+	for (size_t i = 0; i < kCaveObjectCount; ++i)
 	{
 		auto object = std::make_unique<Dict::Object3d>();
 		object->Initialize();
@@ -347,15 +347,15 @@ void Terrain::InitializeLegacyCave(bool centeredAroundOrigin)
 		if (centeredAroundOrigin)
 		{
 			const float centeredIndex =
-				static_cast<float>(kCaveObjectCount_ / 2) - 1.0f -
+				static_cast<float>(kCaveObjectCount / 2) - 1.0f -
 				static_cast<float>(i);
 			transform.translate =
-				{ 0.0f, centeredIndex * kCaveSegmentLength_, 0.0f };
+				{ 0.0f, centeredIndex * kCaveSegmentLength, 0.0f };
 		}
 		else
 		{
 			transform.translate =
-				{ 0.0f, -kCaveSegmentLength_ * static_cast<float>(i), 0.0f };
+				{ 0.0f, -kCaveSegmentLength * static_cast<float>(i), 0.0f };
 		}
 
 		caveObjects_.push_back(std::move(object));
@@ -381,21 +381,21 @@ void Terrain::UpdateLegacyGameplayCave(
 		if (!isGameplayCaveEntryMode_)
 		{
 			while (caveTransforms_[i].translate.y - referencePosition.y >
-				kCaveRecycleHalfDistance_)
+				kCaveRecycleHalfDistance)
 			{
-				caveTransforms_[i].translate.y -= kCaveRecycleDistance_;
+				caveTransforms_[i].translate.y -= kCaveRecycleDistance;
 			}
 			while (caveTransforms_[i].translate.y - referencePosition.y <
-				-kCaveRecycleHalfDistance_)
+				-kCaveRecycleHalfDistance)
 			{
-				caveTransforms_[i].translate.y += kCaveRecycleDistance_;
+				caveTransforms_[i].translate.y += kCaveRecycleDistance;
 			}
 		}
 
 		const Dict::Vector3 difference = caveTransforms_[i].translate - referencePosition;
 		caveVisibility_[i] = !isFogEnabled ||
-			Dict::Length(difference) - kOutFieldBoundingRadius_ <=
-			fogEndDistance + kOutFieldVisibilityMargin_;
+			Dict::Length(difference) - kOutFieldBoundingRadius <=
+			fogEndDistance + kOutFieldVisibilityMargin;
 
 		caveObjects_[i]->SetTransform(caveTransforms_[i]);
 		caveObjects_[i]->Update();

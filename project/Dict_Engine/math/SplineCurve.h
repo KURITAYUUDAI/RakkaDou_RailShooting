@@ -1,5 +1,5 @@
 #pragma once
-#include "myMath.h"
+#include "MyMath.h"
 #include "DebugDrawManager.h"
 
 namespace Dict

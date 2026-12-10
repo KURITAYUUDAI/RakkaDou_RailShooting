@@ -46,14 +46,14 @@ std::vector<std::vector<Dict::PostEffect::PassBarrier>> GaussianBlur::GetBarrier
 void GaussianBlur::PassH(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
     UpdateConstantBuffer();
-    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameH_,
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameH,
         constantBufferResource_->GetGPUVirtualAddress());
 }
 
 void GaussianBlur::PassV(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
     // UpdateConstantBufferはPassHで済んでいるので不要
-    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameV_,
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameV,
         constantBufferResource_->GetGPUVirtualAddress());
 }
 
@@ -123,7 +123,7 @@ void GaussianBlur::RegisterPSOs()
     configH.rootSignatureGenerator = makeRootSignature;
     configH.inputLayoutGenerator = makeInputLayout;
     configH.depthEnable = false;
-    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameH_, configH);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameH, configH);
 
     Dict::PSOManager::PSOConfig configV{};
     configV.vertexShaderPath = L"resources/shaders/PostEffect/Fullscreen.VS.hlsl";
@@ -131,5 +131,5 @@ void GaussianBlur::RegisterPSOs()
     configV.rootSignatureGenerator = makeRootSignature;
     configV.inputLayoutGenerator = makeInputLayout;
     configV.depthEnable = false;
-    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameV_, configV);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoNameV, configV);
 }

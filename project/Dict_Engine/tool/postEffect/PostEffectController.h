@@ -1,5 +1,5 @@
 #pragma once
-#include "myMath.h"
+#include "MyMath.h"
 
 #include <vector>
 #include <string>
@@ -90,7 +90,7 @@ private:
         std::string effectName;
         PostEffect* effect = nullptr;
         PostEffectChain* chain = nullptr;
-        CanvasId canvasId = BuiltinCanvas::World;
+        CanvasId canvasId = BuiltinCanvas::kWorld;
 
         float elapsedTime = 0.0f;
         std::optional<float> duration;
@@ -120,7 +120,7 @@ PostEffectHandle PostEffectController::Emit(
     std::optional<int32_t> priority)
 {
     return Emit<EffectType>(
-        BuiltinCanvas::World,
+        BuiltinCanvas::kWorld,
         effectName,
         duration,
         std::move(updater),

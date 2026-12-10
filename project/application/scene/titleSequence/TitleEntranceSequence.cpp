@@ -15,7 +15,7 @@ namespace
 	const Dict::Vector3 kDefaultCameraSidePosition = { 0.0f, 0.0f, -12.0f };
 	const Dict::Vector3 kDefaultCameraFinalPosition = { 0.0f, 20.0f, 0.0f };
 	const Dict::Vector3 kDefaultCameraSideRotation = { 0.0f, 0.0f, 0.0f };
-	const Dict::Vector3 kDefaultCameraFinalRotation = { Dict::pi / 2.0f, 0.0f, 0.0f };
+	const Dict::Vector3 kDefaultCameraFinalRotation = { Dict::kPi / 2.0f, 0.0f, 0.0f };
 
 	// Entrance timing
 	const float kDefaultFallDuration = 4.0f;

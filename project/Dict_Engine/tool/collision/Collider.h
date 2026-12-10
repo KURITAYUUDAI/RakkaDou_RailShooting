@@ -1,5 +1,5 @@
 #pragma once
-#include "myMath.h"
+#include "MyMath.h"
 #include <functional>
 #include <memory>
 #include "WorldTransform.h"

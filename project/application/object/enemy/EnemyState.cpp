@@ -90,9 +90,9 @@ public:
 		enemy->SetTranslate(Dict::Lerp(
 			state.phaseStartPosition_, state.rangedPosition_,
 			std::min(
-				state.timer_ / EnemyBossBattleState::kMoveToRangedDuration_,
+				state.timer_ / EnemyBossBattleState::kMoveToRangedDuration,
 				1.0f)));
-		if (state.timer_ >= EnemyBossBattleState::kMoveToRangedDuration_)
+		if (state.timer_ >= EnemyBossBattleState::kMoveToRangedDuration)
 		{
 			return EnemyBattlePhase::Ranged;
 		}
@@ -119,7 +119,7 @@ public:
 		enemy->SetTranslate(state.rangedPosition_);
 		while (state.shotCount_ < 4 &&
 			state.timer_ >=
-				(state.shotCount_ + 1) * EnemyBossBattleState::kShotInterval_)
+				(state.shotCount_ + 1) * EnemyBossBattleState::kShotInterval)
 		{
 			enemy->FireProjectile();
 			++state.shotCount_;
@@ -136,7 +136,7 @@ public:
 			enemy->PlayAnimation("0_Idle", true);
 			state.shotIdleAnimationStarted_ = true;
 		}
-		if (state.timer_ >= EnemyBossBattleState::kRangedDuration_)
+		if (state.timer_ >= EnemyBossBattleState::kRangedDuration)
 		{
 			return EnemyBattlePhase::Approach;
 		}
@@ -154,7 +154,7 @@ public:
 		state.trackedPlayerPosition_ =
 			state.GetHorizontalTrackingTarget(enemy);
 		state.closePosition_ =
-			state.trackedPlayerPosition_ + EnemyBossBattleState::kCloseOffset_;
+			state.trackedPlayerPosition_ + EnemyBossBattleState::kCloseOffset;
 	}
 
 	std::optional<EnemyBattlePhase> Update(
@@ -166,14 +166,14 @@ public:
 			state.trackedPlayerPosition_,
 			state.GetHorizontalTrackingTarget(enemy),
 			std::min(
-				deltaTime * EnemyBossBattleState::kApproachHomingSpeed_, 1.0f));
+				deltaTime * EnemyBossBattleState::kApproachHomingSpeed, 1.0f));
 		state.closePosition_ =
-			state.trackedPlayerPosition_ + EnemyBossBattleState::kCloseOffset_;
+			state.trackedPlayerPosition_ + EnemyBossBattleState::kCloseOffset;
 		enemy->SetTranslate(Dict::Lerp(
 			state.phaseStartPosition_, state.closePosition_,
 			std::min(
-				state.timer_ / EnemyBossBattleState::kApproachDuration_, 1.0f)));
-		if (state.timer_ >= EnemyBossBattleState::kApproachDuration_)
+				state.timer_ / EnemyBossBattleState::kApproachDuration, 1.0f)));
+		if (state.timer_ >= EnemyBossBattleState::kApproachDuration)
 		{
 			return EnemyBattlePhase::CloseWait;
 		}
@@ -195,16 +195,16 @@ public:
 		float deltaTime) override
 	{
 		enemy->SetAttackChargeProgress(std::min(
-			state.timer_ / EnemyBossBattleState::kCloseWaitDuration_, 1.0f));
+			state.timer_ / EnemyBossBattleState::kCloseWaitDuration, 1.0f));
 		state.trackedPlayerPosition_ = Dict::Lerp(
 			state.trackedPlayerPosition_,
 			state.GetHorizontalTrackingTarget(enemy),
 			std::min(
-				deltaTime * EnemyBossBattleState::kApproachHomingSpeed_, 1.0f));
+				deltaTime * EnemyBossBattleState::kApproachHomingSpeed, 1.0f));
 		state.closePosition_ =
-			state.trackedPlayerPosition_ + EnemyBossBattleState::kCloseOffset_;
+			state.trackedPlayerPosition_ + EnemyBossBattleState::kCloseOffset;
 		enemy->SetTranslate(state.closePosition_);
-		if (state.timer_ >= EnemyBossBattleState::kCloseWaitDuration_)
+		if (state.timer_ >= EnemyBossBattleState::kCloseWaitDuration)
 		{
 			return EnemyBattlePhase::CloseAttack;
 		}
@@ -230,19 +230,19 @@ public:
 	{
 		const Dict::Vector3 homingTarget =
 			state.GetHorizontalTrackingTarget(enemy) +
-			EnemyBossBattleState::kCloseOffset_;
+			EnemyBossBattleState::kCloseOffset;
 		state.closePosition_ = Dict::Lerp(
 			state.closePosition_, homingTarget,
 			std::min(
-				deltaTime * EnemyBossBattleState::kCloseAttackHomingSpeed_,
+				deltaTime * EnemyBossBattleState::kCloseAttackHomingSpeed,
 				1.0f));
 		enemy->SetTranslate(state.closePosition_);
 		const float animationFrame =
 			enemy->GetAnimationTime() *
-			EnemyBossBattleState::kBossAnimationFrameRate_;
+			EnemyBossBattleState::kBossAnimationFrameRate;
 		enemy->SetAttackColliderActive(
-			animationFrame <= EnemyBossBattleState::kMeleeColliderEndFrame_);
-		if (state.timer_ >= EnemyBossBattleState::kCloseAttackDuration_)
+			animationFrame <= EnemyBossBattleState::kMeleeColliderEndFrame);
+		if (state.timer_ >= EnemyBossBattleState::kCloseAttackDuration)
 		{
 			return EnemyBattlePhase::Recovery;
 		}
@@ -262,7 +262,7 @@ public:
 		EnemyBossBattleState& state, BossEnemy* enemy, float) override
 	{
 		enemy->SetTranslate(state.closePosition_);
-		if (state.timer_ < EnemyBossBattleState::kRecoveryDuration_)
+		if (state.timer_ < EnemyBossBattleState::kRecoveryDuration)
 		{
 			return std::nullopt;
 		}
@@ -322,7 +322,7 @@ void EnemyBossBattleState::Initialize(BossEnemy* enemy)
 	timer_ = 0.0f;
 	shotCount_ = 0;
 	stageStartPosition_ = enemy->GetTranslate();
-	rangedPosition_ = stageStartPosition_ + kRangedOffset_;
+	rangedPosition_ = stageStartPosition_ + kRangedOffset;
 	closePosition_ = stageStartPosition_;
 	phaseStartPosition_ = stageStartPosition_;
 	trackedPlayerPosition_ = GetHorizontalTrackingTarget(enemy);

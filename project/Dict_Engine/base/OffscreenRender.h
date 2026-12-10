@@ -2,7 +2,7 @@
 #include <memory>
 #include <d3d12.h>
 #include <wrl.h>
-#include "myMath.h"
+#include "MyMath.h"
 #include "StringUtility.h"
 
 namespace Dict
@@ -52,7 +52,7 @@ public:
 	ID3D12Resource* GetRenderTextureResource() { return renderTextureResource_.Get(); }
 	D3D12_CPU_DESCRIPTOR_HANDLE GetRTVHandle() { return rtvHandle_; }
 	bool IsReady(){ return isReady_; }
-	Vector4 GetClearColor() { return kRenderTargetClearValue_; }
+	Vector4 GetClearColor() { return kRenderTargetClearValue; }
 	uint32_t GetSRVIndex() const { return renderTextureSRVIndex_; }
 
 private:
@@ -63,7 +63,7 @@ private:
 	bool isReady_ = false;
 
 	// RenderTextureのClearColor
-	const Vector4 kRenderTargetClearValue_{ 0.1f, 0.25f, 0.5f, 1.0f };
+	const Vector4 kRenderTargetClearValue{ 0.1f, 0.25f, 0.5f, 1.0f };
 	// RenderTextureのpsoName
 	std::string psoNameRenderTexture_ = "Fullscreen";
 	// RTVのインデックス

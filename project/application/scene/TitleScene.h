@@ -113,16 +113,16 @@ private:
 	float caveFogEndPlaneScale_ = 50.0f;
 	float caveFogEndPlaneOffset_ = 0.0f;
 	float windLineEmitAccumulator_ = 0.0f;
-	static constexpr float kTitleCaveSpeed_ = 300.0f;
-	static constexpr const char* kWindLineGroup_ = "title_wind_line";
-	static constexpr float kWindLineMinRadius_ = 6.0f;
-	static constexpr float kWindLineMaxRadius_ = 32.0f;
-	static constexpr float kWindLineMinDepth_ = 30.0f;
-	static constexpr float kWindLineMaxDepth_ = 150.0f;
-	static constexpr float kWindLineMinLength_ = 3.0f;
-	static constexpr float kWindLineMaxLength_ = 22.0f;
-	static constexpr float kWindLineEmitRate_ = 48.0f;
-	static constexpr float kWindLineAlpha_ = 0.28f;
+	static constexpr float kTitleCaveSpeed = 300.0f;
+	static constexpr const char* kWindLineGroup = "title_wind_line";
+	static constexpr float kWindLineMinRadius = 6.0f;
+	static constexpr float kWindLineMaxRadius = 32.0f;
+	static constexpr float kWindLineMinDepth = 30.0f;
+	static constexpr float kWindLineMaxDepth = 150.0f;
+	static constexpr float kWindLineMinLength = 3.0f;
+	static constexpr float kWindLineMaxLength = 22.0f;
+	static constexpr float kWindLineEmitRate = 48.0f;
+	static constexpr float kWindLineAlpha = 0.28f;
 
 	Dict::Vector2 mousePosition_ = { 0.0f, 0.0f };
 

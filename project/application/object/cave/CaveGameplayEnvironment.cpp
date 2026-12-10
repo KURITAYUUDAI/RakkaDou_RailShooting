@@ -191,7 +191,7 @@ void CaveGameplayEnvironment::UpdateWindLines(
 	while (windEmitAccumulator_ >= 1.0f)
 	{
 		windEmitAccumulator_ -= 1.0f;
-		const float angle = random->GenerateFloat(0.0f, 2.0f * Dict::pi);
+		const float angle = random->GenerateFloat(0.0f, 2.0f * Dict::kPi);
 		const float radius = random->GenerateFloat(minRadius, maxRadius);
 		const float depth = random->GenerateFloat(minDepth, maxDepth);
 		const float width = random->GenerateFloat(
@@ -314,7 +314,7 @@ void CaveGameplayEnvironment::UpdateFogEndPlane()
 	const float halfWidth = halfHeight * camera->GetAspectRatio();
 	const Dict::Quaternion faceCameraRotation = Dict::Multiply(
 		camera->GetRotateQuat(),
-		Dict::MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, Dict::pi));
+		Dict::MakeRotateAxisAngleQuaternion({ 0.0f, 1.0f, 0.0f }, Dict::kPi));
 
 	fogEndPlane_->SetScale({
 		std::max(config_.fogEndPlaneScale, halfWidth),

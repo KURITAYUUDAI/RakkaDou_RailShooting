@@ -88,7 +88,7 @@ void GameClearSequence::InitializeAssets()
 	shockwaveConfig.uvScaleU = 2.0f;
 	shockwaveConfig.uvScaleV = 0.1f;
 	shockwaveConfig.startAngle = 0.0f;
-	shockwaveConfig.endAngle = 2.0f * Dict::pi;
+	shockwaveConfig.endAngle = 2.0f * Dict::kPi;
 	Dict::PrimitiveManager::GetInstance()->CreateRing(
 		"stage_clear_shockwave", shockwaveConfig);
 

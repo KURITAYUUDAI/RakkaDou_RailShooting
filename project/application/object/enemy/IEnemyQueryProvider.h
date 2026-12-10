@@ -1,7 +1,7 @@
 #pragma once
 
 #include "EnemyUtility.h"
-#include "myMath.h"
+#include "MyMath.h"
 
 struct EnemyTargetInfo
 {

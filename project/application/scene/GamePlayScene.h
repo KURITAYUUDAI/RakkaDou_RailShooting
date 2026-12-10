@@ -143,8 +143,8 @@ private:
 	Dict::Vector3 gameplayPlayerRailPosition_ = { 0.0f, -1.7f, -7.5f };
 	float stageTitleTimer_ = 0.0f;
 	bool isStageTitleTimerActive_ = false;
-	static constexpr float kStageTitleDelay_ = 1.0f;
-	static constexpr float kStageTitleDuration_ = 3.0f;
+	static constexpr float kStageTitleDelay = 1.0f;
+	static constexpr float kStageTitleDuration = 3.0f;
 	Dict::Vector2 mousePosition_ = { 0.0f, 0.0f };
 
 	std::unique_ptr<CaveGameplayEnvironment> caveEnvironment_ = nullptr;

@@ -30,6 +30,6 @@ private:
 
 	/*PassBarrier depthStencilBarrier_ = {};*/
 
-	const std::string kPsoName_ = "Outline";
+	const std::string kPsoName = "Outline";
 };
 

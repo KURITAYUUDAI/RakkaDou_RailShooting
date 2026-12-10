@@ -32,5 +32,5 @@ private:
 	ComPtr<ID3D12Resource> constantBufferResource_;
 	Param* constantBufferMappedData_ = nullptr;
 	Param param_{};
-	const std::string kPsoName_ = "Vignette";
+	const std::string kPsoName = "Vignette";
 };

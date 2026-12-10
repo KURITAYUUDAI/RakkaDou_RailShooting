@@ -46,7 +46,7 @@ void Outline::Pass(D3D12_CPU_DESCRIPTOR_HANDLE destRTV, uint32_t srcSRVIndex)
 {
     auto* cmdList = Dict::DirectXBase::GetInstance()->GetCommandList();
     auto* srvManager = Dict::SrvManager::GetInstance();
-	BeginFullscreenPass(destRTV, srcSRVIndex, kPsoName_);
+	BeginFullscreenPass(destRTV, srcSRVIndex, kPsoName);
 	cmdList->SetGraphicsRootDescriptorTable(
 		1, srvManager->GetGPUDescriptorHandle(depthStencilSrvIndex_));
 
@@ -121,7 +121,7 @@ void Outline::RegisterPSOs()
     configH.rootSignatureGenerator = makeRootSignature;
     configH.inputLayoutGenerator = makeInputLayout;
     configH.depthEnable = false;
-    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName_, configH);
+    Dict::PSOManager::GetInstance()->RegisterPSOConfig(kPsoName, configH);
 
 }
 

@@ -39,6 +39,6 @@ private:
     GrayscaleParam* constantBufferMappedData_ = nullptr;
     GrayscaleParam param_;
 
-    const std::string kPsoName_ = "Grayscale";
+    const std::string kPsoName = "Grayscale";
 };
 

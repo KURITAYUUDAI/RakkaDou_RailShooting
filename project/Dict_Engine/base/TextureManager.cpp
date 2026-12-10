@@ -10,7 +10,7 @@ namespace Dict
 std::unique_ptr<TextureManager> TextureManager::instance_ = nullptr;
 
 // ImGuiで0番を使用するため、1番から使用
-uint32_t TextureManager::kSRVIndexTop = 1;
+uint32_t TextureManager::srvIndexTop_ = 1;
 
 TextureManager* TextureManager::GetInstance()
 {
@@ -44,7 +44,7 @@ void TextureManager::LoadTexture(const std::string& filePath)
 	}
 
 	// テクスチャ枚数上限チェック
-	assert(textureDatas_.size() + kSRVIndexTop < SrvManager::kMaxSRVCount);
+	assert(textureDatas_.size() + srvIndexTop_ < SrvManager::kMaxSRVCount);
 
 	// テクスチャファイルを呼んでプログラムで扱えるようにする
 	DirectX::ScratchImage image{};

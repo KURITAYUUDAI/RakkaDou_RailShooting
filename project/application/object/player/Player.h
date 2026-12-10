@@ -1,7 +1,7 @@
 #pragma once
 #include "DirectXBase.h"
 #include "object3d.h"
-#include "myMath.h"
+#include "MyMath.h"
 #include "Model.h"
 #include <memory>
 
@@ -129,10 +129,10 @@ public:	//外部入出力
 	bool GetIsRemove() const { return isRemove_; }
 	bool IsGameOverFalling() const { return isGameOverFalling_; }
 	float GetGameOverRecoilAngle() const { return gameOverRecoilAngle_; }
-	float GetGameOverImpactAngle() const { return kGameOverImpactAngle_; }
+	float GetGameOverImpactAngle() const { return kGameOverImpactAngle; }
 	float GetGameOverCameraReleaseAngle() const
 	{
-		return kGameOverDecelerationAngle_;
+		return kGameOverDecelerationAngle;
 	}
 
 	const float& GetThreshold() { return dissolveParams_.threshold; }
@@ -176,7 +176,7 @@ public:	//外部入出力
 	void SetJustAvoidAccept(const bool justAvoidAccept) { justAvoidAccept_ = justAvoidAccept; }
 	void SetAttackColliderActive(bool active);
 	void SetAttackColliderDamage(int damage) { colliderAttack_->SetDamage(damage); }
-	void ResetMeleeAttackDamage() { SetAttackColliderDamage(kMeleeDamage_); }
+	void ResetMeleeAttackDamage() { SetAttackColliderDamage(kMeleeDamage); }
 	void SetMeleeAttackDirection(const Dict::Vector3& direction) { meleeAttackDirection_ = direction; }
 	void SetMeleeHandVisible(bool visible) { isMeleeHandVisible_ = visible; }
 	void SetMeleeHandTranslate(const Dict::Vector3& translate) { meleeHandTransform_.translate = translate; }
@@ -185,9 +185,9 @@ public:	//外部入出力
 	void StartStageClearSequence();
 
 private:
-	static constexpr float kDurationEpsilon_ = 0.001f;
-	static constexpr float kDirectionEpsilon_ = 0.0001f;
-	static constexpr float kTimeEpsilon_ = 0.000001f;
+	static constexpr float kDurationEpsilon = 0.001f;
+	static constexpr float kDirectionEpsilon = 0.0001f;
+	static constexpr float kTimeEpsilon = 0.000001f;
 
 	friend class IPlayerState;
 	friend class PlayerShotState;
@@ -247,8 +247,8 @@ private:
 	std::unique_ptr<IPlayerModeStrategy> modeStrategy_;
 	bool isMeleeFollowUpEffectActive_ = false;
 	float meleeFollowUpEffectTimer_ = 0.0f;
-	static constexpr float kMeleeFollowUpEffectDuration_ = 0.18f;
-	static constexpr Dict::Vector3 kMeleeFollowUpEffectLocalPosition_ =
+	static constexpr float kMeleeFollowUpEffectDuration = 0.18f;
+	static constexpr Dict::Vector3 kMeleeFollowUpEffectLocalPosition =
 		{ -1.0f, 0.2f, 1.5f };
 
 	
@@ -256,8 +256,8 @@ private:
 	std::unique_ptr<Dict::Collider> collider_;
 	std::unique_ptr<Dict::Collider> colliderAttack_;
 	bool isAttackColliderActive_ = false;
-	static constexpr int kMeleeDamage_ = 5;
-	static constexpr int kMeleeFollowUpDamage_ = 3;
+	static constexpr int kMeleeDamage = 5;
+	static constexpr int kMeleeFollowUpDamage = 3;
 	Dict::Vector3 meleeAttackDirection_{ 0.0f, 0.0f, 1.0f };
 	std::unordered_set<Dict::ICollisionObserver*> meleeHitEnemies_;
 
@@ -281,9 +281,9 @@ private:
 	static inline const int kMaxHitPoint = 50;
 
 	float damageTimer_ = 0.0f;
-	const float kDamageInvincible_ = 1.0f;
-	static constexpr float kDamageRecoilAngle_ = -Dict::pi / 6.0f;
-	static constexpr float kDamageRecoilImpactDuration_ = 0.12f;
+	const float kDamageInvincible = 1.0f;
+	static constexpr float kDamageRecoilAngle = -Dict::kPi / 6.0f;
+	static constexpr float kDamageRecoilImpactDuration = 0.12f;
 
 	// デスフラグ
 	bool isDead_ = false;
@@ -302,13 +302,13 @@ private:
 	float gameOverRecoilTimer_ = 0.0f;
 	float gameOverRecoilStartRotationX_ = 0.0f;
 	float gameOverRecoilAngle_ = 0.0f;
-	const float kGameOverImpactAngle_ = -Dict::pi / 3.0f;
-	const float kGameOverDecelerationAngle_ = -2.0f * Dict::pi / 3.0f;
-	const float kGameOverGravityAngle_ = -Dict::pi;
-	const float kGameOverImpactDuration_ = 0.12f;
-	const float kGameOverDecelerationDuration_ = 0.55f;
-	const float kGameOverGravityDuration_ = 0.9f;
-	const float kGameOverFallDuration_ = 3.0f;
+	const float kGameOverImpactAngle = -Dict::kPi / 3.0f;
+	const float kGameOverDecelerationAngle = -2.0f * Dict::kPi / 3.0f;
+	const float kGameOverGravityAngle = -Dict::kPi;
+	const float kGameOverImpactDuration = 0.12f;
+	const float kGameOverDecelerationDuration = 0.55f;
+	const float kGameOverGravityDuration = 0.9f;
+	const float kGameOverFallDuration = 3.0f;
 
 	
 

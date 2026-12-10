@@ -1,5 +1,5 @@
 #pragma once
-#include "myMath.h"
+#include "MyMath.h"
 #include <memory>
 #include "GameSceneCommand.h"
 #include "JustAvoidDarken.h"
@@ -67,18 +67,18 @@ private:
 	uint32_t comboIndex_ = 0;
 	Dict::Vector3 attackDirection_{ 0.0f, 0.0f, 1.0f };
 
-	static constexpr float kWindupDuration_ = 10.0f / 24.0f;
-	static constexpr float kAttackDuration_ = 1.0f / 24.0f;
+	static constexpr float kWindupDuration = 10.0f / 24.0f;
+	static constexpr float kAttackDuration = 1.0f / 24.0f;
 
-	static constexpr float kMeleeHitStart_ = 10.0f / 24.0f;
-	static constexpr float kMeleeHitEnd_ = 15.0f / 24.0f;
+	static constexpr float kMeleeHitStart = 10.0f / 24.0f;
+	static constexpr float kMeleeHitEnd = 15.0f / 24.0f;
 
 	// 近接終了直後の0.10秒だけ射撃追撃を受け付ける。
-	static constexpr float kFollowUpInputStart_ = 0.04f;
-	static constexpr float kFollowUpDuration_ = 0.24f;
-	static constexpr float kFollowUpAttackDuration_ = 0.08f;
-	static constexpr float kComboInputDuration_ = 0.60f;
-	static constexpr Dict::Vector3 kRestPosition_ = { 0.8f, 0.0f, 0.5f };
+	static constexpr float kFollowUpInputStart = 0.04f;
+	static constexpr float kFollowUpDuration = 0.24f;
+	static constexpr float kFollowUpAttackDuration = 0.08f;
+	static constexpr float kComboInputDuration = 0.60f;
+	static constexpr Dict::Vector3 kRestPosition = { 0.8f, 0.0f, 0.5f };
 };
 
 class PlayerCounterMeleeState : public IPlayerState
@@ -96,7 +96,7 @@ private:
 	Dict::Vector3 startPosition_{};
 	bool isApproachFinished_ = false;
 
-	static constexpr float kApproachDuration_ = 0.22f;
+	static constexpr float kApproachDuration = 0.22f;
 };
 
 class PlayerShotState : public IPlayerState
@@ -113,10 +113,10 @@ private:
 	float rapidShotGraceTimer_ = 0.0f;
 	bool isRapidShotActive_ = false;
 
-	static constexpr float kShotAnimationFrameRate_ = 24.0f;
-	static constexpr float kRapidShotLoopStart_ = 2.0f / kShotAnimationFrameRate_;
-	static constexpr float kRapidShotLoopEnd_ = 10.0f / kShotAnimationFrameRate_;
-	static constexpr float kRapidShotGraceDuration_ = 0.35f;
+	static constexpr float kShotAnimationFrameRate = 24.0f;
+	static constexpr float kRapidShotLoopStart = 2.0f / kShotAnimationFrameRate;
+	static constexpr float kRapidShotLoopEnd = 10.0f / kShotAnimationFrameRate;
+	static constexpr float kRapidShotGraceDuration = 0.35f;
 };
 
 class PlayerAvoidState : public IPlayerState

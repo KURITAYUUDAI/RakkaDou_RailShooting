@@ -223,14 +223,14 @@ void DebugDrawManager::AddSphere(const Vector3& center, float radius, const Vect
 	if (lat < 3) lat = 3;
 	if (lon < 3) lon = 3;
 
-	// 仰角（緯度）のステップ数: 北極から南極まで (0 ～ PI)
+	// 仰角（緯度）のステップ数: 北極から南極まで (0 ～ kPi)
 	uint32_t latSegments = lat;
-	// 方位角（経度）のステップ数: 360度周回 (0 ～ 2*PI)
+	// 方位角（経度）のステップ数: 360度周回 (0 ～ 2*kPi)
 	uint32_t lonSegments = lon * 2; // 経度方向を多めにすると、より均等な格子になります
 
-	const float PI = 3.14159265f;
-	float latStep = PI / latSegments;
-	float lonStep = (2.0f * PI) / lonSegments;
+	const float kPi = 3.14159265f;
+	float latStep = kPi / latSegments;
+	float lonStep = (2.0f * kPi) / lonSegments;
 
 	// 各格子の点を計算して保持するためのバッファ（動的確保を避けるため、または数式で直接繋いでもOK）
 	// ここでは分かりやすさと計算節約のため、1ループ前の点（上の階層の点）を記憶しながら描画します

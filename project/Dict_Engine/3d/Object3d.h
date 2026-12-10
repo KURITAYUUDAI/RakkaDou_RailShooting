@@ -1,5 +1,5 @@
 #pragma once
-#include "myMath.h"
+#include "MyMath.h"
 #include "DirectXBase.h"
 #include "Object3dManager.h"
 #include "PSOManager.h"
@@ -20,8 +20,8 @@ public:
 
 	struct TransformationMatrix
 	{
-		Matrix4x4 WVP;
-		Matrix4x4 World;
+		Matrix4x4 wvp;
+		Matrix4x4 world;
 	};
 
 public:	// メンバ関数

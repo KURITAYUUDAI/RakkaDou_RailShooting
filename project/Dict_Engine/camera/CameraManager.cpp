@@ -66,7 +66,7 @@ void CameraManager::Update(const float& deltaTime)
 
 		Vector3 cameraRotate = activeCameraController_->GetWorldTransform()->GetRotate();
 		Vector3 cameraTranslate = activeCameraController_->GetWorldTransform()->GetTranslate();
-		if (ImGui::DragFloat3("CameraRotate", &cameraRotate.x, (1.0f / 180.0f) * pi))
+		if (ImGui::DragFloat3("CameraRotate", &cameraRotate.x, (1.0f / 180.0f) * kPi))
 		{
 			activeCameraController_->GetWorldTransform()->SetRotate(cameraRotate);
 		}
@@ -227,7 +227,7 @@ void CameraManager::LimitPlayerInFrustum(
 	float aspectRatio = mainCamera_->GetAspectRatio();
 
 	// 3. 現在の深さ（distance）における、視錐台の縦・横の限界サイズ（半分の値）を計算
-	// ※ fovY がラジアン単位であることを前提としています。度数法の場合は std::tan(fovY * 0.5f * (pi / 180.0f)) にしてください。
+	// ※ fovY がラジアン単位であることを前提としています。度数法の場合は std::tan(fovY * 0.5f * (kPi / 180.0f)) にしてください。
 	float frustumHeightHalf = distance * std::tan(fovY * 0.5f);
 	float frustumWidthHalf = frustumHeightHalf * aspectRatio;
 

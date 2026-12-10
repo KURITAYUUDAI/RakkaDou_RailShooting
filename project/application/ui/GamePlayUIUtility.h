@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <vector>
-#include "myMath.h"
+#include "MyMath.h"
 #include "enemy/EnemyUtility.h"
 
 struct HPViewModel

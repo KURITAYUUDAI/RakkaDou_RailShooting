@@ -140,16 +140,16 @@ void PlayerShotState::Update(Player* player, const float& deltaTime)
 	else if (isRapidShotActive_)
 	{
 		rapidShotGraceTimer_ += deltaTime;
-		if (rapidShotGraceTimer_ > kRapidShotGraceDuration_)
+		if (rapidShotGraceTimer_ > kRapidShotGraceDuration)
 		{
 			isRapidShotActive_ = false;
 		}
 	}
 
 	if (isRapidShotActive_ &&
-		player->GetAnimationTime() >= kRapidShotLoopEnd_)
+		player->GetAnimationTime() >= kRapidShotLoopEnd)
 	{
-		player->SetAnimationTime(kRapidShotLoopStart_);
+		player->SetAnimationTime(kRapidShotLoopStart);
 	}
 
 	if (player->GetIsAnimationFinished() ||
@@ -217,7 +217,7 @@ void PlayerAvoidState::Update(Player* player, const float& deltaTime)
 		player->GetAnimationTime() / animationDuration,
 		0.0f, 1.0f);
 
-	float oneRotation = 2.0f * Dict::pi;
+	float oneRotation = 2.0f * Dict::kPi;
 	float currentRoll = 0.0f;
 
 	if (avoidDirection_.x < 0.0f) 
@@ -291,7 +291,7 @@ void PlayerJustAvoidState::Update(Player* player, const float& deltaTime)
 		float progress = timer_ / duration_;
 		if (progress > 1.0f) progress = 1.0f;
 
-		float oneRotation = 2.0f * Dict::pi;
+		float oneRotation = 2.0f * Dict::kPi;
 		float currentRoll = 0.0f;
 
 		if (avoidDirection_.x < 0.0f)
@@ -369,7 +369,7 @@ void PlayerMeleeAttackState::BeginAttack(Player* player)
 	// 各段でfalseからtrueへ切り替え、同じ敵へのヒット履歴をリセットする。
 	player->SetAttackColliderActive(false);
 	player->ResetMeleeAttackDamage();
-	player->SetMeleeHandTranslate(kRestPosition_);
+	player->SetMeleeHandTranslate(kRestPosition);
 	UpdateAttackDirection(player);
 }
 
@@ -416,22 +416,22 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 
 		// アニメーション開始から判定開始時刻までを溜め動作とする。
 		const float windupProgress =
-			kMeleeHitStart_ > 0.0f
+			kMeleeHitStart > 0.0f
 			? std::clamp(
-				animationTime / kMeleeHitStart_,
+				animationTime / kMeleeHitStart,
 				0.0f, 1.0f)
 			: 1.0f;
 
 		player->SetMeleeHandTranslate(Dict::Lerp(
-			kRestPosition_,
+			kRestPosition,
 			windupPosition,
 			windupProgress));
 
-		if (animationTime >= kMeleeHitStart_)
+		if (animationTime >= kMeleeHitStart)
 		{
 			// フレーム落ちなどで終了時刻まで飛んだ場合は
 			// 判定を一瞬だけ発生させない。
-			if (animationTime < kMeleeHitEnd_)
+			if (animationTime < kMeleeHitEnd)
 			{
 				phase_ = AttackPhase::Attack;
 				player->SetAttackColliderActive(true);
@@ -448,12 +448,12 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 	case AttackPhase::Attack:
 	{
 		const float hitDuration =
-			kMeleeHitEnd_ - kMeleeHitStart_;
+			kMeleeHitEnd - kMeleeHitStart;
 
 		const float attackProgress =
 			hitDuration > 0.0f
 			? std::clamp(
-				(animationTime - kMeleeHitStart_) /
+				(animationTime - kMeleeHitStart) /
 					hitDuration,
 				0.0f, 1.0f)
 			: 1.0f;
@@ -465,8 +465,8 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 
 		// 通常近接判定はMeleeアニメーションの時刻だけで制御する。
 		const bool isHitActive =
-			animationTime >= kMeleeHitStart_ &&
-			animationTime < kMeleeHitEnd_;
+			animationTime >= kMeleeHitStart &&
+			animationTime < kMeleeHitEnd;
 
 		player->SetAttackColliderActive(isHitActive);
 
@@ -485,16 +485,16 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 
 		player->SetMeleeHandTranslate(Dict::Lerp(
 			attackEndPosition,
-			kRestPosition_,
+			kRestPosition,
 			std::clamp(
-				timer_ / kFollowUpDuration_,
+				timer_ / kFollowUpDuration,
 				0.0f, 1.0f)));
 
 		// 通常攻撃の判定は終了済み。
 		player->SetAttackColliderActive(false);
 
-		if (timer_ >= kFollowUpInputStart_ &&
-			timer_ <= kFollowUpDuration_ &&
+		if (timer_ >= kFollowUpInputStart &&
+			timer_ <= kFollowUpDuration &&
 			handler->IsActionTriggered(InputAction::Shot))
 		{
 			UpdateAttackDirection(player);
@@ -505,7 +505,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 			break;
 		}
 
-		if (timer_ >= kFollowUpDuration_)
+		if (timer_ >= kFollowUpDuration)
 		{
 			phase_ = AttackPhase::ComboWindow;
 			timer_ = 0.0f;
@@ -518,20 +518,20 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 
 		const float progress =
 			std::clamp(
-				timer_ / kFollowUpAttackDuration_,
+				timer_ / kFollowUpAttackDuration,
 				0.0f, 1.0f);
 
 		const float thrust =
 			1.0f - std::abs(progress * 2.0f - 1.0f);
 
 		player->SetMeleeHandTranslate(Dict::Lerp(
-			kRestPosition_,
+			kRestPosition,
 			attackEndPosition,
 			thrust));
 
 		// MeleeFollowUpAttack()で有効になった判定は、
 		// このフェーズ中だけ維持する。
-		if (timer_ >= kFollowUpAttackDuration_)
+		if (timer_ >= kFollowUpAttackDuration)
 		{
 			player->SetAttackColliderActive(false);
 			phase_ = AttackPhase::ComboWindow;
@@ -543,7 +543,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 		{
 			timer_ += deltaTime;
 	
-			player->SetMeleeHandTranslate(kRestPosition_);
+			player->SetMeleeHandTranslate(kRestPosition);
 			player->SetAttackColliderActive(false);
 
 			if (comboIndex_ + 1 < kMeleeComboParameters.size() &&
@@ -557,7 +557,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 				break;
 			}
 
-			if (timer_ >= kComboInputDuration_)
+			if (timer_ >= kComboInputDuration)
 			{
 				player->ChangeState(
 					std::make_unique<PlayerIdleState>());
@@ -600,7 +600,7 @@ void PlayerCounterMeleeState::Update(Player* player, const float& deltaTime)
 	}
 
 	timer_ += deltaTime;
-	const float progress = std::min(timer_ / kApproachDuration_, 1.0f);
+	const float progress = std::min(timer_ / kApproachDuration, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
 	const Dict::Vector3 targetPosition = GetTargetLocalPosition(player);
 	player->SetTranslate(Dict::Lerp(startPosition_, targetPosition, smoothProgress));

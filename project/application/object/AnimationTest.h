@@ -1,6 +1,6 @@
 #pragma once
 #include "object3d.h"
-#include "myMath.h"
+#include "MyMath.h"
 #include "Model.h"
 #include <memory>
 

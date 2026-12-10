@@ -21,7 +21,7 @@ void Object3d::Initialize()
 	// Transform変数を作る
 	worldTransform_.Initialize();
 	worldTransform_.SetScale({1.0f, 1.0f, 1.0f});
-	worldTransform_.SetRotate({0.0f, pi, 0.0f}); 
+	worldTransform_.SetRotate({0.0f, kPi, 0.0f}); 
 	worldTransform_.SetTranslate({0.0f, 0.0f, 0.0f});
 
 	/*std::unique_ptr<MaterialInstance> material = std::make_unique<MaterialInstance>();
@@ -74,8 +74,8 @@ void Object3d::Update(const Matrix4x4* worldMatrix, const Matrix4x4* multiplyMat
 	worldViewProjectionMatrix = Multiply(worldMatrix, viewProjectionMatrix);
 	CameraManager::GetInstance()->SetCameraWorldPosition(CameraManager::GetInstance()->GetActiveCamera()->GetTranslate());
 
-	transformationMatrixData_->World = worldMatrix;
-	transformationMatrixData_->WVP = worldViewProjectionMatrix;*/
+	transformationMatrixData_->world = worldMatrix;
+	transformationMatrixData_->wvp = worldViewProjectionMatrix;*/
 }
 
 void Object3d::PreDraw()
@@ -370,8 +370,8 @@ void Object3d::SetAlphaReference(const float alphaReference, const uint32_t * ma
 //	transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 //	
 //	// 座標変換行列データの初期値を書き込む
-//	transformationMatrixData_->World = MakeIdentity4x4();
-//	transformationMatrixData_->WVP = MakeIdentity4x4();
+//	transformationMatrixData_->world = MakeIdentity4x4();
+//	transformationMatrixData_->wvp = MakeIdentity4x4();
 //
 //}
 

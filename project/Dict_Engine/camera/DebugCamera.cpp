@@ -22,15 +22,15 @@ namespace
 }
 
 DebugCamera::DebugCamera()
-	: radius(kInitialRadius), rotationSpeed(kRotationSensitivity)
+	: radius_(kInitialRadius), rotationSpeed_(kRotationSensitivity)
 {
 }
 
 void DebugCamera::Initialize()
 {
 	Camera::Initialize();
-	theta = kInitialTheta;
-	phi = 0.0f;
+	theta_ = kInitialTheta;
+	phi_ = 0.0f;
 }
 
 void DebugCamera::Update()
@@ -48,20 +48,20 @@ void DebugCamera::Update()
 		ImVec2 delta = ImGui::GetMouseDragDelta(ImGuiMouseButton_Right, 0.0f);
 
 		// カメラ角度に反映
-		phi += delta.x * rotationSpeed;
-		theta += delta.y * rotationSpeed;
+		phi_ += delta.x * rotationSpeed_;
+		theta_ += delta.y * rotationSpeed_;
 
-		if (phi > pi)
+		if (phi_ > kPi)
 		{
-			phi = phi - 2.0f * pi;
-		} else if (phi < -pi)
+			phi_ = phi_ - 2.0f * kPi;
+		} else if (phi_ < -kPi)
 		{
-			phi = phi + 2.0f * pi;
+			phi_ = phi_ + 2.0f * kPi;
 		}
 
 		// ピッチを上下90°未満にクランプ
-		const float limit = kPitchLimitRatio * pi;
-		theta = std::clamp(theta, -limit, limit);
+		const float limit = kPitchLimitRatio * kPi;
+		theta_ = std::clamp(theta_, -limit, limit);
 
 		ImGui::ResetMouseDragDelta(ImGuiMouseButton_Right);
 
@@ -70,26 +70,26 @@ void DebugCamera::Update()
 	}
 
 	LONG wheel = InputManager::GetInstance()->MouseWheel(); // 前フレームとの差分
-	radius -= wheel * kRotationSensitivity;
-	radius = std::clamp(radius, kMinimumRadius, kMaximumRadius);
+	radius_ -= wheel * kRotationSensitivity;
+	radius_ = std::clamp(radius_, kMinimumRadius, kMaximumRadius);
 	ImGui::DragFloat(
 		"Distance Offset", &distanceOffset_, 0.1f,
 		kMinimumDistanceOffset, kMaximumDistanceOffset);
 	const float effectiveRadius =
-		std::max(kMinimumRadius, radius + distanceOffset_);
+		std::max(kMinimumRadius, radius_ + distanceOffset_);
 
-	rotate_.x = phi;
-	rotate_.y = theta;
+	rotate_.x = phi_;
+	rotate_.y = theta_;
 
-	translate_.x = target_->GetTranslate().x + effectiveRadius * std::cos(theta) * std::sin(phi);
-	translate_.y = target_->GetTranslate().y + effectiveRadius * std::sin(theta);
-	translate_.z = target_->GetTranslate().z + effectiveRadius * std::cos(theta) * std::cos(phi);
+	translate_.x = target_->GetTranslate().x + effectiveRadius * std::cos(theta_) * std::sin(phi_);
+	translate_.y = target_->GetTranslate().y + effectiveRadius * std::sin(theta_);
+	translate_.z = target_->GetTranslate().z + effectiveRadius * std::cos(theta_) * std::cos(phi_);
 
 	viewMatrix_ = MakeLookAtMatrix(translate_, target_->GetTranslate(), { 0.0f, 1.0f, 0.0f });
 
 	ImGui::Text("Target Pos : X:%3.2f, Y:%3.2f, Z:%3.2f", 
 		target_->GetTranslate().x, target_->GetTranslate().y, target_->GetTranslate().z);
-	ImGui::Text("Camera Distance : %3.2f", radius);
+	ImGui::Text("Camera Distance : %3.2f", radius_);
 	ImGui::Text("Effective Distance : %3.2f", effectiveRadius);
 
 	ImGui::End();
@@ -104,7 +104,7 @@ void DebugCamera::Update()
 
 	projectionMatrix_ = MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearClip_, farClip_);
 
-	Matrix4x4 backToFrontMatrix = MakeRotateYMatrix(pi);
+	Matrix4x4 backToFrontMatrix = MakeRotateYMatrix(kPi);
 	billboardMatrix_ = Multiply(backToFrontMatrix, worldMatrix_);
 	billboardMatrix_.m[3][0] = 0.0f;
 	billboardMatrix_.m[3][1] = 0.0f;
