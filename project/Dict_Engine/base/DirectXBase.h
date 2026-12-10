@@ -275,7 +275,7 @@ private:
 	std::array<ComPtr<ID3D12Resource>, 2> swapChainResources_;
 
 	// RTVハンドル
-	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles_[2];
+	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles_[2] = {};
 
 	
 
@@ -284,7 +284,7 @@ private:
 
 	// ビューポート
 	D3D12_VIEWPORT viewport_{};
-	Matrix4x4 viewportMatrix_;
+	Matrix4x4 viewportMatrix_{};
 
 	// シザー矩形
 	D3D12_RECT scissorRect_{};
