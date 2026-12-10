@@ -18,7 +18,7 @@
 
 #include "WindowsAPI.h"
 
-#include "externals/DirectXTex/d3dx12.h"
+#include "d3dx12.h"
 #include <vector>
 
 #include "myMath.h"

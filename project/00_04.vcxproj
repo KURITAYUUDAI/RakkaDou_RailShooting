@@ -84,7 +84,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Dict_Engine\2d;$(ProjectDir)Dict_Engine\3d;$(ProjectDir)Dict_Engine\audio;$(ProjectDir)Dict_Engine\base;$(ProjectDir)Dict_Engine\io;$(ProjectDir)Dict_Engine\math;$(ProjectDir)Dict_Engine\scene;$(ProjectDir)Dict_Engine\tool;$(ProjectDir)application\game;$(ProjectDir)application\scene;$(ProjectDir)application\object;$(SolutionDir)externals\DirectXTex;$(SolutionDir)externals\imgui;$(SolutionDir)externals\assimp\include;$(ProjectDir)application\object\player;$(ProjectDir)application\command;$(ProjectDir)Dict_Engine\tool\postEffect;$(ProjectDir)Dict_Engine\camera;$(ProjectDir)application\object\bullet;$(ProjectDir)application\camera;$(ProjectDir)Dict_Engine\ui;$(ProjectDir)application\ui;$(ProjectDir)application\tool\postEffect;$(SolutionDir)externals\freetype\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Dict_Engine\2d;$(ProjectDir)Dict_Engine\3d;$(ProjectDir)Dict_Engine\audio;$(ProjectDir)Dict_Engine\base;$(ProjectDir)Dict_Engine\io;$(ProjectDir)Dict_Engine\math;$(ProjectDir)Dict_Engine\scene;$(ProjectDir)Dict_Engine\tool;$(ProjectDir)application\game;$(ProjectDir)application\scene;$(ProjectDir)application\object;$(SolutionDir)externals\DirectXTex;$(SolutionDir)externals\imgui;$(SolutionDir)externals\assimp\include;$(ProjectDir)application\object\player;$(ProjectDir)application\command;$(ProjectDir)Dict_Engine\tool\postEffect;$(ProjectDir)Dict_Engine\camera;$(ProjectDir)application\object\bullet;$(ProjectDir)application\camera;$(ProjectDir)Dict_Engine\ui;$(ProjectDir)application\ui;$(ProjectDir)application\tool\postEffect;$(SolutionDir)externals\freetype\include;$(SolutionDir)externals\Common</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -111,7 +111,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Dict_Engine\2d;$(ProjectDir)Dict_Engine\3d;$(ProjectDir)Dict_Engine\audio;$(ProjectDir)Dict_Engine\base;$(ProjectDir)Dict_Engine\io;$(ProjectDir)Dict_Engine\math;$(ProjectDir)Dict_Engine\scene;$(ProjectDir)Dict_Engine\tool;$(ProjectDir)application\game;$(ProjectDir)application\scene;$(ProjectDir)application\object;$(SolutionDir)externals\DirectXTex;$(SolutionDir)externals\imgui;$(SolutionDir)externals\assimp\include;$(ProjectDir)application\object\player;$(ProjectDir)application\command;$(ProjectDir)Dict_Engine\tool\postEffect;$(ProjectDir)Dict_Engine\camera;$(ProjectDir)application\object\bullet;$(ProjectDir)application\camera;$(ProjectDir)Dict_Engine\ui;$(ProjectDir)application\ui;$(ProjectDir)application\tool\postEffect;$(SolutionDir)externals\freetype\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Dict_Engine\2d;$(ProjectDir)Dict_Engine\3d;$(ProjectDir)Dict_Engine\audio;$(ProjectDir)Dict_Engine\base;$(ProjectDir)Dict_Engine\io;$(ProjectDir)Dict_Engine\math;$(ProjectDir)Dict_Engine\scene;$(ProjectDir)Dict_Engine\tool;$(ProjectDir)application\game;$(ProjectDir)application\scene;$(ProjectDir)application\object;$(SolutionDir)externals\DirectXTex;$(SolutionDir)externals\imgui;$(SolutionDir)externals\assimp\include;$(ProjectDir)application\object\player;$(ProjectDir)application\command;$(ProjectDir)Dict_Engine\tool\postEffect;$(ProjectDir)Dict_Engine\camera;$(ProjectDir)application\object\bullet;$(ProjectDir)application\camera;$(ProjectDir)Dict_Engine\ui;$(ProjectDir)application\ui;$(ProjectDir)application\tool\postEffect;$(SolutionDir)externals\freetype\include;$(SolutionDir)externals\Common</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -141,7 +141,7 @@ xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /D /E /I /Y &gt;nul</Com
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <Optimization>Disabled</Optimization>
       <WholeProgramOptimization>false</WholeProgramOptimization>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Dict_Engine\2d;$(ProjectDir)Dict_Engine\3d;$(ProjectDir)Dict_Engine\audio;$(ProjectDir)Dict_Engine\base;$(ProjectDir)Dict_Engine\io;$(ProjectDir)Dict_Engine\math;$(ProjectDir)Dict_Engine\scene;$(ProjectDir)Dict_Engine\tool;$(ProjectDir)application\game;$(ProjectDir)application\scene;$(ProjectDir)application\object;$(SolutionDir)externals\DirectXTex;$(SolutionDir)externals\imgui;$(SolutionDir)externals\assimp\include;$(ProjectDir)application\object\player;$(ProjectDir)application\command;$(ProjectDir)Dict_Engine\tool\postEffect;$(ProjectDir)Dict_Engine\camera;$(ProjectDir)application\object\bullet;$(ProjectDir)application\camera;$(ProjectDir)Dict_Engine\ui;$(ProjectDir)application\ui;$(ProjectDir)application\tool\postEffect;$(SolutionDir)externals\freetype\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Dict_Engine\2d;$(ProjectDir)Dict_Engine\3d;$(ProjectDir)Dict_Engine\audio;$(ProjectDir)Dict_Engine\base;$(ProjectDir)Dict_Engine\io;$(ProjectDir)Dict_Engine\math;$(ProjectDir)Dict_Engine\scene;$(ProjectDir)Dict_Engine\tool;$(ProjectDir)application\game;$(ProjectDir)application\scene;$(ProjectDir)application\object;$(SolutionDir)externals\DirectXTex;$(SolutionDir)externals\imgui;$(SolutionDir)externals\assimp\include;$(ProjectDir)application\object\player;$(ProjectDir)application\command;$(ProjectDir)Dict_Engine\tool\postEffect;$(ProjectDir)Dict_Engine\camera;$(ProjectDir)application\object\bullet;$(ProjectDir)application\camera;$(ProjectDir)Dict_Engine\ui;$(ProjectDir)application\ui;$(ProjectDir)application\tool\postEffect;$(SolutionDir)externals\freetype\include;$(SolutionDir)externals\Common</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -158,8 +158,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="application\scene\gameSequence\GamePlaySequence.cpp" />
-	<ClCompile Include="application\scene\gameSequence\GameClearSequence.cpp" />
-	<ClCompile Include="application\scene\gameSequence\GameOverSequence.cpp" />
+    <ClCompile Include="application\scene\gameSequence\GameClearSequence.cpp" />
+    <ClCompile Include="application\scene\gameSequence\GameOverSequence.cpp" />
     <ClCompile Include="application\scene\gameSequence\StageEntrySequence.cpp" />
     <ClCompile Include="application\scene\titleSequence\TitleEntranceSequence.cpp" />
     <ClCompile Include="application\scene\titleSequence\TitleSequence.cpp" />
@@ -224,7 +224,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="application\ui\PauseMenu.cpp" />
     <ClCompile Include="application\object\enemy\EnemyManager.cpp" />
     <ClCompile Include="application\object\enemy\EnemyStageConfig.cpp" />
-	<ClCompile Include="application\object\enemy\EnemyStageDirector.cpp" />
+    <ClCompile Include="application\object\enemy\EnemyStageDirector.cpp" />
     <ClCompile Include="application\ui\LockOnUI.cpp" />
     <ClCompile Include="Dict_Engine\tool\postEffect\Dissolve.cpp" />
     <ClCompile Include="Dict_Engine\tool\effect\DissolveManager.cpp" />
@@ -259,8 +259,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="application\object\SkyBox.cpp" />
     <ClCompile Include="application\object\Terrain.cpp" />
     <ClCompile Include="application\object\cave\CaveRailPath.cpp" />
-	<ClCompile Include="application\object\cave\CaveGameplayEnvironment.cpp" />
-	<ClCompile Include="application\object\cave\StageProgressLine.cpp" />
+    <ClCompile Include="application\object\cave\CaveGameplayEnvironment.cpp" />
+    <ClCompile Include="application\object\cave\StageProgressLine.cpp" />
     <ClCompile Include="application\object\player\Player.cpp" />
     <ClCompile Include="Dict_Engine\3d\PrimitiveManager.cpp" />
     <ClCompile Include="Dict_Engine\base\OffscreenRender.cpp" />
@@ -536,9 +536,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="application\command\InputCommand.h" />
     <ClInclude Include="application\scene\GameplayConfig.h" />
     <ClInclude Include="application\scene\gameSequence\GamePlaySequence.h" />
-	<ClInclude Include="application\scene\gameSequence\GameClearSequence.h" />
-	<ClInclude Include="application\scene\gameSequence\GameOverSequence.h" />
-	<ClInclude Include="application\scene\gameSequence\SequencePolicy.h" />
+    <ClInclude Include="application\scene\gameSequence\GameClearSequence.h" />
+    <ClInclude Include="application\scene\gameSequence\GameOverSequence.h" />
+    <ClInclude Include="application\scene\gameSequence\SequencePolicy.h" />
     <ClInclude Include="application\scene\gameSequence\StageEntrySequence.h" />
     <ClInclude Include="application\scene\titleSequence\TitleEntranceSequence.h" />
     <ClInclude Include="application\scene\titleSequence\TitleSequence.h" />
@@ -611,8 +611,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Dict_Engine\3d\DistanceFogManager.h" />
     <ClInclude Include="application\object\Terrain.h" />
     <ClInclude Include="application\object\cave\CaveRailPath.h" />
-	<ClInclude Include="application\object\cave\CaveGameplayEnvironment.h" />
-	<ClInclude Include="application\object\cave\StageProgressLine.h" />
+    <ClInclude Include="application\object\cave\CaveGameplayEnvironment.h" />
+    <ClInclude Include="application\object\cave\StageProgressLine.h" />
     <ClInclude Include="application\object\player\Player.h" />
     <ClInclude Include="Dict_Engine\3d\PrimitiveManager.h" />
     <ClInclude Include="Dict_Engine\base\OffscreenRender.h" />
@@ -651,7 +651,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="application\ui\PauseMenu.h" />
     <ClInclude Include="application\object\enemy\EnemyManager.h" />
     <ClInclude Include="application\object\enemy\EnemyStageConfig.h" />
-	<ClInclude Include="application\object\enemy\EnemyStageDirector.h" />
+    <ClInclude Include="application\object\enemy\EnemyStageDirector.h" />
     <ClInclude Include="application\ui\LockOnUI.h" />
     <ClInclude Include="application\tool\postEffect\RadialBlur.h" />
     <ClInclude Include="Dict_Engine\tool\postEffect\Dissolve.h" />
@@ -677,11 +677,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Dict_Engine\3d\Animation\MeshSkin.h" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
-      <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <None Include="resources\shaders\DebugDraw\DebugDraw.hlsli" />
     <None Include="resources\shaders\Environment\Environment.hlsli" />
     <None Include="resources\shaders\Font\FreetypeFont.hlsli" />
@@ -695,6 +690,11 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="externals\DirectXTex\DirectXTex_Desktop_2026.vcxproj">
+      <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

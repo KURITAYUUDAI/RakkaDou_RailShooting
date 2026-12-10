@@ -77,7 +77,7 @@ Animation LoadAnimationFile(const std::string& directoryPath, const std::string&
 AnimationSet LoadAnimationSet(const std::string& directoryPath, const std::string& filename);
 
 template<typename T>
-T LerpAnimation(const T& start, const T& end, float t);
+T LerpAnimation(const T& start, const T& end, float t){}
 
 // Vector3用の特殊化
 template<>
