@@ -1,15 +1,5 @@
 #include "SplineCurve.h"
 
-Vector3 Lerp(const Vector3& v1, const Vector3& v2, float t)
-{
-	return
-	{
-		v2.x * t + v1.x * (1.0f - t),
-		v2.y * t + v1.y * (1.0f - t),
-		v2.z * t + v1.z * (1.0f - t)
-	};
-}
-
 Vector3 CatmullRom(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Vector3& p3, float t)
 {
 	return 0.5f * (

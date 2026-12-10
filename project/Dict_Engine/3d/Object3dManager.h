@@ -59,8 +59,6 @@ public:	// 外部入出力
 
 private:
 
-	void CreateRootSignature(ID3DBlob* signatureBlob);
-
 	void CreateGraphicsPipelineState();
 
 private:

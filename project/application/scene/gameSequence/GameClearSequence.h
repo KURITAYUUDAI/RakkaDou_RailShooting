@@ -31,8 +31,8 @@ class GameClearSequence final : public GamePlaySequence
 {
 public:
 	GameClearSequence(
-		GameClearDependencies dependencies,
-		GameClearConfig config = {});
+		const GameClearDependencies& dependencies,
+		const GameClearConfig& config = {});
 	~GameClearSequence() override;
 
 	void Start() override;

@@ -38,8 +38,8 @@ class TitleEntranceSequence final : public TitleSequence
 {
 public:
 	TitleEntranceSequence(
-		TitleEntranceDependencies dependencies,
-		TitleEntranceConfig config = {});
+		const TitleEntranceDependencies& dependencies,
+		const TitleEntranceConfig& config = {});
 
 	void Start() override;
 	TitleSequenceStatus Update(float deltaTime) override;

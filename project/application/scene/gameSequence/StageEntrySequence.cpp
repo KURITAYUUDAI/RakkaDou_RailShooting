@@ -18,21 +18,6 @@ namespace
 {
 	constexpr float kGameplayBattleSpaceCenterZ = 22.5f;
 
-	float SmoothStep01(float value)
-	{
-		const float t = std::clamp(value, 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
-	}
-
-	Vector3 LerpVector3(const Vector3& start, const Vector3& end, float t)
-	{
-		return {
-			start.x + (end.x - start.x) * t,
-			start.y + (end.y - start.y) * t,
-			start.z + (end.z - start.z) * t,
-		};
-	}
-
 	Vector3 CalculateGameplayCameraForwardOffset(
 		const Vector3& playerLocalPosition)
 	{
@@ -45,8 +30,8 @@ namespace
 }
 
 StageEntrySequence::StageEntrySequence(
-	StageEntryDependencies dependencies,
-	StageEntryConfig config)
+	const StageEntryDependencies& dependencies,
+	const StageEntryConfig& config)
 	: dependencies_(dependencies),
 	  config_(config)
 {
@@ -112,7 +97,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 		const float duration = std::max(config_.approachDuration, 0.001f);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float easedProgress = SmoothStep01(progress);
-		const Vector3 playerPosition = LerpVector3(
+		const Vector3 playerPosition = Lerp(
 			config_.playerStartPosition,
 			config_.playerDoorPosition,
 			easedProgress);
@@ -158,7 +143,7 @@ SequenceStatus StageEntrySequence::Update(float deltaTime)
 		const float duration = std::max(config_.diveDuration, 0.001f);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float easedProgress = progress * progress;
-		const Vector3 playerPosition = LerpVector3(
+		const Vector3 playerPosition = Lerp(
 			config_.playerDoorPosition,
 			config_.playerDiveEndPosition,
 			easedProgress);

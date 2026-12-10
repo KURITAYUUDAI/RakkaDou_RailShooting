@@ -116,6 +116,10 @@ tValue CalculateValue(const AnimationCurve<tValue>& aCurve, float time)
 	return aCurve.keyframes.rbegin()->value;
 }
 
-Matrix4x4 PlayAnimation(Node rootNode, Animation& animation, float& animationTime, const float& DeltaTime);
+Matrix4x4 PlayAnimation(
+	const Node& rootNode,
+	Animation& animation,
+	float& animationTime,
+	const float& DeltaTime);
 
 

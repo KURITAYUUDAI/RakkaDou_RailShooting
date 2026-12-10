@@ -45,52 +45,16 @@ std::vector<std::vector<PostEffect::PassBarrier>> GaussianBlur::GetBarriers()
 
 void GaussianBlur::PassH(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
-    auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
-    auto* srvManager = SrvManager::GetInstance();
-
     UpdateConstantBuffer();
-
-    float clearColor[4] = {
-        kClearColor_.x, kClearColor_.y, kClearColor_.z, kClearColor_.w };
-    cmdList->ClearRenderTargetView(destRTV, clearColor, 0, nullptr);
-    cmdList->OMSetRenderTargets(1, &destRTV, FALSE, nullptr);
-
-    auto psoH = PSOManager::GetInstance()->GetPSOData(
-        kPsoNameH_, PSOManager::BlendMode::None, PSOManager::FillMode::kSolid);
-    cmdList->SetGraphicsRootSignature(psoH.rootSignature.Get());
-    cmdList->SetPipelineState(psoH.pipelineState.Get());
-    srvManager->PreDraw();
-    cmdList->SetGraphicsRootDescriptorTable(
-        0, srvManager->GetGPUDescriptorHandle(srcSRVIndex));
-    cmdList->SetGraphicsRootConstantBufferView(
-        1, constantBufferResource_->GetGPUVirtualAddress());
-    cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    cmdList->DrawInstanced(3, 1, 0, 0);
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameH_,
+        constantBufferResource_->GetGPUVirtualAddress());
 }
 
 void GaussianBlur::PassV(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
-    auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
-    auto* srvManager = SrvManager::GetInstance();
-
-    float clearColor[4] = {
-        kClearColor_.x, kClearColor_.y, kClearColor_.z, kClearColor_.w };
-    cmdList->ClearRenderTargetView(destRTV, clearColor, 0, nullptr);
-
     // UpdateConstantBufferはPassHで済んでいるので不要
-    cmdList->OMSetRenderTargets(1, &destRTV, FALSE, nullptr);
-
-    auto psoV = PSOManager::GetInstance()->GetPSOData(
-        kPsoNameV_, PSOManager::BlendMode::None, PSOManager::FillMode::kSolid);
-    cmdList->SetGraphicsRootSignature(psoV.rootSignature.Get());
-    cmdList->SetPipelineState(psoV.pipelineState.Get());
-    srvManager->PreDraw();
-    cmdList->SetGraphicsRootDescriptorTable(
-        0, srvManager->GetGPUDescriptorHandle(srcSRVIndex));
-    cmdList->SetGraphicsRootConstantBufferView(
-        1, constantBufferResource_->GetGPUVirtualAddress());
-    cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    cmdList->DrawInstanced(3, 1, 0, 0);
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameV_,
+        constantBufferResource_->GetGPUVirtualAddress());
 }
 
 void GaussianBlur::CreateConstantBuffer()
@@ -145,20 +109,8 @@ void GaussianBlur::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-        ComPtr<ID3DBlob> sigBlob, errBlob;
-        HRESULT hr = D3D12SerializeRootSignature(
-            &sigDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-        if (FAILED(hr)) {
-            Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
-            assert(false);
-        }
-
-        ComPtr<ID3D12RootSignature> rootSig;
-        hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-            0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
-            IID_PPV_ARGS(&rootSig));
-        assert(SUCCEEDED(hr));
-        return rootSig;
+		return PSOManager::GetInstance()->CreateRootSignature(
+			sigDesc, "GaussianBlur");
         };
 
     auto makeInputLayout = [](){

@@ -140,7 +140,11 @@ AnimationSet LoadAnimationSet(const std::string& directoryPath, const std::strin
 	return animationSet;
 }
 
-Matrix4x4 PlayAnimation(Node rootNode, Animation& animation, float& animationTime, const float& DeltaTime)
+Matrix4x4 PlayAnimation(
+	const Node& rootNode,
+	Animation& animation,
+	float& animationTime,
+	const float& DeltaTime)
 {
 	NodeAnimation& rootNodeAnimation = animation.nodeAnimations[rootNode.name];
 	Vector3	translate = CalculateValue<Vector3>(rootNodeAnimation.translate, animationTime);

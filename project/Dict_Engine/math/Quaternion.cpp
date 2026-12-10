@@ -180,7 +180,7 @@ Quaternion MakeFromEuler(const Vector3& euler)
 }
 
 // YXZ回転
-Vector3 MakeToEuler(const Quaternion q)
+Vector3 MakeToEuler(const Quaternion& q)
 {
 	auto sx = -(2.0f * q.y * q.z - 2.0f * q.x * q.w);
 	auto unlocked = std::abs(sx) < 0.99999f;

@@ -168,7 +168,7 @@ public:	//外部入出力
 
 	// Dissolve設定
 	void SetThreshold(const float threshold) { dissolveParams_.threshold = threshold; }
-	void SetEdgeColor(const Vector4 edgeColor) { dissolveParams_.edgeColor = edgeColor; }
+	void SetEdgeColor(const Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
 
 protected:
 	virtual void InitializeSpecific(const EnemyCreateConfig& config);

@@ -2,7 +2,7 @@
 #include "TextureManager.h"
 #include "SrvManager.h"
 
-void Sprite::Initialize(std::string textureFilePath)
+void Sprite::Initialize(const std::string& textureFilePath)
 {
 	// スプライトの共通処理を受け取る
 	spriteManager_ = SpriteManager::GetInstance();
@@ -121,7 +121,7 @@ void Sprite::Finalize()
 {
 }
 
-void Sprite::SetTexture(std::string textureFilePath)
+void Sprite::SetTexture(const std::string& textureFilePath)
 {
 	// テクスチャファイルパスを受け取る
 	textureFilePath_ = textureFilePath;

@@ -323,6 +323,10 @@ bool IsCollision(const OBB (&obb)[2]);
 
 float Larp(const float& n1, const float& n2, const float& t);
 
+Vector3 Lerp(const Vector3& start, const Vector3& end, float t);
+
+float SmoothStep01(float value);
+
 float EaseOut(const float& n1, const float& n2, const float& t);
 
 Matrix4x4 MakeLookRotation(const Vector3& forward, const Vector3& up);

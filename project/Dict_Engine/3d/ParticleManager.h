@@ -177,19 +177,20 @@ public:
 
 	void DrawingCommon();
 
-	void CreateParticleGroup(const std::string name, const std::string textureFilePath);
+	void CreateParticleGroup(
+		const std::string& name, const std::string& textureFilePath);
 
-	void RandomEmit(const std::string name, const Vector3& position, uint32_t count,
+	void RandomEmit(const std::string& name, const Vector3& position, uint32_t count,
 		ParticleParentHandle parentHandle = {});
 
 	void CreateAccelerationField(const Vector3& acceleration, const AABB& area);
 
-	void EmitSlash(const std::string name, const Vector3& position, uint32_t count,
+	void EmitSlash(const std::string& name, const Vector3& position, uint32_t count,
 		ParticleParentHandle parentHandle = {},
 		const Vector4& color = { 1.0f, 1.0f, 1.0f, 1.0f },
 		float length = 2.0f, float lifeTime = 0.25f);
 
-	void Emit(const std::string name, const Vector3& position, uint32_t count,
+	void Emit(const std::string& name, const Vector3& position, uint32_t count,
 		ParticleParentHandle parentHandle = {});
 	void EmitParticle(
 		const std::string& name, const EulerTransform& transform,
@@ -202,7 +203,7 @@ public: // 外部入出力
 	//void SetDefaultCamera(Camera* camera){ defaultCamera_ = camera; }
 	void SetModel(const std::string& filePath);
 
-	void SetModel(const std::string& name, std::string filePath);
+	void SetModel(const std::string& name, const std::string& filePath);
 	void SetIsMoveAccelerationField(const std::string& name, bool isMove);
 	void SetIsBillboard(const std::string& name, bool isBillboard);
 	void SetLockToParentOrigin(const std::string& name, bool enabled);

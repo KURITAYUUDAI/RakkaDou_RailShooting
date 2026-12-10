@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "CaveRailPath.h"
 
+#include "JSONUtility.h"
 #include "Logger.h"
 #include "ResourcePath.h"
 #include "SplineCurve.h"
@@ -15,20 +16,6 @@ using json = nlohmann::json;
 namespace
 {
 	constexpr float kEpsilon = 0.00001f;
-
-	Vector3 ReadVector3(const json& value, const Vector3& fallback)
-	{
-		if (!value.is_array() || value.size() != 3)
-		{
-			return fallback;
-		}
-		return
-		{
-			value[0].get<float>(),
-			value[1].get<float>(),
-			value[2].get<float>(),
-		};
-	}
 
 	std::vector<Vector3> ReadControlPoints(
 		const json& value, const std::vector<Vector3>& fallback, size_t minimumCount)
@@ -46,7 +33,7 @@ namespace
 			{
 				return fallback;
 			}
-			points.push_back(ReadVector3(point, {}));
+			points.push_back(JSONUtility::ReadVector3Or(point, {}));
 		}
 		return points.size() >= minimumCount ? points : fallback;
 	}
@@ -146,7 +133,8 @@ bool CaveStageSettings::Load(const std::string& relativePath)
 				rail.value("repeatControlPoints", json::array()), repeatControlPoints, 4);
 			if (rail.contains("repeatOffset"))
 			{
-				repeatOffset = ReadVector3(rail["repeatOffset"], repeatOffset);
+				repeatOffset = JSONUtility::ReadVector3Or(
+					rail["repeatOffset"], repeatOffset);
 			}
 			samplesPerSection = std::clamp(
 				rail.value("samplesPerSection", samplesPerSection), 8u, 512u);

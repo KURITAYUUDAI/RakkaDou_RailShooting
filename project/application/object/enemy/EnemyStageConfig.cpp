@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "EnemyStageConfig.h"
 
+#include "JSONUtility.h"
 #include "Logger.h"
 #include "ResourcePath.h"
 #include "json.hpp"
@@ -21,28 +22,6 @@ namespace
 		return static_cast<size_t>(role);
 	}
 
-	Vector3 ReadVector3(const json& value, const Vector3& fallback)
-	{
-		if (!value.is_array() || value.size() != 3)
-		{
-			return fallback;
-		}
-		return { value[0].get<float>(), value[1].get<float>(), value[2].get<float>() };
-	}
-
-	Vector4 ReadVector4(const json& value, const Vector4& fallback)
-	{
-		if (!value.is_array() || value.size() != 4)
-		{
-			return fallback;
-		}
-		return
-		{
-			value[0].get<float>(), value[1].get<float>(),
-			value[2].get<float>(), value[3].get<float>()
-		};
-	}
-
 	Vector3 ReadSmallEnemyPosition(const json& value, const Vector3& fallback)
 	{
 		if (!value.is_array())
@@ -53,7 +32,7 @@ namespace
 		{
 			return { value[0].get<float>(), value[1].get<float>(), fallback.z };
 		}
-		return ReadVector3(value, fallback);
+		return JSONUtility::ReadVector3Or(value, fallback);
 	}
 
 	SmallEnemyRole ReadSmallEnemyRole(const std::string& value, bool& recognized)
@@ -67,15 +46,15 @@ namespace
 	{
 		if (source.contains("scale"))
 		{
-			config.scale = ReadVector3(source["scale"], config.scale);
+			config.scale = JSONUtility::ReadVector3Or(source["scale"], config.scale);
 		}
 		if (source.contains("position"))
 		{
-			config.position = ReadVector3(source["position"], config.position);
+			config.position = JSONUtility::ReadVector3Or(source["position"], config.position);
 		}
 		if (source.contains("color"))
 		{
-			config.color = ReadVector4(source["color"], config.color);
+			config.color = JSONUtility::ReadVector4Or(source["color"], config.color);
 		}
 
 		config.hitPoint = std::max(source.value("hitPoint", config.hitPoint), 1);

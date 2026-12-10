@@ -102,6 +102,9 @@
     <ClCompile Include="Dict_Engine\2d\SpriteManager.cpp">
       <Filter>ソース ファイル\engine\2d</Filter>
     </ClCompile>
+    <ClCompile Include="Dict_Engine\2d\SpriteUtility.cpp">
+      <Filter>ソース ファイル\engine\2d</Filter>
+    </ClCompile>
     <ClCompile Include="Dict_Engine\base\D3DResourceLeakChecker.cpp">
       <Filter>ソース ファイル\engine\base</Filter>
     </ClCompile>
@@ -202,6 +205,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Dict_Engine\io\JSONManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Dict_Engine\io\JSONUtility.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Dict_Engine\base\OffscreenRender.cpp">
@@ -533,6 +539,9 @@
     <ClInclude Include="Dict_Engine\2d\SpriteManager.h">
       <Filter>ヘッダー ファイル\engine\2d</Filter>
     </ClInclude>
+    <ClInclude Include="Dict_Engine\2d\SpriteUtility.h">
+      <Filter>ヘッダー ファイル\engine\2d</Filter>
+    </ClInclude>
     <ClInclude Include="Dict_Engine\base\TextureManager.h">
       <Filter>ヘッダー ファイル\engine\base</Filter>
     </ClInclude>
@@ -633,6 +642,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Dict_Engine\io\JSONManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Dict_Engine\io\JSONUtility.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Dict_Engine\base\OffscreenRender.h">

@@ -156,22 +156,7 @@ void PSOManager::RegisterEnvironmentPSO()
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr)) {
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 	config.inputLayoutGenerator = [](){
@@ -283,23 +268,7 @@ void PSOManager::CreateLightingDissolvePSO()
 		description.NumStaticSamplers =
 			static_cast<UINT>(staticSamplerDescs.size());
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-		HRESULT hr = D3D12SerializeRootSignature(
-			&description, D3D_ROOT_SIGNATURE_VERSION_1,
-			&signatureBlob, &errorBlob);
-		if (FAILED(hr))
-		{
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-			0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(),
-			IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(description);
 	};
 
 	config.inputLayoutGenerator = []()
@@ -400,22 +369,7 @@ void PSOManager::RegisterSkinningPSO()
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr)) {
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 	config.inputLayoutGenerator = [](){
@@ -523,22 +477,7 @@ void PSOManager::RegisterSkinningComputePSO()
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr)) {
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 
@@ -560,6 +499,58 @@ D3D12_STATIC_SAMPLER_DESC PSOManager::GetDefaultStaticSamplerDesc()
 	sampler.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
 	return sampler;
+}
+
+Microsoft::WRL::ComPtr<ID3D12RootSignature> PSOManager::CreateRootSignature(
+	const D3D12_ROOT_SIGNATURE_DESC& description,
+	std::string_view debugName)
+{
+	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
+	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
+	const HRESULT serializeResult = D3D12SerializeRootSignature(
+		&description,
+		D3D_ROOT_SIGNATURE_VERSION_1,
+		&signatureBlob,
+		&errorBlob);
+
+	if (FAILED(serializeResult))
+	{
+		std::string message = "Failed to serialize root signature";
+		if (!debugName.empty())
+		{
+			message += ": ";
+			message += debugName;
+		}
+		if (errorBlob && errorBlob->GetBufferPointer())
+		{
+			message += "\n";
+			message += static_cast<const char*>(errorBlob->GetBufferPointer());
+		}
+		Logger::Log(message);
+		assert(false && "Failed to serialize root signature");
+		return nullptr;
+	}
+
+	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
+	const HRESULT createResult = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
+		0,
+		signatureBlob->GetBufferPointer(),
+		signatureBlob->GetBufferSize(),
+		IID_PPV_ARGS(&rootSignature));
+	if (FAILED(createResult))
+	{
+		std::string message = "Failed to create root signature";
+		if (!debugName.empty())
+		{
+			message += ": ";
+			message += debugName;
+		}
+		Logger::Log(message);
+		assert(false && "Failed to create root signature");
+		return nullptr;
+	}
+
+	return rootSignature;
 }
 
 const PSOManager::PSOData& PSOManager::GetPSOData(const std::string& name, BlendMode blendMode, FillMode fillMode)

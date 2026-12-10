@@ -70,7 +70,7 @@ public:
     template<class EffectType>
     void Edit(
         PostEffectHandle handle,
-        std::function<void(EffectType&)> editor);
+        const std::function<void(EffectType&)>& editor);
 
     template<class EffectType>
     EffectType* Get(PostEffectHandle handle);
@@ -179,7 +179,7 @@ PostEffectHandle PostEffectController::Emit(
 template<class EffectType>
 void PostEffectController::Edit(
     PostEffectHandle handle,
-    std::function<void(EffectType&)> editor)
+    const std::function<void(EffectType&)>& editor)
 {
     ActiveEffect* active = Find(handle);
 

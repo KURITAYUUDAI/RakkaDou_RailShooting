@@ -46,26 +46,12 @@ void Outline::Pass(D3D12_CPU_DESCRIPTOR_HANDLE destRTV, uint32_t srcSRVIndex)
 {
     auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
     auto* srvManager = SrvManager::GetInstance();
-
-    float clearColor[4] = {
-        kClearColor_.x, kClearColor_.y, kClearColor_.z, kClearColor_.w };
-    cmdList->ClearRenderTargetView(destRTV, clearColor, 0, nullptr);
-    cmdList->OMSetRenderTargets(1, &destRTV, FALSE, nullptr);
-
-	auto pso = PSOManager::GetInstance()->GetPSOData(
-		kPsoName_, PSOManager::BlendMode::None, PSOManager::FillMode::kSolid);
-	cmdList->SetGraphicsRootSignature(pso.rootSignature.Get());
-	cmdList->SetPipelineState(pso.pipelineState.Get());
-	srvManager->PreDraw();
-	cmdList->SetGraphicsRootDescriptorTable(
-		0, srvManager->GetGPUDescriptorHandle(srcSRVIndex));
+	BeginFullscreenPass(destRTV, srcSRVIndex, kPsoName_);
 	cmdList->SetGraphicsRootDescriptorTable(
 		1, srvManager->GetGPUDescriptorHandle(depthStencilSrvIndex_));
 
 	CameraManager::GetInstance()->SetCbufferProjectionInverseResource(2);
-	
-    cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	cmdList->DrawInstanced(3, 1, 0, 0);
+	DrawFullscreenTriangle();
 }
 
 void Outline::RegisterPSOs()
@@ -122,20 +108,7 @@ void Outline::RegisterPSOs()
 		sigDesc.pStaticSamplers = sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-        ComPtr<ID3DBlob> sigBlob, errBlob;
-        HRESULT hr = D3D12SerializeRootSignature(
-            &sigDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-        if (FAILED(hr)) {
-            Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
-            assert(false);
-        }
-
-        ComPtr<ID3D12RootSignature> rootSig;
-        hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-            0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
-            IID_PPV_ARGS(&rootSig));
-        assert(SUCCEEDED(hr));
-        return rootSig;
+		return PSOManager::GetInstance()->CreateRootSignature(sigDesc);
         };
 
     auto makeInputLayout = [](){

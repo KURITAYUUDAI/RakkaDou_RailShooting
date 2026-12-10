@@ -1,6 +1,21 @@
 #define NOMINAMX
 #include "myMath.h"
 
+Vector3 Lerp(const Vector3& start, const Vector3& end, float t)
+{
+	return {
+		std::lerp(start.x, end.x, t),
+		std::lerp(start.y, end.y, t),
+		std::lerp(start.z, end.z, t),
+	};
+}
+
+float SmoothStep01(float value)
+{
+	const float t = std::clamp(value, 0.0f, 1.0f);
+	return t * t * (3.0f - 2.0f * t);
+}
+
 float Length(const Vector2 v)
 {
 	return sqrtf((v.x * v.x) + (v.y * v.y));

@@ -40,8 +40,8 @@ class GameOverSequence final : public GamePlaySequence
 {
 public:
 	GameOverSequence(
-		GameOverDependencies dependencies,
-		GameOverConfig config = {});
+		const GameOverDependencies& dependencies,
+		const GameOverConfig& config = {});
 	~GameOverSequence() override;
 
 	void Start() override;

@@ -39,7 +39,7 @@ public: // 外部入出力
 	void SetEnvironmentTextureIndex(const uint32_t& index) { environmentTextureIndex_ = index; }
 
 	void SetThreshold(const float threshold) { dissolveParams_.threshold = threshold; }
-	void SetEdgeColor(const Vector4 edgeColor) { dissolveParams_.edgeColor = edgeColor; }
+	void SetEdgeColor(const Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
 
 	// ゲッター
 	const std::string& GetPsoName() const { return psoName_; }

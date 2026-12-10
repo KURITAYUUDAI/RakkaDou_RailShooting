@@ -93,9 +93,9 @@ public:	// Command
 
 public: // Command対応
 
-	void MoveAvoid(const Vector3 direction, float speed);
-	void SetTargetRoll(const Vector3 rollRadian);
-	void MoveJustAvoid(const Vector3 direction, float speed);
+	void MoveAvoid(const Vector3& direction, float speed);
+	void SetTargetRoll(const Vector3& rollRadian);
+	void MoveJustAvoid(const Vector3& direction, float speed);
 
 public:	//外部入出力
 
@@ -170,7 +170,7 @@ public:	//外部入出力
 
 
 	void SetThreshold(const float threshold) { dissolveParams_.threshold = threshold; }
-	void SetEdgeColor(const Vector4 edgeColor) { dissolveParams_.edgeColor = edgeColor; }
+	void SetEdgeColor(const Vector4& edgeColor) { dissolveParams_.edgeColor = edgeColor; }
 
 	void SetAvoidDirection(const Vector3& avoidDirection){ avoidDirection_ = avoidDirection; }
 	void SetJustAvoidAccept(const bool justAvoidAccept) { justAvoidAccept_ = justAvoidAccept; }

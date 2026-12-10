@@ -51,8 +51,8 @@ class StageEntrySequence final : public GamePlaySequence
 {
 public:
 	StageEntrySequence(
-		StageEntryDependencies dependencies,
-		StageEntryConfig config = {});
+		const StageEntryDependencies& dependencies,
+		const StageEntryConfig& config = {});
 	~StageEntrySequence() override;
 
 	void Start() override;

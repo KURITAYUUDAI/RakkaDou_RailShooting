@@ -97,6 +97,20 @@ public:
         D3D12_RESOURCE_STATES      after);
 
 protected:
+	void BeginFullscreenPass(
+		D3D12_CPU_DESCRIPTOR_HANDLE destinationRtv,
+		uint32_t sourceSrvIndex,
+		const std::string& psoName);
+	void DrawFullscreenTriangle();
+	void DrawFullscreenPass(
+		D3D12_CPU_DESCRIPTOR_HANDLE destinationRtv,
+		uint32_t sourceSrvIndex,
+		const std::string& psoName);
+	void DrawFullscreenPass(
+		D3D12_CPU_DESCRIPTOR_HANDLE destinationRtv,
+		uint32_t sourceSrvIndex,
+		const std::string& psoName,
+		D3D12_GPU_VIRTUAL_ADDRESS constantBufferAddress);
     
     // テクスチャフォーマット（OffscreenRenderに合わせる）
     static const DXGI_FORMAT    kFormat_ = DXGI_FORMAT_R16G16B16A16_FLOAT;

@@ -80,22 +80,7 @@ void Object3dManager::Initialize(DirectXBase* dxBase)
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr)) {
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 	};
 
 	config.inputLayoutGenerator = []()
@@ -146,15 +131,6 @@ void Object3dManager::DrawingCommon()
 	// 形状を設定。PS0に設定しているものとはまた別。同じものを設定すると考えておけば良い
 	DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-}
-
-void Object3dManager::CreateRootSignature(ID3DBlob* signatureBlob)
-{
-	HRESULT hr;
-	hr = dxBase_->GetDevice()->CreateRootSignature(0,
-		signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(),
-		IID_PPV_ARGS(&rootSignature_));
-	assert(SUCCEEDED(hr));
 }
 
 void Object3dManager::CreateGraphicsPipelineState()
@@ -211,18 +187,8 @@ void Object3dManager::CreateGraphicsPipelineState()
 	descriptionRootSignature.pStaticSamplers = staticSamplers;
 	descriptionRootSignature.NumStaticSamplers = _countof(staticSamplers);
 
-	// シリアライズしてバイナリにする
-	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob = nullptr;
-	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob = nullptr;
-	hr = D3D12SerializeRootSignature(&descriptionRootSignature,
-		D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-	if (FAILED(hr))
-	{
-		Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-		assert(false);
-	}
-
-	CreateRootSignature(signatureBlob.Get());
+	rootSignature_ = PSOManager::GetInstance()->CreateRootSignature(
+		descriptionRootSignature, "Object3dManager legacy pipeline");
 
 	/// 02_00
 

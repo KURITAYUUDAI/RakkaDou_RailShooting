@@ -84,7 +84,7 @@ Quaternion Slerp(const Quaternion& q0, const Quaternion& q1, float t);
 Quaternion MakeFromEuler(const Vector3& euler);
 
 // YXZ回転
-Vector3 MakeToEuler(Quaternion q);
+Vector3 MakeToEuler(const Quaternion& q);
 
 // YXZ回転
 Quaternion MakeFromMatrix(const Matrix4x4& m);

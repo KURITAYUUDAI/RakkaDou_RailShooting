@@ -10,27 +10,9 @@
 
 #include <algorithm>
 
-namespace
-{
-	float SmoothStep01(float value)
-	{
-		const float t = std::clamp(value, 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
-	}
-
-	Vector3 LerpVector3(const Vector3& start, const Vector3& end, float t)
-	{
-		return {
-			start.x + (end.x - start.x) * t,
-			start.y + (end.y - start.y) * t,
-			start.z + (end.z - start.z) * t,
-		};
-	}
-}
-
 GameClearSequence::GameClearSequence(
-	GameClearDependencies dependencies,
-	GameClearConfig config)
+	const GameClearDependencies& dependencies,
+	const GameClearConfig& config)
 	: dependencies_(dependencies),
 	  config_(config)
 {
@@ -108,7 +90,7 @@ SequenceStatus GameClearSequence::Update(float deltaTime)
 		stateTimer_ += deltaTime;
 		const float duration = std::max(config_.repositionDuration, 0.001f);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
-		dependencies_.player.SetTranslate(LerpVector3(
+		dependencies_.player.SetTranslate(Lerp(
 			playerStartPosition_, config_.playerTargetPosition,
 			SmoothStep01(progress)));
 		if (progress >= 1.0f)

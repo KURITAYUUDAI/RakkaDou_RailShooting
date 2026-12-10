@@ -18,6 +18,7 @@
 #include "freetype/FreeTypeManager.h"
 #include "FontManager.h"
 #include "TextManager.h"
+#include "SpriteUtility.h"
 #include "Enemy/EnemyEvent.h"
 #include "gameSequence/GameClearSequence.h"
 #include "gameSequence/GameOverSequence.h"
@@ -44,12 +45,6 @@ namespace
 			-playerLocalPosition.y,
 			-(kGameplayBattleSpaceCenterZ + playerLocalPosition.z)
 		};
-	}
-
-	float SmoothStep01(float value)
-	{
-		const float t = std::clamp(value, 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
 	}
 
 	float LerpFloat(float start, float end, float t)
@@ -145,17 +140,8 @@ void GamePlayScene::Initialize()
 	distanceFog->SetColor({ 0.005f, 0.008f, 0.015f, 1.0f });
 	distanceFog->SetEnabled(true);
 
-	for (size_t i = 0; i < 1; i++)
-	{
-		std::unique_ptr<Sprite> newSprite = std::make_unique<Sprite>();
-		newSprite->Initialize("uvChecker.png");
-		newSprite->SetAnchorPoint(Vector2{ 0.5f, 0.5f });
-		sprites_.push_back(std::move(newSprite));
-	}
-
-	sprites_[0]->SetTexture("monsterBall.png");
-	sprites_[0]->SetPosition(Vector2{ 100.0f, 100.0f });
-	sprites_[0]->AdjustTextureSize();
+	sprites_.push_back(SpriteUtility::Create(
+		"monsterBall.png", Vector2{ 100.0f, 100.0f }));
 
 	modelManager_->LoadModel("", "plane.obj");
 	modelManager_->LoadModel("", "axis.obj");

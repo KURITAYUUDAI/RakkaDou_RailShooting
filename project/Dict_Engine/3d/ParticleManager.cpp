@@ -357,7 +357,8 @@ void ParticleManager::DrawingCommon()
 	dxBase_->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 }
 
-void ParticleManager::CreateParticleGroup(const std::string name, const std::string textureFilePath)
+void ParticleManager::CreateParticleGroup(
+	const std::string& name, const std::string& textureFilePath)
 {
 	if (particleGroups_.contains(name))
 	{
@@ -407,7 +408,7 @@ void ParticleManager::CreateParticleGroup(const std::string name, const std::str
 	particleGroup.fillMode_ = PSOManager::FillMode::kSolid;
 }
 
-void ParticleManager::RandomEmit(const std::string name, const Vector3& position,
+void ParticleManager::RandomEmit(const std::string& name, const Vector3& position,
 	uint32_t count, ParticleParentHandle parentHandle)
 {
 	if (!particleGroups_.contains(name))
@@ -461,7 +462,7 @@ void ParticleManager::RandomEmit(const std::string name, const Vector3& position
 	}
 }
 
-void ParticleManager::EmitSlash(const std::string name, const Vector3& position,
+void ParticleManager::EmitSlash(const std::string& name, const Vector3& position,
 	uint32_t count, ParticleParentHandle parentHandle,
 	const Vector4& color, float length, float lifeTime)
 {
@@ -489,7 +490,7 @@ void ParticleManager::EmitSlash(const std::string name, const Vector3& position,
 	}
 }
 
-void ParticleManager::Emit(const std::string name, const Vector3& position,
+void ParticleManager::Emit(const std::string& name, const Vector3& position,
 	uint32_t count, ParticleParentHandle parentHandle)
 {
 	if (!particleGroups_.contains(name))
@@ -562,7 +563,8 @@ void ParticleManager::SetModel(const std::string& filePath)
 	model_ = ModelManager::GetInstance()->FindModel(filePath);
 }
 
-void ParticleManager::SetModel(const std::string& name, std::string filePath)
+void ParticleManager::SetModel(
+	const std::string& name, const std::string& filePath)
 {
 	if (!particleGroups_.contains(name))
 	{
@@ -718,22 +720,7 @@ void ParticleManager::RegisterParticlePSO()
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr)) {
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 	config.inputLayoutGenerator = [](){
@@ -820,22 +807,7 @@ void ParticleManager::RegisterGPUParticlePSO()
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr)) {
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 	config.inputLayoutGenerator = [](){

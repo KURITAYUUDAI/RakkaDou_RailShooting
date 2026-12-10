@@ -3,6 +3,7 @@
 #include "myMath.h"
 
 #include <memory>
+#include <string_view>
 #include <unordered_map>
 
 class PSOManager
@@ -106,6 +107,9 @@ public:
 public: // 外部入出力
 
 	D3D12_STATIC_SAMPLER_DESC GetDefaultStaticSamplerDesc();
+	Microsoft::WRL::ComPtr<ID3D12RootSignature> CreateRootSignature(
+		const D3D12_ROOT_SIGNATURE_DESC& description,
+		std::string_view debugName = {});
 
 	const PSOData& GetPSOData(const std::string& name, BlendMode blendMode, FillMode fillMode);
 	void RegisterPSOConfig(const std::string& name, const PSOConfig& config);

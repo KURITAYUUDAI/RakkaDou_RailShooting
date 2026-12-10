@@ -10,18 +10,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace
-{
-	float SmoothStep01(float value)
-	{
-		const float t = std::clamp(value, 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
-	}
-}
-
 GameOverSequence::GameOverSequence(
-	GameOverDependencies dependencies,
-	GameOverConfig config)
+	const GameOverDependencies& dependencies,
+	const GameOverConfig& config)
 	: dependencies_(dependencies),
 	  config_(config)
 {

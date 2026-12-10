@@ -10,11 +10,12 @@
 class JSONManager
 {
 public:
+	using Value = std::variant<int32_t, float, Vector3, std::string>;
 
     // 項目構造体
     struct Item
     {
-        std::variant<int32_t, float, Vector3, std::string> value;	// 値
+		Value value;	// 値
     };
 
 
@@ -78,7 +79,7 @@ public:
     /// <summary>
     /// グループを登録
     /// <param name="groupName">gyry－プ</param>
-    void RegisterGroup(const std::string& groupName, Group group);
+    void RegisterGroup(const std::string& groupName, const Group& group);
 
 
     /// <summary>
@@ -120,6 +121,9 @@ private:	// シングルトンインスタンス
     friend struct std::default_delete<JSONManager>;
 
 private:
+	static nlohmann::json SerializeValue(const Value& value);
+	static bool TryDeserializeValue(
+		const nlohmann::json& source, Value& destination);
 
     std::map<std::string, Group> datas_;	// グループデータ
 

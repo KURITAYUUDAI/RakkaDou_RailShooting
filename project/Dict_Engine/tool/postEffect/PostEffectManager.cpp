@@ -184,20 +184,7 @@ void PostEffectManager::RegisterPassthroughPSO()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-        ComPtr<ID3DBlob> sigBlob, errBlob;
-        HRESULT hr = D3D12SerializeRootSignature(
-            &sigDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-        if (FAILED(hr)) {
-            Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
-            assert(false);
-        }
-
-        ComPtr<ID3D12RootSignature> rootSig;
-        hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-            0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
-            IID_PPV_ARGS(&rootSig));
-        assert(SUCCEEDED(hr));
-        return rootSig;
+        return PSOManager::GetInstance()->CreateRootSignature(sigDesc);
         };
 
     config.inputLayoutGenerator = [](){

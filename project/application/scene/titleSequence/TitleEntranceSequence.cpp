@@ -8,27 +8,9 @@
 
 #include <algorithm>
 
-namespace
-{
-	float SmoothStep01(float value)
-	{
-		const float t = std::clamp(value, 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
-	}
-
-	Vector3 LerpVector3(const Vector3& start, const Vector3& end, float t)
-	{
-		return {
-			start.x + (end.x - start.x) * t,
-			start.y + (end.y - start.y) * t,
-			start.z + (end.z - start.z) * t,
-		};
-	}
-}
-
 TitleEntranceSequence::TitleEntranceSequence(
-	TitleEntranceDependencies dependencies,
-	TitleEntranceConfig config)
+	const TitleEntranceDependencies& dependencies,
+	const TitleEntranceConfig& config)
 	: dependencies_(dependencies),
 	  config_(config)
 {
@@ -54,13 +36,13 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 		stateTimer_ += deltaTime;
 		const float duration = std::max(config_.fallDuration, 0.001f);
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
-		dependencies_.player.SetTranslate(LerpVector3(
+		dependencies_.player.SetTranslate(Lerp(
 			config_.playerStartPosition,
 			config_.playerFinalPosition,
 			progress * progress));
 		dependencies_.player.SetTitleOpacity(SmoothStep01(progress));
 		SetCameraTransform(
-			LerpVector3(
+			Lerp(
 				config_.cameraStartPosition,
 				config_.cameraSidePosition,
 				progress),
@@ -105,11 +87,11 @@ TitleSequenceStatus TitleEntranceSequence::Update(float deltaTime)
 		const float progress = std::clamp(stateTimer_ / duration, 0.0f, 1.0f);
 		const float cameraProgress = SmoothStep01(progress);
 		SetCameraTransform(
-			LerpVector3(
+			Lerp(
 				config_.cameraSidePosition,
 				config_.cameraFinalPosition,
 				cameraProgress),
-			LerpVector3(
+			Lerp(
 				config_.cameraSideRotation,
 				config_.cameraFinalRotation,
 				cameraProgress));

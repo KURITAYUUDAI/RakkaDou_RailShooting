@@ -32,26 +32,9 @@ std::vector<std::vector<PostEffect::PassBarrier>> HSVAdjust::GetBarriers()
 void HSVAdjust::Pass(
 	uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
-	auto* commandList = DirectXBase::GetInstance()->GetCommandList();
-	auto* srvManager = SrvManager::GetInstance();
 	UpdateConstantBuffer();
-
-	const float clearColor[4] = {
-		kClearColor_.x, kClearColor_.y, kClearColor_.z, kClearColor_.w };
-	commandList->ClearRenderTargetView(destRTV, clearColor, 0, nullptr);
-	commandList->OMSetRenderTargets(1, &destRTV, FALSE, nullptr);
-
-	auto pso = PSOManager::GetInstance()->GetPSOData(
-		kPsoName_, PSOManager::BlendMode::None, PSOManager::FillMode::kSolid);
-	commandList->SetGraphicsRootSignature(pso.rootSignature.Get());
-	commandList->SetPipelineState(pso.pipelineState.Get());
-	srvManager->PreDraw();
-	commandList->SetGraphicsRootDescriptorTable(
-		0, srvManager->GetGPUDescriptorHandle(srcSRVIndex));
-	commandList->SetGraphicsRootConstantBufferView(
-		1, constantBufferResource_->GetGPUVirtualAddress());
-	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	commandList->DrawInstanced(3, 1, 0, 0);
+	DrawFullscreenPass(destRTV, srcSRVIndex, kPsoName_,
+		constantBufferResource_->GetGPUVirtualAddress());
 }
 
 void HSVAdjust::CreateConstantBuffer()
@@ -99,26 +82,7 @@ void HSVAdjust::RegisterPSOs()
 		description.Flags =
 			D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-		ComPtr<ID3DBlob> signatureBlob;
-		ComPtr<ID3DBlob> errorBlob;
-		HRESULT result = D3D12SerializeRootSignature(
-			&description, D3D_ROOT_SIGNATURE_VERSION_1,
-			&signatureBlob, &errorBlob);
-		if (FAILED(result))
-		{
-			if (errorBlob)
-			{
-				Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			}
-			assert(false);
-		}
-
-		ComPtr<ID3D12RootSignature> rootSignature;
-		result = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-			0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(),
-			IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(result));
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(description);
 	};
 
 	PSOManager::PSOConfig config{};

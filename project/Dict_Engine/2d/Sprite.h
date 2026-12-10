@@ -32,7 +32,7 @@ public:
 
 public:
 
-	void Initialize(std::string textureFilePath);
+	void Initialize(const std::string& textureFilePath);
 
 	void Update();
 
@@ -66,7 +66,7 @@ public:		// 外部入出力
 	void SetUVRotate(const Vector3& rotate){ uvTransform_.rotate = rotate; }
 	void SetUVTranslate(const Vector3& translate){ uvTransform_.translate = translate; }
 
-	void SetTexture(std::string textureFilePath);
+	void SetTexture(const std::string& textureFilePath);
 
 	// ゲッター
 	const std::string& GetPsoName() const { return psoName_; }

@@ -1238,7 +1238,7 @@ void Player::StopJustAvoid(const float& returnRate)
 	justAvoidDarken_->StartReturn(returnRate);
 }
 
-void Player::MoveAvoid(const Vector3 direction, float speed)
+void Player::MoveAvoid(const Vector3& direction, float speed)
 {
 	velocity_ = direction * speed;
 	
@@ -1246,12 +1246,12 @@ void Player::MoveAvoid(const Vector3 direction, float speed)
 	
 }
 
-void Player::SetTargetRoll(const Vector3 rollRadian)
+void Player::SetTargetRoll(const Vector3& rollRadian)
 {
 	targetRoll_ = rollRadian;
 }
 
-void Player::MoveJustAvoid(const Vector3 direction, float speed)
+void Player::MoveJustAvoid(const Vector3& direction, float speed)
 {
 	velocity_ = direction * speed;
 }

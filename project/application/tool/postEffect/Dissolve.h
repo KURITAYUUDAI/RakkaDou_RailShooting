@@ -16,7 +16,7 @@ public: // 外部入出力
 	std::vector<std::vector<PassBarrier>> GetBarriers() override;
 
 	void SetThreshold(const float threshold) { params_.threshold = threshold; }
-	void SetEdgeColor(const Vector4 edgeColor) { params_.edgeColor = edgeColor; }
+	void SetEdgeColor(const Vector4& edgeColor) { params_.edgeColor = edgeColor; }
 
 	const float& GetThreshold() { return params_.threshold; }
 	const Vector4& GetEdgeColor() { return params_.edgeColor; }

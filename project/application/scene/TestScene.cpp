@@ -1,4 +1,5 @@
 #include "TestScene.h"
+#include "SpriteUtility.h"
 #include "SceneManager.h"
 #include "LightManager.h"
 #include "CameraManager.h"
@@ -59,17 +60,8 @@ void TestScene::Initialize()
 		Normalize(Vector3{ 0.0f, -1.0f, -1.0f }));
 	LightManager::GetInstance()->SetDirectionalLightIntensity(1.0f);
 
-	for (size_t i = 0; i < 1; i++)
-	{
-		std::unique_ptr<Sprite> newSprite = std::make_unique<Sprite>();
-		newSprite->Initialize("uvChecker.png");
-		newSprite->SetAnchorPoint(Vector2{ 0.5f, 0.5f });
-		sprites_.push_back(std::move(newSprite));
-	}
-
-	sprites_[0]->SetTexture("title.png");
-	sprites_[0]->SetPosition(Vector2{ 100.0f, 100.0f });
-	sprites_[0]->AdjustTextureSize();
+	sprites_.push_back(SpriteUtility::Create(
+		"title.png", Vector2{ 100.0f, 100.0f }));
 
 
 

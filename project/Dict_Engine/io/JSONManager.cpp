@@ -1,11 +1,67 @@
 #include "JSONManager.h"
 #include <fstream>
+#include <type_traits>
 #include <WindowsAPI.h>
 #include "ResourcePath.h"
 
 std::unique_ptr<JSONManager> JSONManager::instance_ = nullptr;
 
 using json = nlohmann::json;
+
+json JSONManager::SerializeValue(const Value& value)
+{
+	return std::visit(
+		[](const auto& current) -> json
+		{
+			using T = std::decay_t<decltype(current)>;
+			if constexpr (std::is_same_v<T, Vector3>)
+			{
+				return {
+					{ "x", current.x },
+					{ "y", current.y },
+					{ "z", current.z },
+				};
+			}
+			else
+			{
+				return current;
+			}
+		},
+		value);
+}
+
+bool JSONManager::TryDeserializeValue(
+	const json& source, Value& destination)
+{
+	if (source.is_number_integer())
+	{
+		destination = static_cast<int32_t>(source.get<int64_t>());
+		return true;
+	}
+	if (source.is_number_float())
+	{
+		destination = source.get<float>();
+		return true;
+	}
+	if (source.is_string())
+	{
+		destination = source.get<std::string>();
+		return true;
+	}
+	if (source.is_object() &&
+		source.contains("x") && source["x"].is_number() &&
+		source.contains("y") && source["y"].is_number() &&
+		source.contains("z") && source["z"].is_number())
+	{
+		destination = Vector3{
+			source["x"].get<float>(),
+			source["y"].get<float>(),
+			source["z"].get<float>(),
+		};
+		return true;
+	}
+	return false;
+}
 
 JSONManager* JSONManager::GetInstance()
 {
@@ -27,7 +83,7 @@ void JSONManager::Finalize()
     instance_.reset();
 }
 
-void JSONManager::RegisterGroup(const std::string& groupName, Group group)
+void JSONManager::RegisterGroup(const std::string& groupName, const Group& group)
 {
     //// グループを検索
    //std::map<std::string, Group>::iterator itGroup = datas_.find(groupName);
@@ -72,28 +128,7 @@ void JSONManager::SaveFile(const std::string& groupName)
         const std::string& itemName = itItem->first;
         JSONManager::Item& item = itItem->second;
 
-        // int32_t型の値を保持していれば
-        if (std::holds_alternative<int32_t>(item.value))
-        {
-            // int32_t型の値を登録
-            root[groupName][itemName] = std::get<int32_t>(item.value);
-        }
-        else if(std::holds_alternative<float>(item.value))
-        {
-            // float型の値を登録
-            root[groupName][itemName] = std::get<float>(item.value);
-        }
-        else if (std::holds_alternative<Vector3>(item.value))
-        {
-            // float型のjson配列登録
-            Vector3 value = std::get<Vector3>(item.value);
-            root[groupName][itemName] = {{"x", value.x}, {"y", value.y}, {"z", value.z}};
-        }
-        else if (std::holds_alternative<std::string>(item.value))
-        {
-            // std::srring型の値を登録
-            root[groupName][itemName] = std::get<std::string>(item.value);
-        }
+		root[groupName][itemName] = SerializeValue(item.value);
     }
 
     // vector配列を格納
@@ -106,26 +141,10 @@ void JSONManager::SaveFile(const std::string& groupName)
         // このリスト用のJSON配列を作成
         json jsonList = json::array();
 
-        for (const auto& item : list) 
-        {
-            if (std::holds_alternative<int32_t>(item.value)) 
-            {
-                jsonList.push_back(std::get<int32_t>(item.value));
-            } 
-            else if (std::holds_alternative<float>(item.value)) 
-            {
-                jsonList.push_back(std::get<float>(item.value));
-            } 
-            else if (std::holds_alternative<Vector3>(item.value)) 
-            {
-                Vector3 value = std::get<Vector3>(item.value);
-                jsonList.push_back({ {"x", value.x}, {"y", value.y}, {"z", value.z} });
-            } 
-            else if (std::holds_alternative<std::string>(item.value)) 
-            {
-                jsonList.push_back(std::get<std::string>(item.value));
-            }
-        }
+		for (const Item& item : list)
+		{
+			jsonList.push_back(SerializeValue(item.value));
+		}
 
         // 最終的なルートに追加
         root[groupName][listName] = jsonList;
@@ -190,68 +209,34 @@ void JSONManager::LoadFile(const std::string& groupName)
         return;
     }
 
-    Group group;
-    for (auto it = j[groupName].begin(); it != j[groupName].end(); ++it) {
-        const std::string itemName = it.key();
-        const json& val = it.value();
-        Item item;
+	Group group;
+	for (auto it = j[groupName].begin(); it != j[groupName].end(); ++it)
+	{
+		const std::string itemName = it.key();
+		const json& value = it.value();
 
-        if (val.is_number_integer()) 
-        {
-            // nlohmann::json の整数は大きさが int64_t の場合があるためキャスト
-            item.value = static_cast<int32_t>(val.get<int64_t>());
-        } 
-        else if (val.is_number_float()) 
-        {
-            item.value = val.get<float>();
-        } 
-        else if (val.is_object())
-        {
-            Vector3 v{};
-            v.x = val["x"].get<float>();
-            v.y = val["y"].get<float>();
-            v.z = val["z"].get<float>();
-            item.value = v;
-        }
-        else if (val.is_string())
-        {
-            item.value = val.get<std::string>();
-        }
-        else if (val.is_array())
-        {
-            std::vector<Item> itemList;
-            for (const auto& subVal : val) {
-                Item subItem;
-             
-                if (subVal.is_number_integer()) 
-                {
-                    subItem.value = static_cast<int32_t>(subVal.get<int64_t>());
-                }
-                else if (subVal.is_number_float())
-                {
-                    subItem.value = subVal.get<float>();
-                } 
-                else if (subVal.is_object())
-                {
-                    Vector3 v{};
-                    v.x = subVal["x"].get<float>();
-                    v.y = subVal["y"].get<float>();
-                    v.z = subVal["z"].get<float>();
-                    subItem.value = v;
-                } 
-                else if (subVal.is_string())
-                {
-                    subItem.value = subVal.get<std::string>();
-                }
-                // ... 他の型の判定
-                itemList.push_back(subItem);
-            }
-            group.itemVector[itemName] = std::move(itemList);
-        }
-       
+		if (value.is_array())
+		{
+			std::vector<Item> itemList;
+			itemList.reserve(value.size());
+			for (const json& element : value)
+			{
+				Value parsedValue;
+				if (TryDeserializeValue(element, parsedValue))
+				{
+					itemList.push_back(Item{ std::move(parsedValue) });
+				}
+			}
+			group.itemVector[itemName] = std::move(itemList);
+			continue;
+		}
 
-        group.items[itemName] = item;
-    }
+		Value parsedValue;
+		if (TryDeserializeValue(value, parsedValue))
+		{
+			group.items[itemName] = Item{ std::move(parsedValue) };
+		}
+	}
 
     // 上書きして登録
     datas_[groupName] = std::move(group);

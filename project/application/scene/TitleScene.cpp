@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "TitleScene.h"
+#include "SpriteUtility.h"
 #include "SceneManager.h"
 #include "LightManager.h"
 #include "CameraManager.h"
@@ -13,16 +14,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-namespace
-{
-	float SmoothStep01(float value)
-	{
-		const float t = std::clamp(value, 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
-	}
-
-}
 
 void TitleScene::Initialize()
 {
@@ -92,17 +83,8 @@ void TitleScene::Initialize()
 	terrain_->Initialize(Terrain::Mode::TitleCave);
 	terrain_->SetCaveSpeed(kTitleCaveSpeed_);
 
-	for (size_t i = 0; i < 1; i++)
-	{
-		std::unique_ptr<Sprite> newSprite = std::make_unique<Sprite>();
-		newSprite->Initialize("uvChecker.png");
-		newSprite->SetAnchorPoint(Vector2{ 0.5f, 0.5f });
-		sprites_.push_back(std::move(newSprite));
-	}
-
-	sprites_[0]->SetTexture("title.png");
-	sprites_[0]->SetPosition(Vector2{ 640.0f, 200.0f });
-	sprites_[0]->AdjustTextureSize();
+	sprites_.push_back(SpriteUtility::Create(
+		"title.png", Vector2{ 640.0f, 200.0f }));
 	sprites_[0]->SetColor({ 1.0f, 1.0f, 1.0f, 0.0f });
 
 

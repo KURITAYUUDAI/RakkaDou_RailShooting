@@ -187,6 +187,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="application\camera\DefaultCameraController.cpp" />
     <ClCompile Include="Dict_Engine\camera\CameraManager.cpp" />
     <ClCompile Include="Dict_Engine\io\JSONManager.cpp" />
+    <ClCompile Include="Dict_Engine\io\JSONUtility.cpp" />
     <ClCompile Include="application\tool\postEffect\Outline.cpp" />
     <ClCompile Include="Dict_Engine\scene\BaseScene.cpp" />
     <ClCompile Include="Dict_Engine\scene\AbstractSceneFactory.cpp" />
@@ -242,6 +243,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Dict_Engine\base\StringUtility.cpp" />
     <ClCompile Include="Dict_Engine\2d\SpriteManager.cpp" />
     <ClCompile Include="Dict_Engine\2d\Sprite.cpp" />
+    <ClCompile Include="Dict_Engine\2d\SpriteUtility.cpp" />
     <ClCompile Include="Dict_Engine\base\TextureManager.cpp" />
     <ClCompile Include="Dict_Engine\3d\Object3dManager.cpp" />
     <ClCompile Include="Dict_Engine\3d\Object3d.cpp" />
@@ -569,6 +571,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Dict_Engine\camera\CameraManager.h" />
     <ClInclude Include="Dict_Engine\3d\ModelUtility.h" />
     <ClInclude Include="Dict_Engine\io\JSONManager.h" />
+    <ClInclude Include="Dict_Engine\io\JSONUtility.h" />
     <ClInclude Include="application\tool\postEffect\Outline.h" />
     <ClInclude Include="Dict_Engine\scene\BaseScene.h" />
     <ClInclude Include="Dict_Engine\scene\AbstractSceneFactory.h" />
@@ -584,6 +587,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Dict_Engine\base\StringUtility.h" />
     <ClInclude Include="Dict_Engine\2d\SpriteManager.h" />
     <ClInclude Include="Dict_Engine\2d\Sprite.h" />
+    <ClInclude Include="Dict_Engine\2d\SpriteUtility.h" />
     <ClInclude Include="Dict_Engine\base\TextureManager.h" />
     <ClInclude Include="Dict_Engine\3d\Object3dManager.h" />
     <ClInclude Include="Dict_Engine\3d\Object3d.h" />

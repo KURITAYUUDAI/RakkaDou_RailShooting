@@ -43,54 +43,18 @@ std::vector<std::vector<PostEffect::PassBarrier>> Bloom::GetBarriers()
 
 void Bloom::PassExtract(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
-    auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
-    auto* srvManager = SrvManager::GetInstance();
-
-    mainSceneSRVIndex_ = srcSRVIndex;
-
     mainSceneSRVIndex_ = srcSRVIndex;
     /*OutputDebugStringA(("Bloom mainSceneSRVIndex_ = "
         + std::to_string(mainSceneSRVIndex_) + "\n").c_str());*/
 
-    float clearColor[4] = {
-        kClearColor_.x, kClearColor_.y, kClearColor_.z, kClearColor_.w };
-    cmdList->ClearRenderTargetView(destRTV, clearColor, 0, nullptr);
-    cmdList->OMSetRenderTargets(1, &destRTV, FALSE, nullptr);
-
-    auto psoH = PSOManager::GetInstance()->GetPSOData(
-        kPsoNameExtract_, PSOManager::BlendMode::None, PSOManager::FillMode::kSolid);
-    cmdList->SetGraphicsRootSignature(psoH.rootSignature.Get());
-    cmdList->SetPipelineState(psoH.pipelineState.Get());
-    srvManager->PreDraw();
-    cmdList->SetGraphicsRootDescriptorTable(
-        0, srvManager->GetGPUDescriptorHandle(srcSRVIndex));
-    cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    cmdList->DrawInstanced(3, 1, 0, 0);
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameExtract_);
 }
 
 void Bloom::PassBlurH(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
 {
-    auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
-    auto* srvManager = SrvManager::GetInstance();
-
     UpdateConstantBuffer();
-
-    float clearColor[4] = {
-        kClearColor_.x, kClearColor_.y, kClearColor_.z, kClearColor_.w };
-    cmdList->ClearRenderTargetView(destRTV, clearColor, 0, nullptr);
-    cmdList->OMSetRenderTargets(1, &destRTV, FALSE, nullptr);
-
-    auto psoH = PSOManager::GetInstance()->GetPSOData(
-        kPsoNameBlurH_, PSOManager::BlendMode::None, PSOManager::FillMode::kSolid);
-    cmdList->SetGraphicsRootSignature(psoH.rootSignature.Get());
-    cmdList->SetPipelineState(psoH.pipelineState.Get());
-    srvManager->PreDraw();
-    cmdList->SetGraphicsRootDescriptorTable(
-        0, srvManager->GetGPUDescriptorHandle(srcSRVIndex));
-    cmdList->SetGraphicsRootConstantBufferView(
-        1, constantBufferResource_->GetGPUVirtualAddress());
-    cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    cmdList->DrawInstanced(3, 1, 0, 0);
+    DrawFullscreenPass(destRTV, srcSRVIndex, kPsoNameBlurH_,
+        constantBufferResource_->GetGPUVirtualAddress());
 }
 
 void Bloom::PassComposite(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE destRTV)
@@ -98,24 +62,12 @@ void Bloom::PassComposite(uint32_t srcSRVIndex, D3D12_CPU_DESCRIPTOR_HANDLE dest
     auto* cmdList = DirectXBase::GetInstance()->GetCommandList();
     auto* srvManager = SrvManager::GetInstance();
 
-    float clearColor[4] = {
-        kClearColor_.x, kClearColor_.y, kClearColor_.z, kClearColor_.w };
-    cmdList->ClearRenderTargetView(destRTV, clearColor, 0, nullptr);
-    cmdList->OMSetRenderTargets(1, &destRTV, FALSE, nullptr);
-
-    auto psoH = PSOManager::GetInstance()->GetPSOData(
-        kPsoNameComposite_, PSOManager::BlendMode::None, PSOManager::FillMode::kSolid);
-    cmdList->SetGraphicsRootSignature(psoH.rootSignature.Get());
-    cmdList->SetPipelineState(psoH.pipelineState.Get());
-    srvManager->PreDraw();
-    cmdList->SetGraphicsRootDescriptorTable(
-        0, srvManager->GetGPUDescriptorHandle(srcSRVIndex));
+    BeginFullscreenPass(destRTV, srcSRVIndex, kPsoNameComposite_);
     cmdList->SetGraphicsRootConstantBufferView(
         1, constantBufferResource_->GetGPUVirtualAddress());
     cmdList->SetGraphicsRootDescriptorTable(
         2, srvManager->GetGPUDescriptorHandle(mainSceneSRVIndex_));
-    cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    cmdList->DrawInstanced(3, 1, 0, 0);
+    DrawFullscreenTriangle();
 }
 
 void Bloom::CreateConstantBuffer()
@@ -160,20 +112,7 @@ void Bloom::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-        ComPtr<ID3DBlob> sigBlob, errBlob;
-        HRESULT hr = D3D12SerializeRootSignature(
-            &sigDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-        if (FAILED(hr)) {
-            Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
-            assert(false);
-        }
-
-        ComPtr<ID3D12RootSignature> rootSig;
-        hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-            0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
-            IID_PPV_ARGS(&rootSig));
-        assert(SUCCEEDED(hr));
-        return rootSig;
+		return PSOManager::GetInstance()->CreateRootSignature(sigDesc);
         };
 
     auto makeInputLayout = [](){
@@ -222,20 +161,8 @@ void Bloom::RegisterPSOs()
         sigDesc.pStaticSamplers = &sampler;
         sigDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-        ComPtr<ID3DBlob> sigBlob, errBlob;
-        HRESULT hr = D3D12SerializeRootSignature(
-            &sigDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-        if (FAILED(hr)) {
-            Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
-            assert(false);
-        }
-
-        ComPtr<ID3D12RootSignature> rootSig;
-        hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-            0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
-            IID_PPV_ARGS(&rootSig));
-        assert(SUCCEEDED(hr));
-        return rootSig;
+		return PSOManager::GetInstance()->CreateRootSignature(
+			sigDesc, "BloomBlur");
         };
 
     PSOManager::PSOConfig configBlurH{};
@@ -291,20 +218,7 @@ void Bloom::RegisterPSOs()
         signatureDesc.pStaticSamplers = &sampler;
         signatureDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-        ComPtr<ID3DBlob> sigBlob, errBlob;
-        HRESULT hr = D3D12SerializeRootSignature(
-            &signatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
-        if (FAILED(hr)) {
-            Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
-            assert(false);
-        }
-
-        ComPtr<ID3D12RootSignature> rootSig;
-        hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
-            0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
-            IID_PPV_ARGS(&rootSig));
-        assert(SUCCEEDED(hr));
-        return rootSig;
+		return PSOManager::GetInstance()->CreateRootSignature(signatureDesc);
         };
 
     PSOManager::PSOConfig configComposite{};

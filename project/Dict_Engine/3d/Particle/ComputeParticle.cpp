@@ -66,23 +66,7 @@ void ComputeParticle::RegisterInitializePSO()
 		descriptionRootSignature.pStaticSamplers = staticSamplerDescs.data();
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr)) 
-		{
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 	};
 
 	PSOManager::GetInstance()->RegisterComputePSOConfig("InitializeParticle", config);
@@ -220,23 +204,7 @@ void ComputeEmitter::RegisterEmitPSO()
 		descriptionRootSignature.pStaticSamplers = staticSamplerDescs.data();
 		descriptionRootSignature.NumStaticSamplers = (UINT)staticSamplerDescs.size();
 
-		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-		HRESULT hr = D3D12SerializeRootSignature(&descriptionRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		if (FAILED(hr))
-		{
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			assert(false);
-		}
-
-		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
-		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-		assert(SUCCEEDED(hr));
-
-
-
-		return rootSignature;
+		return PSOManager::GetInstance()->CreateRootSignature(descriptionRootSignature);
 		};
 
 	PSOManager::GetInstance()->RegisterComputePSOConfig("EmitParticle", config);
