@@ -177,6 +177,7 @@ protected:
 	virtual void StartDefeatedSequence();
 	virtual void UpdateDefeatedSequence(float deltaTime);
 	virtual void UpdateDebugUI();
+	virtual void DrawBody();
 	virtual void DrawAdditional();
 	virtual void DrawAdditionalDebug();
 	virtual void OnPlayerCollision();
@@ -232,7 +233,7 @@ private:
 
 	float deltaTime_ = 0.0f;
 
-	std::string psoName_ = "Environment";
+	std::string psoName_ = "LightingDissolve";
 	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
 	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
 

@@ -20,7 +20,7 @@ void Enemy::Initialize(const EnemyCreateConfig& config)
 {
 	deltaTime_ = 1.0f / 60.0f; // 仮の値。実際のゲームループで更新されるべ
 
-	PSOManager::GetInstance()->RegisterEnvironmentPSO();
+	PSOManager::GetInstance()->CreateLightingDissolvePSO();
 
 	ModelManager::GetInstance()->LoadModel("enemy", "enemy.obj");
 
@@ -217,14 +217,18 @@ void Enemy::Draw()
 	// 形状を設定。PS0に設定しているものとはまた別。同じものを設定すると考えておけば良い
 	DirectXBase::GetInstance()->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(5, environmentTextureIndex_);
+	if (psoName_ == "Environment")
+	{
+		SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(
+			5, environmentTextureIndex_);
+	}
 
 	DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
 	DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 1);
 
 	if (isDraw_)
 	{
-		object3d_->Draw();
+		DrawBody();
 		DrawAdditional();
 	}
 #ifdef _DEBUG
@@ -353,6 +357,11 @@ void Enemy::UpdateDefeatedSequence(float deltaTime)
 
 void Enemy::UpdateDebugUI()
 {
+}
+
+void Enemy::DrawBody()
+{
+	object3d_->Draw();
 }
 
 void Enemy::DrawAdditional()

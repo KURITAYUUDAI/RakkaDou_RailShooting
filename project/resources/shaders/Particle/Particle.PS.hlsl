@@ -16,7 +16,6 @@ struct Material
     float shiniess;
     float environmentCoefficient;
     float alphaReference;
-    
     row_major float4x4 uvTransform;
 };
 ConstantBuffer<Material> gMaterial : register(b0);

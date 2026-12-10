@@ -18,8 +18,10 @@ struct Material
     float shiniess;
     float environmentCoefficient;
     float alphaReference;
-    
     row_major float4x4 uvTransform;
+
+    float specularStrength;
+    float3 materialPadding;
 };
 ConstantBuffer<Material> gMaterial : register(b0);
 
@@ -201,7 +203,7 @@ PixelShaderOutput main(GeometryShaderOutput input)
         }
         
         // 拡散反射＋鏡面反射
-        output.color.rgb = diffuse + specular;
+        output.color.rgb = diffuse + specular * gMaterial.specularStrength;
         // アルファは今まで通り
         output.color.a = gMaterial.color.a * textureColor.a;
 

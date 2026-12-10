@@ -3,6 +3,7 @@
 #include "Enemy.h"
 #include "EnemyState.h"
 #include "AIHandler.h"
+#include "Animation/AnimatedObject3d.h"
 
 class BossEnemy final : public Enemy
 {
@@ -36,6 +37,15 @@ public:
 	void Attack();
 	void Damage(int damage, const Vector3& hitPosition) override;
 
+	void PlayAnimation(const std::string& name, bool isLoop = true);
+	void SetAnimationRangeFrames(
+		float startFrame, float endFrame,
+		AnimationRangeMode mode = AnimationRangeMode::Hold);
+	void ClearAnimationRange();
+	void ReleaseAnimationRange();
+	bool GetIsAnimationFinished() const;
+	float GetAnimationTime() const;
+
 protected:
 	void InitializeSpecific(const EnemyCreateConfig& config) override;
 	void UpdateBehavior(const float& deltaTime) override;
@@ -43,7 +53,7 @@ protected:
 	void StartDefeatedSequence() override;
 	void UpdateDefeatedSequence(float deltaTime) override;
 	void UpdateDebugUI() override;
-	void DrawAdditional() override;
+	void DrawBody() override;
 	void DrawAdditionalDebug() override;
 	void OnPlayerCollision() override;
 	float GetRailFollowBlend() const override;
@@ -58,6 +68,7 @@ private:
 
 	void StartDamageReaction();
 	void UpdateDamageReaction(float deltaTime);
+	void UpdateAttackColliderFromJoint();
 	float CalculateDamageRecoilAngle() const;
 
 	AIHandler handler_;
@@ -68,7 +79,9 @@ private:
 	float lerpFactor_ = 0.2f;
 	float bulletSpeed_ = 15.0f;
 
-	std::unique_ptr<Object3d> objectRightHand_;
+	std::shared_ptr<AnimatedModelAsset> animatedModelAsset_;
+	std::unique_ptr<AnimatedObject3d> animatedObject_;
+	int32_t meleeSocketJointIndex_ = -1;
 	EulerTransform rightHandTransform_;
 	std::unique_ptr<Collider> colliderAttack_;
 	bool isAttackColliderActive_ = false;
@@ -79,6 +92,7 @@ private:
 	static constexpr float kDamageReactionAngle_ = -pi / 6.0f;
 	static constexpr float kDamageReactionImpactDuration_ = 0.12f;
 	static constexpr float kDamageReactionDuration_ = 1.0f;
+	static constexpr float kAnimationFrameRate_ = 24.0f;
 
 	DefeatedPhase defeatedPhase_ = DefeatedPhase::Recoil;
 	float defeatedPhaseTimer_ = 0.0f;

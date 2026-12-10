@@ -39,6 +39,13 @@ public:
     void StopAnimation();
     void PauseAnimation();
     void ResumeAnimation();
+    void SetAnimationPlaybackRange(
+        float startTime, float endTime, AnimationRangeMode mode)
+    {
+        animationPlayer_.SetPlaybackRange(startTime, endTime, mode);
+    }
+    void ClearAnimationPlaybackRange() { animationPlayer_.ClearPlaybackRange(); }
+    void ReleaseAnimationPlaybackRange() { animationPlayer_.ReleasePlaybackRange(); }
 
 public:	// 外部入出力
 	// セッター
@@ -66,6 +73,8 @@ public:	// 外部入出力
 		{ object3d_.SetUVTransform(uvTransform, materialIndex); }
 	void SetShininess(const float& shiniess, const uint32_t* materialIndex = nullptr) 
 		{ object3d_.SetShininess(shiniess, materialIndex); }
+	void SetSpecularStrength(const float strength, const uint32_t* materialIndex = nullptr)
+		{ object3d_.SetSpecularStrength(strength, materialIndex); }
 	void SetEnvironmentCoefficient(const float& environmentCoefficient, const uint32_t* materialIndex = nullptr) 
 		{ object3d_.SetEnvironmentCoefficient(environmentCoefficient, materialIndex); }
 	void SetAlphaReference(const float alphaReference, const uint32_t* materialIndex = nullptr) 
@@ -97,6 +106,8 @@ public:	// 外部入出力
     const AnimationPlayer& GetAnimationPlayer() const { return animationPlayer_; }
 
     const SkeletonPose& GetSkeletonPose() const { return skeletonPose_; }
+	float GetAnimationTime() const { return animationPlayer_.GetCurrentTime(); }
+	bool GetIsAnimationFinished() const { return animationPlayer_.GetIsFinished(); }
 
 private:
     //void UpdateAnimation();

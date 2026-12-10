@@ -44,6 +44,9 @@ public:
 	void OnCollision(
 		Collider* self, Collider* other, const CollisionContact& contact) override;
 
+	// 敵弾を近接攻撃で相殺し、同一フレーム内の後続衝突も無効化する。
+	bool TryParry();
+
 public: // 外部入出力
 	const Vector3& GetScale() { return transform_.scale; }
 	const Vector3& GetRotation() { return transform_.rotate; }

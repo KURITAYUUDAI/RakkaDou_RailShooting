@@ -99,7 +99,8 @@ void Object3d::PreDraw()
 	// rootParameter[5] はPSOごとに用途が異なる。
 	// 距離フォグCBVを持つ標準Object3d PSOでのみバインドする。
 	// Environment PSOでは同じ番号が環境テクスチャのDescriptorTableになる。
-	if (psoName_ == object3dManager_->GetDefaultPsoName())
+	if (psoName_ == object3dManager_->GetDefaultPsoName() ||
+		psoName_ == "LightingDissolve")
 	{
 		DistanceFogManager::GetInstance()->SetCBufferResource(5);
 	} else if (psoName_ == "Environment")
@@ -292,6 +293,27 @@ void Object3d::SetShininess(const float& shininess, const uint32_t * materialInd
 		for (auto& material : material_)
 		{
 			material->SetShininess(shininess);
+		}
+	}
+}
+
+void Object3d::SetSpecularStrength(
+	const float strength, const uint32_t* materialIndex)
+{
+	if (material_.empty())
+	{
+		return;
+	}
+
+	if (materialIndex != nullptr)
+	{
+		material_[*materialIndex]->SetSpecularStrength(strength);
+	}
+	else
+	{
+		for (auto& material : material_)
+		{
+			material->SetSpecularStrength(strength);
 		}
 	}
 }

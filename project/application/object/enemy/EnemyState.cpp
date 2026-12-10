@@ -79,6 +79,7 @@ public:
 	void Enter(EnemyBossBattleState& state, BossEnemy* enemy) override
 	{
 		state.phaseStartPosition_ = enemy->GetTranslate();
+		enemy->PlayAnimation("0_Idle", true);
 	}
 
 	std::optional<EnemyBattlePhase> Update(
@@ -103,7 +104,11 @@ public:
 	void Enter(EnemyBossBattleState& state, BossEnemy* enemy) override
 	{
 		state.shotCount_ = 0;
-		enemy->SetRightHandTranslate(state.handStartPosition_);
+		state.shotAnimationReleased_ = false;
+		state.shotIdleAnimationStarted_ = false;
+		enemy->PlayAnimation("1_Shot", false);
+		enemy->SetAnimationRangeFrames(
+			10.0f, 26.0f, AnimationRangeMode::Hold);
 	}
 
 	std::optional<EnemyBattlePhase> Update(
@@ -116,6 +121,18 @@ public:
 		{
 			enemy->FireProjectile();
 			++state.shotCount_;
+		}
+		if (state.shotCount_ >= 4 && !state.shotAnimationReleased_)
+		{
+			enemy->ReleaseAnimationRange();
+			state.shotAnimationReleased_ = true;
+		}
+		if (state.shotAnimationReleased_ &&
+			enemy->GetIsAnimationFinished() &&
+			!state.shotIdleAnimationStarted_)
+		{
+			enemy->PlayAnimation("0_Idle", true);
+			state.shotIdleAnimationStarted_ = true;
 		}
 		if (state.timer_ >= EnemyBossBattleState::kRangedDuration_)
 		{
@@ -131,6 +148,7 @@ public:
 	void Enter(EnemyBossBattleState& state, BossEnemy* enemy) override
 	{
 		state.phaseStartPosition_ = enemy->GetTranslate();
+		enemy->PlayAnimation("0_Idle", true);
 		state.trackedPlayerPosition_ =
 			state.GetHorizontalTrackingTarget(enemy);
 		state.closePosition_ =
@@ -164,6 +182,11 @@ public:
 class EnemyCloseWaitPhase final : public IEnemyBossBattlePhase
 {
 public:
+	void Enter(EnemyBossBattleState&, BossEnemy* enemy) override
+	{
+		enemy->PlayAnimation("2_MeleeReady", false);
+	}
+
 	std::optional<EnemyBattlePhase> Update(
 		EnemyBossBattleState& state,
 		BossEnemy* enemy,
@@ -190,10 +213,12 @@ public:
 class EnemyCloseAttackPhase final : public IEnemyBossBattlePhase
 {
 public:
-	void Enter(EnemyBossBattleState& state, BossEnemy* enemy) override
+	void Enter(EnemyBossBattleState&, BossEnemy* enemy) override
 	{
-		state.handStartPosition_ = enemy->GetRightHandTransform().translate;
 		enemy->SetAttackChargeProgress(1.0f);
+		enemy->PlayAnimation("3_Melee", false);
+		enemy->SetAnimationRangeFrames(
+			7.0f, 20.0f, AnimationRangeMode::Hold);
 	}
 
 	std::optional<EnemyBattlePhase> Update(
@@ -210,31 +235,11 @@ public:
 				deltaTime * EnemyBossBattleState::kCloseAttackHomingSpeed_,
 				1.0f));
 		enemy->SetTranslate(state.closePosition_);
-		const float attackT = std::min(
-			state.timer_ / EnemyBossBattleState::kCloseAttackDuration_, 1.0f);
-		if (attackT < EnemyBossBattleState::kCloseAttackWindupRate_)
-		{
-			enemy->SetRightHandTranslate(Lerp(
-				state.handStartPosition_, { 0.0f, 5.0f, 0.0f },
-				attackT / EnemyBossBattleState::kCloseAttackWindupRate_));
-		}
-		else if (attackT < EnemyBossBattleState::kCloseAttackHitEndRate_)
-		{
-			enemy->SetAttackColliderActive(true);
-			enemy->SetRightHandTranslate(Lerp(
-				{ 0.0f, 5.0f, 0.0f }, { 0.0f, -5.0f, 0.0f },
-				(attackT - EnemyBossBattleState::kCloseAttackWindupRate_) /
-				(EnemyBossBattleState::kCloseAttackHitEndRate_ -
-					EnemyBossBattleState::kCloseAttackWindupRate_)));
-		}
-		else
-		{
-			enemy->SetAttackColliderActive(false);
-			enemy->SetRightHandTranslate(Lerp(
-				{ 0.0f, -5.0f, 0.0f }, state.handStartPosition_,
-				(attackT - EnemyBossBattleState::kCloseAttackHitEndRate_) /
-				(1.0f - EnemyBossBattleState::kCloseAttackHitEndRate_)));
-		}
+		const float animationFrame =
+			enemy->GetAnimationTime() *
+			EnemyBossBattleState::kBossAnimationFrameRate_;
+		enemy->SetAttackColliderActive(
+			animationFrame <= EnemyBossBattleState::kMeleeColliderEndFrame_);
 		if (state.timer_ >= EnemyBossBattleState::kCloseAttackDuration_)
 		{
 			return EnemyBattlePhase::Recovery;
@@ -246,12 +251,28 @@ public:
 class EnemyRecoveryPhase final : public IEnemyBossBattlePhase
 {
 public:
+	void Enter(EnemyBossBattleState& state, BossEnemy*) override
+	{
+		state.recoveryAnimationReleased_ = false;
+	}
+
 	std::optional<EnemyBattlePhase> Update(
 		EnemyBossBattleState& state, BossEnemy* enemy, float) override
 	{
 		enemy->SetTranslate(state.closePosition_);
-		if (state.timer_ >= EnemyBossBattleState::kRecoveryDuration_)
+		if (state.timer_ < EnemyBossBattleState::kRecoveryDuration_)
 		{
+			return std::nullopt;
+		}
+		if (!state.recoveryAnimationReleased_)
+		{
+			enemy->ReleaseAnimationRange();
+			state.recoveryAnimationReleased_ = true;
+			return std::nullopt;
+		}
+		if (enemy->GetIsAnimationFinished())
+		{
+			enemy->PlayAnimation("0_Idle", true);
 			return EnemyBattlePhase::MoveToRanged;
 		}
 		return std::nullopt;

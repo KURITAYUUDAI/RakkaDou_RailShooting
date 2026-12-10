@@ -56,8 +56,7 @@ void Bullet::Initialize(
 		collider_->SetAttribute(CollisionAttribute::EnemyAttack);
 		uint32_t mask =
 			( uint32_t(CollisionAttribute::Enemy)
-			| uint32_t(CollisionAttribute::EnemyAttack)
-			| uint32_t(CollisionAttribute::PlayerAttack));
+			| uint32_t(CollisionAttribute::EnemyAttack));
 		collider_->SetMask(~mask);
 	}
 
@@ -126,6 +125,20 @@ void Bullet::Draw()
 void Bullet::Finalize()
 {
 	
+}
+
+bool Bullet::TryParry()
+{
+	if (id_ != ID::kEnemy || isRemove_)
+	{
+		return false;
+	}
+
+	isRemove_ = true;
+	SetIsHit(false);
+	collider_->SetAttribute(CollisionAttribute::None);
+	collider_->SetMask(0u);
+	return true;
 }
 
 void Bullet::OnCollision(

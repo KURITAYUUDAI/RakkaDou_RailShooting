@@ -10,6 +10,10 @@ void AnimationPlayer::Play(const Animation* animation, bool isLoop)
     isPaused_ = false;
     isFinished_ = false;
     isPlaying_ = currentAnimation_ != nullptr;
+    playbackRangeStart_ = 0.0f;
+    playbackRangeEnd_ = 0.0f;
+    playbackRangeMode_ = AnimationRangeMode::None;
+    isRangeHolding_ = false;
 }
 
 void AnimationPlayer::Update(float deltaTime)
@@ -30,6 +34,27 @@ void AnimationPlayer::Update(float deltaTime)
     }
 
     currentTime_ += deltaTime * playbackSpeed_;
+
+    if (playbackRangeMode_ != AnimationRangeMode::None &&
+        currentTime_ >= playbackRangeEnd_)
+    {
+        if (playbackRangeMode_ == AnimationRangeMode::Loop)
+        {
+            const float rangeLength = playbackRangeEnd_ - playbackRangeStart_;
+            if (rangeLength > 0.0f)
+            {
+                currentTime_ = playbackRangeStart_ +
+                    std::fmod(currentTime_ - playbackRangeStart_, rangeLength);
+            }
+        }
+        else
+        {
+            currentTime_ = playbackRangeEnd_;
+            isPaused_ = true;
+            isRangeHolding_ = true;
+        }
+        return;
+    }
 
     if (isLoop_) 
     {
@@ -60,6 +85,8 @@ void AnimationPlayer::Stop()
     isPlaying_ = false;
     isPaused_ = false;
     isFinished_ = false;
+    playbackRangeMode_ = AnimationRangeMode::None;
+    isRangeHolding_ = false;
 }
 
 void AnimationPlayer::Pause()
@@ -102,4 +129,46 @@ void AnimationPlayer::SetCurrentTime(float time)
     {
         currentTime_ = std::clamp(time, 0.0f, duration);
     }
+}
+
+void AnimationPlayer::SetPlaybackRange(
+    float startTime, float endTime, AnimationRangeMode mode)
+{
+    if (currentAnimation_ == nullptr || mode == AnimationRangeMode::None)
+    {
+        ClearPlaybackRange();
+        return;
+    }
+
+    const float duration = currentAnimation_->duration;
+    playbackRangeStart_ = std::clamp(startTime, 0.0f, duration);
+    playbackRangeEnd_ = std::clamp(endTime, playbackRangeStart_, duration);
+    playbackRangeMode_ = playbackRangeEnd_ > playbackRangeStart_
+        ? mode
+        : AnimationRangeMode::None;
+    isRangeHolding_ = false;
+}
+
+void AnimationPlayer::ClearPlaybackRange()
+{
+    const bool shouldResume = isRangeHolding_;
+    playbackRangeMode_ = AnimationRangeMode::None;
+    isRangeHolding_ = false;
+    if (shouldResume)
+    {
+        Resume();
+    }
+}
+
+void AnimationPlayer::ReleasePlaybackRange()
+{
+    if (playbackRangeMode_ == AnimationRangeMode::None)
+    {
+        return;
+    }
+
+    currentTime_ = playbackRangeEnd_;
+    playbackRangeMode_ = AnimationRangeMode::None;
+    isRangeHolding_ = false;
+    Resume();
 }

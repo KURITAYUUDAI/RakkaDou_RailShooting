@@ -9,7 +9,9 @@ SamplerState gSampler : register(s0);
 //                                         by ChatGPT
 // ==================================================
 
+#ifndef DISABLE_ENVIRONMENT
 TextureCube<float4> gEnvironmentTexture : register(t1);
+#endif
 
 struct Material
 {
@@ -19,8 +21,10 @@ struct Material
     float shiniess;
     float environmentCoefficient;
     float alphaReference;
-    
     row_major float4x4 uvTransform;
+
+    float specularStrength;
+    float3 materialPadding;
 };
 ConstantBuffer<Material> gMaterial : register(b0);
 
@@ -202,15 +206,17 @@ PixelShaderOutput main(VertexShaderOutput input)
         }
         
         // 拡散反射＋鏡面反射
-        output.color.rgb = diffuse + specular;
+        output.color.rgb = diffuse + specular * gMaterial.specularStrength;
         // アルファは今まで通り
         output.color.a = gMaterial.color.a * textureColor.a;
         
+#ifndef DISABLE_ENVIRONMENT
         float3 cameraToPosition = normalize(input.worldPosition - gCamera.worldPosition);
         float3 reflectedVector = reflect(cameraToPosition, normalize(inputNormal));
         float4 environmentColor = gEnvironmentTexture.Sample(gSampler, reflectedVector);
-        
+
         output.color.rgb += environmentColor.rgb * gMaterial.environmentCoefficient;
+#endif
 
       
     }

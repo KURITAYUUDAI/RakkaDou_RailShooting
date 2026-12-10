@@ -776,11 +776,11 @@ void GamePlayScene::UpdateGameplaySystems(const float& deltaTime)
 	collisionManager_->Clear();
 	if (!player_->GetIsDead())
 	{
-		collisionManager_->AddCollider(player_->GetCollider());
 		if (player_->GetIsAttackColliderActive())
 		{
 			collisionManager_->AddCollider(player_->GetAttackCollider());
 		}
+		collisionManager_->AddCollider(player_->GetCollider());
 	}
 
 	for (EnemyID id : enemyManager_->GetEnemyIDs())

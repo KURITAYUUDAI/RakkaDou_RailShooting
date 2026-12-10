@@ -197,6 +197,7 @@ private:
 	Vector3 CalculateShotDirection();
 	void UpdateParentWorldVelocity(float deltaTime);
 	void UpdateMeleeFollowUpEffect(float deltaTime);
+	void EmitBulletParryEffect(const Vector3& worldPosition);
 	void UpdatePresentationObjects();
 	void ApplyPresentationOpacity(float opacity);
 	void CompleteStageEntryTransition();
@@ -223,7 +224,7 @@ private:
 	
 	float deltaTime_ = 0.0f;
 
-	std::string psoName_ = "Environment";
+	std::string psoName_ = "LightingDissolve";
 	PSOManager::BlendMode blendMode_ = PSOManager::BlendMode::Normal;
 	PSOManager::FillMode fillMode_ = PSOManager::FillMode::kSolid;
 

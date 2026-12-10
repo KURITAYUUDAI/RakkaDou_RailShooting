@@ -156,6 +156,142 @@ void PSOManager::RegisterEnvironmentPSO()
 	PSOManager::GetInstance()->RegisterPSOConfig("Environment", config);
 }
 
+void PSOManager::CreateLightingDissolvePSO()
+{
+	if (psoConfigs_.contains("LightingDissolve"))
+	{
+		return;
+	}
+
+	PSOConfig config{};
+	config.vertexShaderPath =
+		L"resources/shaders/Environment/Environment.VS.hlsl";
+	config.pixelShaderPath =
+		L"resources/shaders/Environment/LightingDissolve.PS.hlsl";
+
+	config.rootSignatureGenerator = []()
+	{
+		std::vector<D3D12_ROOT_PARAMETER> rootParameters(8);
+		std::vector<D3D12_STATIC_SAMPLER_DESC> staticSamplerDescs;
+		staticSamplerDescs.push_back(
+			PSOManager::GetInstance()->GetDefaultStaticSamplerDesc());
+
+		D3D12_DESCRIPTOR_RANGE textureRange{};
+		textureRange.BaseShaderRegister = 0; // t0: base texture
+		textureRange.NumDescriptors = 1;
+		textureRange.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+		textureRange.OffsetInDescriptorsFromTableStart =
+			D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+		D3D12_DESCRIPTOR_RANGE maskRange{};
+		maskRange.BaseShaderRegister = 2; // t2: dissolve mask
+		maskRange.NumDescriptors = 1;
+		maskRange.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+		maskRange.OffsetInDescriptorsFromTableStart =
+			D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+		enum RootParameter
+		{
+			kMaterial,
+			kTransform,
+			kTexture,
+			kLight,
+			kCamera,
+			kFog,
+			kDissolve,
+			kMask,
+		};
+
+		rootParameters[kMaterial].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+		rootParameters[kMaterial].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[kMaterial].Descriptor.ShaderRegister = 0;
+
+		rootParameters[kTransform].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+		rootParameters[kTransform].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+		rootParameters[kTransform].Descriptor.ShaderRegister = 0;
+
+		rootParameters[kTexture].ParameterType =
+			D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+		rootParameters[kTexture].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[kTexture].DescriptorTable.pDescriptorRanges = &textureRange;
+		rootParameters[kTexture].DescriptorTable.NumDescriptorRanges = 1;
+
+		rootParameters[kLight].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+		rootParameters[kLight].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[kLight].Descriptor.ShaderRegister = 1;
+
+		rootParameters[kCamera].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+		rootParameters[kCamera].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[kCamera].Descriptor.ShaderRegister = 2;
+
+		rootParameters[kFog].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+		rootParameters[kFog].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[kFog].Descriptor.ShaderRegister = 4;
+
+		rootParameters[kDissolve].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+		rootParameters[kDissolve].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[kDissolve].Descriptor.ShaderRegister = 3;
+
+		rootParameters[kMask].ParameterType =
+			D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+		rootParameters[kMask].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		rootParameters[kMask].DescriptorTable.pDescriptorRanges = &maskRange;
+		rootParameters[kMask].DescriptorTable.NumDescriptorRanges = 1;
+
+		D3D12_ROOT_SIGNATURE_DESC description{};
+		description.Flags =
+			D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+		description.pParameters = rootParameters.data();
+		description.NumParameters = static_cast<UINT>(rootParameters.size());
+		description.pStaticSamplers = staticSamplerDescs.data();
+		description.NumStaticSamplers =
+			static_cast<UINT>(staticSamplerDescs.size());
+
+		Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
+		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
+		HRESULT hr = D3D12SerializeRootSignature(
+			&description, D3D_ROOT_SIGNATURE_VERSION_1,
+			&signatureBlob, &errorBlob);
+		if (FAILED(hr))
+		{
+			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+			assert(false);
+		}
+
+		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
+		hr = DirectXBase::GetInstance()->GetDevice()->CreateRootSignature(
+			0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(),
+			IID_PPV_ARGS(&rootSignature));
+		assert(SUCCEEDED(hr));
+		return rootSignature;
+	};
+
+	config.inputLayoutGenerator = []()
+	{
+		return std::vector<D3D12_INPUT_ELEMENT_DESC>
+		{
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0,
+				D3D12_APPEND_ALIGNED_ELEMENT,
+				D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0,
+				D3D12_APPEND_ALIGNED_ELEMENT,
+				D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0,
+				D3D12_APPEND_ALIGNED_ELEMENT,
+				D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+			{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0,
+				D3D12_APPEND_ALIGNED_ELEMENT,
+				D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		};
+	};
+
+	config.depthEnable = true;
+	config.depthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+	config.depthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+
+	RegisterPSOConfig("LightingDissolve", config);
+}
+
 void PSOManager::RegisterSkinningPSO()
 {
 	// PSOの設定

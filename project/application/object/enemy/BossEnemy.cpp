@@ -23,21 +23,24 @@ void BossEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 	defeatedRailTargetTravelDistance_ = 0.0f;
 	defeatedRailTravelDistance_ = 0.0f;
 
-	ModelManager::GetInstance()->LoadModel("enemy", "BossEnemy.obj");
-	ModelManager::GetInstance()->LoadModel("RightHand", "RightHand.obj");
-	ModelManager::GetInstance()->LoadModel("LeftHand", "LeftHand.obj");
-	GetObject3d()->SetModel("BossEnemy.obj");
-	GetObject3d()->SetColor(config.color);
-	GetObject3d()->SetEnvironmentCoefficient(0.2f);
+	animatedModelAsset_ =
+		CreateAnimatedModelAsset("enemy", "BossEnemy.gltf");
+	animatedObject_ = std::make_unique<AnimatedObject3d>();
+	animatedObject_->Initialize(animatedModelAsset_);
+	animatedObject_->SetParent(GetObject3d()->GetWorldTransform());
+	animatedObject_->SetPsoName("LightingDissolve");
+	animatedObject_->SetColor(config.color);
+	animatedObject_->SetEnvironmentCoefficient(0.2f);
+	animatedObject_->SetShininess(32.0f);
+	animatedObject_->SetSpecularStrength(0.2f);
+	animatedObject_->SetAlphaReference(0.1f);
 
-	objectRightHand_ = std::make_unique<Object3d>();
-	objectRightHand_->Initialize();
-	objectRightHand_->SetModel("RightHand.obj");
-	objectRightHand_->SetTexture("enemy/BossEnemyHand.png");
-	objectRightHand_->SetEnvironmentCoefficient(0.2f);
-	objectRightHand_->SetShininess(0.1f);
-	objectRightHand_->SetAlphaReference(0.1f);
-	objectRightHand_->SetParent(GetObject3d()->GetWorldTransform());
+	const auto socketJoint =
+		animatedModelAsset_->skeletonAsset.jointMap.find("Socket.L");
+	if (socketJoint != animatedModelAsset_->skeletonAsset.jointMap.end())
+	{
+		meleeSocketJointIndex_ = socketJoint->second;
+	}
 
 	colliderAttack_ = std::make_unique<Collider>();
 	colliderAttack_->SetOwner(this);
@@ -50,12 +53,11 @@ void BossEnemy::InitializeSpecific(const EnemyCreateConfig& config)
 	colliderAttack_->SetAttribute(CollisionAttribute::EnemyAttack);
 	colliderAttack_->SetMask(CollisionAttribute::Enemy);
 	colliderAttack_->SetDamage(1);
-	colliderAttack_->SetParent(objectRightHand_->GetWorldTransform());
-	colliderAttack_->SetLocalPosition({ 0.0f, 0.0f, -3.0f });
 
 	rightHandTransform_.scale = { 1.0f, 1.0f, 1.0f };
 	rightHandTransform_.rotate = { -40.0f / 180.0f * pi, 0.0f, 0.0f };
 	rightHandTransform_.translate = { -2.5f, 0.0f, 0.0f };
+	PlayAnimation("0_Idle", true);
 
 	ChangeState(std::make_unique<EnemyBossBattleState>());
 }
@@ -134,21 +136,29 @@ float BossEnemy::CalculateDamageRecoilAngle() const
 void BossEnemy::UpdateAfterTransform()
 {
 	ApplyVisualColor();
-	if (IsDeathEffectActive())
+	if (!animatedObject_)
 	{
-		const float progress = GetDeathEffectProgress();
-		objectRightHand_->SetColor({
-			1.0f, 1.0f - progress, 1.0f, 1.0f - progress });
+		return;
 	}
-	else
+
+	animatedObject_->SetColor(GetObject3d()->GetColor());
+	animatedObject_->Update(GetDeltaTime());
+	UpdateAttackColliderFromJoint();
+}
+
+void BossEnemy::UpdateAttackColliderFromJoint()
+{
+	if (!animatedObject_ || meleeSocketJointIndex_ < 0)
 	{
-		const float chargeProgress = GetAttackChargeProgress();
-		objectRightHand_->SetColor({
-			1.0f, 1.0f - chargeProgress, 1.0f - chargeProgress, 1.0f });
+		colliderAttack_->SetWorldPosition(GetWorldPosition());
+		return;
 	}
-	objectRightHand_->SetTransform(rightHandTransform_);
-	objectRightHand_->Update();
-	colliderAttack_->UpdateWorldPosition();
+
+	const SkeletonPose& pose = animatedObject_->GetSkeletonPose();
+	const Matrix4x4 socketWorldMatrix =
+		pose.GetJoint(static_cast<uint32_t>(meleeSocketJointIndex_)).skeletonSpaceMatrix *
+		animatedObject_->GetWorldTransform()->GetWorldMatrix();
+	colliderAttack_->SetWorldPosition(TransformPosition({}, socketWorldMatrix));
 }
 
 void BossEnemy::StartDefeatedSequence()
@@ -271,21 +281,43 @@ Vector3 BossEnemy::GetVisualRotationOffset() const
 void BossEnemy::UpdateDebugUI()
 {
 #ifdef _DEBUG
-	EulerTransform transformRightHand = rightHandTransform_;
-	if (ImGui::DragFloat3("Right Hand Position", &transformRightHand.translate.x, 0.1f))
+	if (animatedObject_)
 	{
-		rightHandTransform_.translate = transformRightHand.translate;
+		MaterialInstance* material = animatedObject_->GetMaterial(0);
+		float environmentCoefficient = material->GetEnvironmentCoefficient();
+		if (ImGui::SliderFloat(
+			"Environment Coefficient##BossEnemy",
+			&environmentCoefficient, 0.0f, 1.0f))
+		{
+			animatedObject_->SetEnvironmentCoefficient(environmentCoefficient);
+		}
+		float shininess = material->GetShininess();
+		if (ImGui::SliderFloat(
+			"Shininess##BossEnemy", &shininess, 0.0f, 100.0f))
+		{
+			animatedObject_->SetShininess(shininess);
+		}
+		float specularStrength = material->GetSpecularStrength();
+		if (ImGui::SliderFloat(
+			"Specular Strength##BossEnemy",
+			&specularStrength, 0.0f, 2.0f))
+		{
+			animatedObject_->SetSpecularStrength(specularStrength);
+		}
 	}
-	if (ImGui::DragFloat3("Right Hand Rotation", &transformRightHand.rotate.x, 0.1f))
-	{
-		rightHandTransform_.rotate = transformRightHand.rotate;
-	}
+	ImGui::Text("Animation Time: %.3f", GetAnimationTime());
+	ImGui::Text("Melee Socket Joint: %d", meleeSocketJointIndex_);
 #endif
 }
 
-void BossEnemy::DrawAdditional()
+void BossEnemy::DrawBody()
 {
-	objectRightHand_->Draw();
+	if (!animatedObject_)
+	{
+		return;
+	}
+	animatedObject_->PreDraw();
+	animatedObject_->Draw();
 }
 
 void BossEnemy::DrawAdditionalDebug()
@@ -304,6 +336,51 @@ void BossEnemy::ChangeState(std::unique_ptr<IEnemyState> newState)
 {
 	state_ = std::move(newState);
 	state_->Initialize(this);
+}
+
+void BossEnemy::PlayAnimation(const std::string& name, bool isLoop)
+{
+	if (animatedObject_)
+	{
+		animatedObject_->PlayAnimation(name, isLoop);
+	}
+}
+
+void BossEnemy::SetAnimationRangeFrames(
+	float startFrame, float endFrame, AnimationRangeMode mode)
+{
+	if (animatedObject_)
+	{
+		animatedObject_->SetAnimationPlaybackRange(
+			startFrame / kAnimationFrameRate_,
+			endFrame / kAnimationFrameRate_, mode);
+	}
+}
+
+void BossEnemy::ClearAnimationRange()
+{
+	if (animatedObject_)
+	{
+		animatedObject_->ClearAnimationPlaybackRange();
+	}
+}
+
+void BossEnemy::ReleaseAnimationRange()
+{
+	if (animatedObject_)
+	{
+		animatedObject_->ReleaseAnimationPlaybackRange();
+	}
+}
+
+bool BossEnemy::GetIsAnimationFinished() const
+{
+	return animatedObject_ && animatedObject_->GetIsAnimationFinished();
+}
+
+float BossEnemy::GetAnimationTime() const
+{
+	return animatedObject_ ? animatedObject_->GetAnimationTime() : 0.0f;
 }
 
 void BossEnemy::Move(float directionX, float directionY)

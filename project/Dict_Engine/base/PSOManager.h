@@ -97,6 +97,7 @@ public:
 public:
 
 	void RegisterEnvironmentPSO();
+	void CreateLightingDissolvePSO();
 
 	void RegisterSkinningPSO();
 

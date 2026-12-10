@@ -200,6 +200,7 @@ void Model::LoadModelFile(const std::string& directoryPath, const std::string& f
 		materialAsset.material.shininess = 10.0f;
 		materialAsset.material.environmentCoefficient = 1.0f;
 		materialAsset.material.alphaReference = 0.0f;
+		materialAsset.material.specularStrength = 1.0f;
 		materialAsset.material.uvTransform = MakeIdentity4x4();
 
 		// マテリアルカラー

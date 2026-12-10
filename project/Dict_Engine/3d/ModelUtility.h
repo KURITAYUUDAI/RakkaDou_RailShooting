@@ -21,6 +21,8 @@ struct Material
 	float environmentCoefficient = 1.0f;
 	float alphaReference = 0.0f;
 	Matrix4x4 uvTransform = MakeIdentity4x4();
+	float specularStrength = 1.0f;
+	Vector3 materialPadding{};
 };
 
 struct VertexWeightData

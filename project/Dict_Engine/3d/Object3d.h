@@ -65,6 +65,7 @@ public:	// 外部入出力
 	void SetColor(const Vector4& color, const uint32_t* materialIndex = nullptr);
 	void SetUVTransform(const EulerTransform& uvTransform, const uint32_t* materialIndex = nullptr);
 	void SetShininess(const float& shiniess, const uint32_t* materialIndex = nullptr);
+	void SetSpecularStrength(const float strength, const uint32_t* materialIndex = nullptr);
 	void SetEnvironmentCoefficient(const float& environmentCoefficient, const uint32_t* materialIndex = nullptr);
 	void SetAlphaReference(const float alphaReference, const uint32_t* materialIndex = nullptr);
 	void SetTexture(const std::string& texturePath, const uint32_t* materialIndex = nullptr);

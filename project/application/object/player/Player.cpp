@@ -4,6 +4,7 @@
 #include "TextureManager.h"
 #include "SrvManager.h"
 #include "InputManager.h"
+#include "Bullet.h"
 #include "BulletManager.h"
 #include "CameraManager.h"
 #include "DebugDrawManager.h"
@@ -138,6 +139,7 @@ void Player::Initialize(Mode mode)
 
 	PSOManager::GetInstance()->RegisterSkinningPSO();
 	PSOManager::GetInstance()->RegisterSkinningComputePSO();
+	PSOManager::GetInstance()->CreateLightingDissolvePSO();
 
 	ModelManager::GetInstance()->LoadModel("", "sphere.obj");
 	ModelManager::GetInstance()->LoadModel("player", "player.obj");
@@ -155,6 +157,8 @@ void Player::Initialize(Mode mode)
 	object3d_->SetModel("Player.gltf");
 	PlayDefaultAnimation();
 	object3d_->SetEnvironmentCoefficient(0.2f);
+	object3d_->SetShininess(32.0f);
+	object3d_->SetSpecularStrength(0.25f);
 	particleParentHandle_ =
 		ParticleManager::GetInstance()->RegisterParticleParent();
 	effectSpaceParticleParentHandle_ =
@@ -163,8 +167,10 @@ void Player::Initialize(Mode mode)
 	objectMeleeHand_ = std::make_unique<Object3d>();
 	objectMeleeHand_->Initialize();
 	objectMeleeHand_->SetModel("RightHand.obj");
-	objectMeleeHand_->SetPsoName("Environment");
+	objectMeleeHand_->SetPsoName("LightingDissolve");
 	objectMeleeHand_->SetEnvironmentCoefficient(0.2f);
+	objectMeleeHand_->SetShininess(32.0f);
+	objectMeleeHand_->SetSpecularStrength(0.25f);
 	objectMeleeHand_->SetParent(object3d_->GetWorldTransform());
 	meleeHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
 	meleeHandTransform_.rotate = { 0.0f, pi, 0.0f };
@@ -173,8 +179,10 @@ void Player::Initialize(Mode mode)
 	objectLeftHand_ = std::make_unique<Object3d>();
 	objectLeftHand_->Initialize();
 	objectLeftHand_->SetModel("LeftHand.obj");
-	objectLeftHand_->SetPsoName("Environment");
+	objectLeftHand_->SetPsoName("LightingDissolve");
 	objectLeftHand_->SetEnvironmentCoefficient(0.2f);
+	objectLeftHand_->SetShininess(32.0f);
+	objectLeftHand_->SetSpecularStrength(0.25f);
 	objectLeftHand_->SetParent(object3d_->GetWorldTransform());
 	leftHandTransform_.scale = { 0.35f, 0.35f, 0.35f };
 	leftHandTransform_.rotate = { 0.0f, 0.0f, -pi / 2.0f };
@@ -257,6 +265,21 @@ void Player::Initialize(Mode mode)
 	ParticleManager::GetInstance()->SetScaleOverLife(
 		"ring_avoid", { 0.35f, 0.35f, 0.35f }, { 2.5f, 2.5f, 2.5f });
 	ParticleManager::GetInstance()->SetParticleLifeTime("ring_avoid", 0.35f);
+
+	ParticleManager::GetInstance()->CreateParticleGroup(
+		"ring_bullet_parry", "gradationLine.png");
+	ParticleManager::GetInstance()->SetModel(
+		"ring_bullet_parry", "ring_avoid");
+	ParticleManager::GetInstance()->SetIsMoveAccelerationField(
+		"ring_bullet_parry", false);
+	ParticleManager::GetInstance()->SetIsBillboard(
+		"ring_bullet_parry", true);
+	ParticleManager::GetInstance()->SetScaleOverLife(
+		"ring_bullet_parry", { 0.25f, 0.25f, 0.25f }, { 1.8f, 1.8f, 1.8f });
+	ParticleManager::GetInstance()->SetParticleLifeTime(
+		"ring_bullet_parry", 0.2f);
+	ParticleManager::GetInstance()->SetBlendMode(
+		"ring_bullet_parry", PSOManager::BlendMode::Add);
 
 	PrimitiveManager::RingConfig hitRingConfig;
 	hitRingConfig.segments = 48;
@@ -381,13 +404,31 @@ void Player::Update(const float& deltaTime)
 	Vector3 worldRotate = GetWorldRotate();
 	ImGui::InputFloat3 ("WorldRotate", &worldRotate.x, "%.3f", ImGuiInputTextFlags_ReadOnly);
 
-	/*
-
-	float environmentCoefficient = object3d_->GetEnvironmentCoefficient();
-	if (ImGui::SliderFloat("Environment Coefficient", &environmentCoefficient, 0.0f, 1.0f))
+	MaterialInstance* playerMaterial = object3d_->GetMaterial(0);
+	float environmentCoefficient = playerMaterial->GetEnvironmentCoefficient();
+	if (ImGui::SliderFloat(
+		"Environment Coefficient##Player",
+		&environmentCoefficient, 0.0f, 1.0f))
 	{
 		object3d_->SetEnvironmentCoefficient(environmentCoefficient);
-	}*/
+		objectMeleeHand_->SetEnvironmentCoefficient(environmentCoefficient);
+		objectLeftHand_->SetEnvironmentCoefficient(environmentCoefficient);
+	}
+	float shininess = playerMaterial->GetShininess();
+	if (ImGui::SliderFloat("Shininess##Player", &shininess, 0.0f, 100.0f))
+	{
+		object3d_->SetShininess(shininess);
+		objectMeleeHand_->SetShininess(shininess);
+		objectLeftHand_->SetShininess(shininess);
+	}
+	float specularStrength = playerMaterial->GetSpecularStrength();
+	if (ImGui::SliderFloat(
+		"Specular Strength##Player", &specularStrength, 0.0f, 2.0f))
+	{
+		object3d_->SetSpecularStrength(specularStrength);
+		objectMeleeHand_->SetSpecularStrength(specularStrength);
+		objectLeftHand_->SetSpecularStrength(specularStrength);
+	}
 
 	ImGui::Text("PlayerState: %s", typeid(*state_).name());
 
@@ -683,7 +724,11 @@ void Player::Draw()
 	{
 		object3d_->PreDraw();
 
-		SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(5, environmentTextureIndex_);
+		if (psoName_ == "Environment")
+		{
+			SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(
+				5, environmentTextureIndex_);
+		}
 
 		DissolveManager::GetInstance()->SetCbufferDissolveResource(6, dissolveParams_);
 		DissolveManager::GetInstance()->SetCbufferMaskTexture(7, 0);
@@ -743,6 +788,17 @@ void Player::OnCollision(
 {
 	if (self->GetAttribute() == static_cast<uint32_t>(CollisionAttribute::PlayerAttack))
 	{
+		if (other->GetAttribute() ==
+			static_cast<uint32_t>(CollisionAttribute::EnemyAttack))
+		{
+			Bullet* bullet = dynamic_cast<Bullet*>(other->GetOwner());
+			if (bullet && bullet->TryParry())
+			{
+				EmitBulletParryEffect(contact.position);
+			}
+			return;
+		}
+
 		if (other->GetAttribute() == static_cast<uint32_t>(CollisionAttribute::Enemy) &&
 			meleeHitEnemies_.insert(other->GetOwner()).second)
 		{
@@ -780,6 +836,20 @@ void Player::OnCollision(
 	{
 		
 	}*/
+}
+
+void Player::EmitBulletParryEffect(const Vector3& worldPosition)
+{
+	Vector3 effectPosition = worldPosition;
+	if (parentTransform_)
+	{
+		effectPosition = TransformPosition(
+			worldPosition, Inverse(parentTransform_->GetWorldMatrix()));
+	}
+
+	ParticleManager::GetInstance()->Emit(
+		"ring_bullet_parry", effectPosition, 1,
+		effectSpaceParticleParentHandle_);
 }
 
 void Player::Damage(int damage)

@@ -2,6 +2,13 @@
 
 struct Animation;
 
+enum class AnimationRangeMode
+{
+    None,
+    Hold,
+    Loop,
+};
+
 class AnimationPlayer
 {
 public:
@@ -18,6 +25,9 @@ public:
     // セッター
     void SetPlaybackSpeed(float playbackSpeed) { playbackSpeed_ = playbackSpeed; }
     void SetCurrentTime(float time);
+    void SetPlaybackRange(float startTime, float endTime, AnimationRangeMode mode);
+    void ClearPlaybackRange();
+    void ReleasePlaybackRange();
 
 	// ゲッター
     const Animation* GetCurrentAnimation() const { return currentAnimation_; };
@@ -39,5 +49,10 @@ private:
     bool isPaused_ = false;
     bool isLoop_ = true;
     bool isFinished_ = false;
+
+    float playbackRangeStart_ = 0.0f;
+    float playbackRangeEnd_ = 0.0f;
+    AnimationRangeMode playbackRangeMode_ = AnimationRangeMode::None;
+    bool isRangeHolding_ = false;
 };
 
