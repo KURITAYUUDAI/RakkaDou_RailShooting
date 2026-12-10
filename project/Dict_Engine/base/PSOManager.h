@@ -74,7 +74,7 @@ public:
 		D3D12_PRIMITIVE_TOPOLOGY_TYPE toporogyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	};
 
-	enum class BlendMode { None, Normal, Add, Subtract, Multiply, Screen };
+	enum class BlendMode { None, Normal, Add, Subtract, Multiply, Screen, Count };
 	enum class FillMode { kSolid, kWireFrame };
 
 	struct ComputePSOConfig

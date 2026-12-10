@@ -2,6 +2,33 @@
 #include "PlayerState.h"
 #include "Player.h"
 
+#include <array>
+#include <cassert>
+
+namespace
+{
+	struct MeleeComboParameter
+	{
+		Vector3 windupPosition;
+		Vector3 attackEndPosition;
+	};
+
+	constexpr std::array<MeleeComboParameter, 3> kMeleeComboParameters = {{
+		{ { 0.8f, 0.0f, -0.2f }, { 0.8f, 0.0f, 4.0f } },
+		{ { -1.4f, 0.0f, 0.3f }, { 1.6f, 0.0f, 3.8f } },
+		{ { 0.8f, 1.5f, -0.2f }, { 0.8f, -0.5f, 4.5f } },
+	}};
+
+	const MeleeComboParameter& GetMeleeComboParameter(std::uint32_t comboIndex)
+	{
+		assert(comboIndex < kMeleeComboParameters.size());
+		const std::size_t index = comboIndex < kMeleeComboParameters.size()
+			? static_cast<std::size_t>(comboIndex)
+			: 0;
+		return kMeleeComboParameters[index];
+	}
+}
+
 void IPlayerState::FireShot(
 	Player* player,
 	const Vector3& bulletPosition,
@@ -371,37 +398,12 @@ void PlayerMeleeAttackState::UpdateAttackDirection(Player* player)
 	player->SetMeleeAttackDirection(attackDirection_);
 }
 
-Vector3 PlayerMeleeAttackState::GetWindupPosition() const
-{
-	switch (comboIndex_)
-	{
-	case 1:
-		return { -1.4f, 0.0f, 0.3f };
-	case 2:
-		return { 0.8f, 1.5f, -0.2f };
-	default:
-		return { 0.8f, 0.0f, -0.2f };
-	}
-}
-
-Vector3 PlayerMeleeAttackState::GetAttackEndPosition() const
-{
-	switch (comboIndex_)
-	{
-	case 1:
-		return { 1.6f, 0.0f, 3.8f };
-	case 2:
-		return { 0.8f, -0.5f, 4.5f };
-	default:
-		return { 0.8f, 0.0f, 4.0f };
-	}
-}
-
 void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 {
 	IInputHandler* handler = player->GetInputHandler();
-	const Vector3 windupPosition = GetWindupPosition();
-	const Vector3 attackEndPosition = GetAttackEndPosition();
+	const MeleeComboParameter& combo = GetMeleeComboParameter(comboIndex_);
+	const Vector3& windupPosition = combo.windupPosition;
+	const Vector3& attackEndPosition = combo.attackEndPosition;
 	timer_ += deltaTime;
 
 	const float animationTime = player->GetAnimationTime();
@@ -544,7 +546,7 @@ void PlayerMeleeAttackState::Update(Player* player, const float& deltaTime)
 			player->SetMeleeHandTranslate(kRestPosition_);
 			player->SetAttackColliderActive(false);
 
-			if (comboIndex_ + 1 < kMaxComboCount_ &&
+			if (comboIndex_ + 1 < kMeleeComboParameters.size() &&
 				handler->IsActionTriggered(InputAction::Melee))
 			{
 				++comboIndex_;

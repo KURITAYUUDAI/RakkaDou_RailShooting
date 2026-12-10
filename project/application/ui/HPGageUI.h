@@ -10,7 +10,8 @@ enum class HPGageDirection
 	LeftToRight,
 	RightToLeft,
 	TopToBottom,
-	BottomToTop
+	BottomToTop,
+	Count,
 };
 
 struct HPGageUIConfig

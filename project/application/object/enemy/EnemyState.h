@@ -130,6 +130,7 @@ private:
 		Homing,
 		Attack,
 		Away,
+		Count,
 	};
 
 public:

@@ -12,7 +12,8 @@
 namespace
 {
 	using json = nlohmann::json;
-	constexpr size_t kSmallEnemyRoleCount = 5;
+	constexpr size_t kSmallEnemyRoleCount =
+		static_cast<size_t>(SmallEnemyRole::Count);
 	using SmallEnemyRoleConfigs = std::array<EnemyCreateConfig, kSmallEnemyRoleCount>;
 
 	size_t GetRoleIndex(SmallEnemyRole role)
@@ -57,15 +58,9 @@ namespace
 
 	SmallEnemyRole ReadSmallEnemyRole(const std::string& value, bool& recognized)
 	{
-		recognized = true;
-		if (value == "basic") { return SmallEnemyRole::Basic; }
-		if (value == "turret") { return SmallEnemyRole::Turret; }
-		if (value == "charger") { return SmallEnemyRole::Charger; }
-		if (value == "approacher") { return SmallEnemyRole::Approacher; }
-		if (value == "elite") { return SmallEnemyRole::Elite; }
-
-		recognized = false;
-		return SmallEnemyRole::Basic;
+		const std::optional<SmallEnemyRole> role = ParseSmallEnemyRole(value);
+		recognized = role.has_value();
+		return role.value_or(SmallEnemyRole::Basic);
 	}
 
 	void ApplyEnemyValues(const json& source, EnemyCreateConfig& config)

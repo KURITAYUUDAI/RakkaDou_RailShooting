@@ -6,6 +6,8 @@
 #include "SplineCurve.h"
 
 #include <algorithm>
+#include <array>
+#include <cassert>
 #include <cmath>
 #include <memory>
 #include <optional>
@@ -465,47 +467,63 @@ public:
 
 namespace
 {
+	template<class T>
+	std::unique_ptr<ISmallEnemyState> MakeSmallEnemyState()
+	{
+		return std::make_unique<T>();
+	}
+
+	using SmallEnemyStateFactory = std::unique_ptr<ISmallEnemyState>(*)();
+	constexpr std::array<SmallEnemyStateFactory,
+		static_cast<std::size_t>(SmallEnemyState::Count)> kStateFactories = {{
+		&MakeSmallEnemyState<SmallEnemyEnteringState>,
+		&MakeSmallEnemyState<SmallEnemySpawnWaitState>,
+		&MakeSmallEnemyState<SmallEnemyRangedState>,
+		&MakeSmallEnemyState<SmallEnemyChargingState>,
+		&MakeSmallEnemyState<SmallEnemyRushingState>,
+		&MakeSmallEnemyState<SmallEnemyApproachingState>,
+		&MakeSmallEnemyState<SmallEnemyNearCombatState>,
+		&MakeSmallEnemyState<SmallEnemyEscapingState>,
+	}};
+
 	std::unique_ptr<ISmallEnemyState> CreateStateBehavior(
 		SmallEnemyState state)
 	{
-		switch (state)
+		const std::size_t index = ToIndex(state);
+		if (index >= kStateFactories.size())
 		{
-		case SmallEnemyState::Entering:
-			return std::make_unique<SmallEnemyEnteringState>();
-		case SmallEnemyState::SpawnWait:
-			return std::make_unique<SmallEnemySpawnWaitState>();
-		case SmallEnemyState::Ranged:
-			return std::make_unique<SmallEnemyRangedState>();
-		case SmallEnemyState::Charging:
-			return std::make_unique<SmallEnemyChargingState>();
-		case SmallEnemyState::Rushing:
-			return std::make_unique<SmallEnemyRushingState>();
-		case SmallEnemyState::Approaching:
-			return std::make_unique<SmallEnemyApproachingState>();
-		case SmallEnemyState::NearCombat:
-			return std::make_unique<SmallEnemyNearCombatState>();
-		case SmallEnemyState::Escaping:
-			return std::make_unique<SmallEnemyEscapingState>();
+			assert(false && "Invalid SmallEnemyState");
+			return nullptr;
 		}
-		return nullptr;
+		return kStateFactories[index]();
 	}
+
+	template<class T>
+	std::unique_ptr<ISmallEnemyRoleBehavior> MakeSmallEnemyRoleBehavior()
+	{
+		return std::make_unique<T>();
+	}
+
+	using SmallEnemyRoleFactory =
+		std::unique_ptr<ISmallEnemyRoleBehavior>(*)();
+	constexpr std::array<SmallEnemyRoleFactory,
+		static_cast<std::size_t>(SmallEnemyRole::Count)> kRoleFactories = {{
+		&MakeSmallEnemyRoleBehavior<BasicSmallEnemyBehavior>,
+		&MakeSmallEnemyRoleBehavior<TurretSmallEnemyBehavior>,
+		&MakeSmallEnemyRoleBehavior<ChargerSmallEnemyBehavior>,
+		&MakeSmallEnemyRoleBehavior<ApproacherSmallEnemyBehavior>,
+		&MakeSmallEnemyRoleBehavior<EliteSmallEnemyBehavior>,
+	}};
 
 	std::unique_ptr<ISmallEnemyRoleBehavior> CreateRoleBehavior(SmallEnemyRole role)
 	{
-		switch (role)
+		const std::size_t index = ToIndex(role);
+		if (index >= kRoleFactories.size())
 		{
-		case SmallEnemyRole::Basic:
-			return std::make_unique<BasicSmallEnemyBehavior>();
-		case SmallEnemyRole::Turret:
-			return std::make_unique<TurretSmallEnemyBehavior>();
-		case SmallEnemyRole::Charger:
-			return std::make_unique<ChargerSmallEnemyBehavior>();
-		case SmallEnemyRole::Approacher:
-			return std::make_unique<ApproacherSmallEnemyBehavior>();
-		case SmallEnemyRole::Elite:
-			return std::make_unique<EliteSmallEnemyBehavior>();
+			assert(false && "Invalid SmallEnemyRole");
+			return kRoleFactories[ToIndex(SmallEnemyRole::Basic)]();
 		}
-		return std::make_unique<BasicSmallEnemyBehavior>();
+		return kRoleFactories[index]();
 	}
 }
 

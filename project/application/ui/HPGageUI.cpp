@@ -1,4 +1,42 @@
 #include "HPGageUI.h"
+
+#include <array>
+#include <cassert>
+
+namespace
+{
+	enum class FillAxis
+	{
+		Horizontal,
+		Vertical,
+	};
+
+	struct HPGageDirectionSetting
+	{
+		Vector2 anchor;
+		FillAxis fillAxis;
+	};
+
+	constexpr std::array<HPGageDirectionSetting,
+		static_cast<std::size_t>(HPGageDirection::Count)> kDirectionSettings = {{
+		{ { 0.0f, 0.0f }, FillAxis::Horizontal },
+		{ { 1.0f, 0.0f }, FillAxis::Horizontal },
+		{ { 0.0f, 0.0f }, FillAxis::Vertical },
+		{ { 0.0f, 1.0f }, FillAxis::Vertical },
+	}};
+
+	const HPGageDirectionSetting& GetDirectionSetting(HPGageDirection direction)
+	{
+		const std::size_t index = static_cast<std::size_t>(direction);
+		if (index >= kDirectionSettings.size())
+		{
+			assert(false && "Invalid HPGageDirection");
+			return kDirectionSettings[
+				static_cast<std::size_t>(HPGageDirection::LeftToRight)];
+		}
+		return kDirectionSettings[index];
+	}
+}
 #include "ImGuiManager.h"
 
 void HPGageUI::Initialize()
@@ -129,58 +167,27 @@ void HPGageUI::ApplySprites()
 
 void HPGageUI::ApplyDirectionAnchor()
 {
-	Vector2 anchor = { 0.0f, 0.0f };
-	Vector2 position = config_.fillPos;
+	const HPGageDirectionSetting& setting =
+		GetDirectionSetting(config_.direction);
 
-	switch (config_.direction)
-	{
-	case HPGageDirection::LeftToRight:
-		anchor = { 0.0f, 0.0f };
-		position = config_.fillPos;
-		break;
-
-	case HPGageDirection::RightToLeft:
-		anchor = { 1.0f, 0.0f };
-		position = {
-			config_.fillPos.x,// + config_.fillSize.x,
-			config_.fillPos.y
-		};
-		break;
-
-	case HPGageDirection::TopToBottom:
-		anchor = { 0.0f, 0.0f };
-		position = config_.fillPos;
-		break;
-
-	case HPGageDirection::BottomToTop:
-		anchor = { 0.0f, 1.0f };
-		position = {
-			config_.fillPos.x,
-			config_.fillPos.y, //+ config_.fillSize.y
-		};
-		break;
-	}
-
-	backSprite_->SetAnchorPoint(anchor);
-	fillSprite_->SetAnchorPoint(anchor);
-	fillSprite_->SetPosition(position);
+	backSprite_->SetAnchorPoint(setting.anchor);
+	fillSprite_->SetAnchorPoint(setting.anchor);
+	fillSprite_->SetPosition(config_.fillPos);
 }
 
 void HPGageUI::UpdateFillSprite()
 {
 	Vector2 size = config_.fillSize;
+	const HPGageDirectionSetting& setting =
+		GetDirectionSetting(config_.direction);
 
-	switch (config_.direction)
+	if (setting.fillAxis == FillAxis::Horizontal)
 	{
-	case HPGageDirection::LeftToRight:
-	case HPGageDirection::RightToLeft:
-		size.x = config_.fillSize.x * hpRate_;
-		break;
-
-	case HPGageDirection::TopToBottom:
-	case HPGageDirection::BottomToTop:
-		size.y = config_.fillSize.y * hpRate_;
-		break;
+		size.x *= hpRate_;
+	}
+	else
+	{
+		size.y *= hpRate_;
 	}
 
 	fillSprite_->SetSize(size);

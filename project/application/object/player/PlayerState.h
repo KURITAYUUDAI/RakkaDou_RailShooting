@@ -58,8 +58,6 @@ public:
 private:
 	void BeginAttack(Player* player);
 	void UpdateAttackDirection(Player* player);
-	Vector3 GetWindupPosition() const;
-	Vector3 GetAttackEndPosition() const;
 
 	AttackPhase phase_ = AttackPhase::Windup;
 	float timer_ = 0.0f;
@@ -77,7 +75,6 @@ private:
 	static constexpr float kFollowUpDuration_ = 0.24f;
 	static constexpr float kFollowUpAttackDuration_ = 0.08f;
 	static constexpr float kComboInputDuration_ = 0.60f;
-	static constexpr uint32_t kMaxComboCount_ = 3;
 	static constexpr Vector3 kRestPosition_ = { 0.8f, 0.0f, 0.5f };
 };
 

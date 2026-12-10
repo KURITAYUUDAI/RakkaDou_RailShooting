@@ -1,6 +1,42 @@
 #include "PSOManager.h"
 #include "Logger.h"
 
+#include <array>
+#include <cassert>
+
+namespace
+{
+	struct BlendSetting
+	{
+		BOOL enabled;
+		D3D12_BLEND source;
+		D3D12_BLEND destination;
+		D3D12_BLEND_OP operation;
+	};
+
+	constexpr std::array<BlendSetting,
+		static_cast<std::size_t>(PSOManager::BlendMode::Count)> kBlendSettings = {{
+		{ FALSE, D3D12_BLEND_ONE, D3D12_BLEND_ZERO, D3D12_BLEND_OP_ADD },
+		{ TRUE, D3D12_BLEND_SRC_ALPHA, D3D12_BLEND_INV_SRC_ALPHA, D3D12_BLEND_OP_ADD },
+		{ TRUE, D3D12_BLEND_SRC_ALPHA, D3D12_BLEND_ONE, D3D12_BLEND_OP_ADD },
+		{ TRUE, D3D12_BLEND_SRC_ALPHA, D3D12_BLEND_ONE, D3D12_BLEND_OP_REV_SUBTRACT },
+		{ TRUE, D3D12_BLEND_ZERO, D3D12_BLEND_SRC_COLOR, D3D12_BLEND_OP_ADD },
+		{ TRUE, D3D12_BLEND_INV_DEST_COLOR, D3D12_BLEND_ONE, D3D12_BLEND_OP_ADD },
+	}};
+
+	const BlendSetting& GetBlendSetting(PSOManager::BlendMode blendMode)
+	{
+		const std::size_t index = static_cast<std::size_t>(blendMode);
+		if (index >= kBlendSettings.size())
+		{
+			assert(false && "Invalid BlendMode");
+			return kBlendSettings[
+				static_cast<std::size_t>(PSOManager::BlendMode::None)];
+		}
+		return kBlendSettings[index];
+	}
+}
+
 std::unique_ptr<PSOManager> PSOManager::instance_ = nullptr;
 
 PSOManager* PSOManager::GetInstance()
@@ -688,44 +724,19 @@ void PSOManager::CreatePipeLineState(const std::string& name, BlendMode blend, F
 D3D12_BLEND_DESC PSOManager::CreateBlendDesc(BlendMode blendMode)
 {
 	D3D12_BLEND_DESC blendDesc = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
-	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	auto& renderTarget = blendDesc.RenderTarget[0];
+	renderTarget.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 
 	// 共通初期値
-	blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
-	blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ZERO;
-	blendDesc.RenderTarget[0].BlendOpAlpha = D3D12_BLEND_OP_ADD;
+	renderTarget.SrcBlendAlpha = D3D12_BLEND_ONE;
+	renderTarget.DestBlendAlpha = D3D12_BLEND_ZERO;
+	renderTarget.BlendOpAlpha = D3D12_BLEND_OP_ADD;
 
-	switch (blendMode) {
-	case BlendMode::None:
-		blendDesc.RenderTarget[0].BlendEnable = FALSE;
-		break;
-	case BlendMode::Normal:
-		blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
-		blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
-		blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
-		break;
-	case BlendMode::Add:
-		blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
-		blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_ONE;
-		blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
-		break;
-	case BlendMode::Subtract:
-		blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
-		blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_ONE;
-		blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_REV_SUBTRACT;
-		break;
-	case BlendMode::Multiply:
-		blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_ZERO;
-		blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_SRC_COLOR;
-		blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
-		break;
-	case BlendMode::Screen:
-		blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_INV_DEST_COLOR;
-		blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_ONE;
-		blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
-		break;
-	}
+	const BlendSetting& setting = GetBlendSetting(blendMode);
+	renderTarget.BlendEnable = setting.enabled;
+	renderTarget.SrcBlend = setting.source;
+	renderTarget.DestBlend = setting.destination;
+	renderTarget.BlendOp = setting.operation;
 
 	return blendDesc;
 }

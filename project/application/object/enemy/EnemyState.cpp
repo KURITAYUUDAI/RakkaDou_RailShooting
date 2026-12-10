@@ -3,6 +3,8 @@
 #include "EnemyCommand.h"
 #include "SplineCurve.h"
 
+#include <array>
+#include <cassert>
 #include <optional>
 
 void EnemyIdleState::Initialize(BossEnemy* enemy)
@@ -281,25 +283,34 @@ public:
 
 namespace
 {
+	template<class T>
+	std::unique_ptr<IEnemyBossBattlePhase> MakeBossBattlePhase()
+	{
+		return std::make_unique<T>();
+	}
+
+	using BossBattlePhaseFactory =
+		std::unique_ptr<IEnemyBossBattlePhase>(*)();
+	constexpr std::array<BossBattlePhaseFactory,
+		static_cast<std::size_t>(EnemyBattlePhase::Count)> kBossBattlePhaseFactories = {{
+		&MakeBossBattlePhase<EnemyMoveToRangedPhase>,
+		&MakeBossBattlePhase<EnemyRangedPhase>,
+		&MakeBossBattlePhase<EnemyApproachPhase>,
+		&MakeBossBattlePhase<EnemyCloseWaitPhase>,
+		&MakeBossBattlePhase<EnemyCloseAttackPhase>,
+		&MakeBossBattlePhase<EnemyRecoveryPhase>,
+	}};
+
 	std::unique_ptr<IEnemyBossBattlePhase> CreateBossBattlePhase(
 		EnemyBattlePhase phase)
 	{
-		switch (phase)
+		const std::size_t index = ToIndex(phase);
+		if (index >= kBossBattlePhaseFactories.size())
 		{
-		case EnemyBattlePhase::MoveToRanged:
-			return std::make_unique<EnemyMoveToRangedPhase>();
-		case EnemyBattlePhase::Ranged:
-			return std::make_unique<EnemyRangedPhase>();
-		case EnemyBattlePhase::Approach:
-			return std::make_unique<EnemyApproachPhase>();
-		case EnemyBattlePhase::CloseWait:
-			return std::make_unique<EnemyCloseWaitPhase>();
-		case EnemyBattlePhase::CloseAttack:
-			return std::make_unique<EnemyCloseAttackPhase>();
-		case EnemyBattlePhase::Recovery:
-			return std::make_unique<EnemyRecoveryPhase>();
+			assert(false && "Invalid EnemyBattlePhase");
+			return nullptr;
 		}
-		return nullptr;
+		return kBossBattlePhaseFactories[index]();
 	}
 }
 
@@ -551,22 +562,36 @@ void EnemyAttackState::Update(BossEnemy* enemy, const float& deltaTime)
 
 void EnemyAttackState::ChangePhase(BossEnemy* enemy, AttackPhase phase)
 {
+	using AttackPhaseFactory = std::unique_ptr<IEnemyAttackPhase>(*)();
+	static const std::array<AttackPhaseFactory,
+		static_cast<std::size_t>(AttackPhase::Count)> kAttackPhaseFactories = {{
+		[]() -> std::unique_ptr<IEnemyAttackPhase>
+		{
+			return std::make_unique<EnemyAttackApproachPhase>();
+		},
+		[]() -> std::unique_ptr<IEnemyAttackPhase>
+		{
+			return std::make_unique<EnemyAttackHomingPhase>();
+		},
+		[]() -> std::unique_ptr<IEnemyAttackPhase>
+		{
+			return std::make_unique<EnemyAttackStrikePhase>();
+		},
+		[]() -> std::unique_ptr<IEnemyAttackPhase>
+		{
+			return std::make_unique<EnemyAttackAwayPhase>();
+		},
+	}};
+
 	timer_ = 0.0f;
-	switch (phase)
+	const std::size_t index = static_cast<std::size_t>(phase);
+	if (index >= kAttackPhaseFactories.size())
 	{
-	case AttackPhase::Approach:
-		phaseBehavior_ = std::make_unique<EnemyAttackApproachPhase>();
-		break;
-	case AttackPhase::Homing:
-		phaseBehavior_ = std::make_unique<EnemyAttackHomingPhase>();
-		break;
-	case AttackPhase::Attack:
-		phaseBehavior_ = std::make_unique<EnemyAttackStrikePhase>();
-		break;
-	case AttackPhase::Away:
-		phaseBehavior_ = std::make_unique<EnemyAttackAwayPhase>();
-		break;
+		assert(false && "Invalid EnemyAttackState::AttackPhase");
+		phaseBehavior_.reset();
+		return;
 	}
+	phaseBehavior_ = kAttackPhaseFactories[index]();
 	phaseBehavior_->Enter(*this, enemy);
 }
 
